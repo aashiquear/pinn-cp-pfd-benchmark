@@ -255,6 +255,10 @@ pinnacle run track.i
 pinnacle lpbf reduce out/track --surface 350 -o tracks.csv
 ```
 
+The acceptance runs of the note are written as decks for the H200 machine, not run:
+`decks/lpbf/in718/window/` (twelve decks and a README with the commands and the columns
+to read), from `PYTHONPATH=<pinnacle>/src python3.11 scripts/lpbf_window_decks.py`.
+
 Runs made for section 6.15.6 (run ledger, rows `lpbf-window-*`): the PINNACLE examples
 `lpbf_process_chain/06_layers_with_free_surface_3d.i` and `lpbf_process_window/0[1-3]_*.i`,
 a float32 against float64 track, and NIST tracks 1.1 and 1.2 with
