@@ -1,6 +1,6 @@
 # Runs on several GPUs with PINNACLE: development, verification, timing and cost of decomposed runs and of the library `gpumpi`
 
-Status 2026-11-26. This report belongs to Part V of the study (laser powder bed fusion
+Status 2026-12-02. This report belongs to Part V of the study (laser powder bed fusion
 process chain, `docs/reports/lpbf_process_pinnacle_benchmark_report.md`), whose decks are
 the test cases here. It covers the hardware side only: how a PINNACLE run uses several
 GPUs, what was measured, what it cost, and what is not tested. Every run is a row of
@@ -363,6 +363,34 @@ steps. Stress: the polycrystal tensile cube, two load steps.
 The device memory of a part scales with the part: the mesh a machine can hold grows
 with the number of cards. A mesh that exceeds one card was not run.
 
+### 8.1 Eight H200 cards: measurements of a second user
+
+A second user ran decomposed process decks on eight NVIDIA H200 cards of 143 GB
+(development note `docs/notes/pinnacle_development_note_2026-12-02.md`; Part V report,
+section 6.15.5). The numbers are those of the note and were not measured for this report.
+
+| quantity | value in the note | this report |
+|---|---|---|
+| 5 um free-surface deck with grains, 2,044,800 elements: seconds per step on 1, 4, 8 cards | 7.09, 1.73, 0.79 | - |
+| speed-up on 4 and 8 cards | 4.1 and 9.0 | 3.6 to 3.8 on four A100 cards (Table 7) |
+| device memory, float64 | 37 to 40 kB per element; 10.0 GB per card for 2,044,800 elements on eight cards | 36 kB per element (table above) |
+| largest deck that started | 5 um, 2.0 million elements | 518,400 elements |
+| deck that did not fit | 2 um conduction, 29.7 million elements: out of memory at 142 GB per card on eight cards | - |
+| exchange | one-dimensional slabs, two neighbours per rank; one rank sent 12 GB in 1,000 steps | - |
+| two ranks against one | the same result exactly | equal to round-off (section 6) |
+
+- The speed-up above the number of cards says the single-card run of two million
+  elements is slowed by its own memory traffic, not that eight cards are better than
+  ideal.
+- The 2 um deck needs 1.1 to 1.25 TB (the note's estimate), 37 kB per element: the
+  planning number of this report holds on the H200.
+- The note's decks used the default partition, slabs along the longest axis. `partition
+  = rcb` cuts in three directions; it was verified to give the single-run fields
+  (section 6) and has not been timed against slabs on a large deck.
+- Since the note, PINNACLE writes a progress line every N steps from rank 0 and one
+  checkpoint per part, and can restart from them (PINNACLE ADR 0062): the note's runs
+  could not be followed or continued.
+
 ## 9. The linear solve of the stress stage
 
 The stress stage no longer factorizes its tangent as a whole. Each Newton step is a
@@ -433,8 +461,8 @@ left behind), and cloud functions run with restarts switched off.
 |---|---|
 | `mpi` transport of `gpumpi` (several nodes) | written against `mpi4py`; not tested (no MPI on the machines of this study) |
 | CuPy and JAX array paths | written against the documented interfaces; not tested (not installed) |
-| more than four cards; a mesh that exceeds one card | not run |
-| the target machine (H200 cards) | not measured; planning numbers are from A100 cards |
+| more than four cards; a mesh that exceeds one card | eight cards measured by a second user (section 8.1); a mesh that exceeds one card was not run (the 2 um deck did not fit on eight) |
+| the target machine (H200 cards) | measured by a second user (section 8.1); not by this report |
 | coarse space for the linear solve of large stress runs | not built |
 | periodic boundaries, `pinned_fraction`, noise terms of the explicit executioner | refused or drawn per process on a cut mesh |
 | boundary terms that find the boundary from the mesh topology | a cut would count as a boundary; side sets are inherited and work |

@@ -101,3 +101,15 @@ recorded in `wall.json`.
 - **Validation of indicators.** `scripts/lpbf_defects_validate.py` evaluates the
   indicator functions of PINNACLE on downloaded tables; only summaries are tracked.
 
+
+## A process-window study with PINNACLE alone (since 2026-12-02)
+
+The decks, the reductions and the device choice that the scripts of this repository
+provided for the reported runs are in PINNACLE now (ADR 0064): `pinnacle lpbf deck track`,
+`pinnacle lpbf deck patch`, `pinnacle lpbf reduce`, `pinnacle lpbf ke`,
+`pinnacle lpbf gpus`, `pinnacle run --set key=value --rank-devices '...'`, with an
+example folder `examples/applications/lpbf_process_window`. A new study starts there. The
+scripts here (`lpbf_k1.py`, `lpbf_defects.py`, `lpbf_column.py`, ...) remain as the record
+of how the runs of the report were made. This repository adds what PINNACLE does not
+hold: the measurements, the comparison with them (`scripts/lpbf_window_study.py` for the
+study of report section 6.15) and the report.

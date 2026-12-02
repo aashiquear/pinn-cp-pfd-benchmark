@@ -1,0 +1,9 @@
+# tracks_ambench.csv: table of docs/notes/pinnacle_development_note_2026-12-02.md (runs of another PINNACLE user on 8 x H200); provenance reported_table
+line,power_W,speed_mm_s,d4sigma_um,depth_measured_um,width_measured_um,depth_um,width_um,depth_error_pct,width_error_pct,wall_s
+0,285,960,67,139.7,136.3,126.3,148.0,-9.6,+8.6,208
+1.1,285,960,49,227.2,106.2,168.5,126.4,-25.8,+19.0,329
+1.2,285,960,82,102.4,141.7,110.5,157.8,+7.9,+11.4,229
+2.1,285,1200,67,109.7,112.9,105.6,135.9,-3.8,+20.4,185
+2.2,285,800,67,176.5,156.1,149.0,153.6,-15.5,-1.6,264
+3.1,325,960,67,166.1,134.3,143.7,150.6,-13.4,+12.2,231
+3.2,245,960,67,116.9,129.4,110.1,140.7,-5.8,+8.7,191

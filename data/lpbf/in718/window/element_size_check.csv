@@ -1,0 +1,10 @@
+# element_size_check.csv: table of docs/notes/pinnacle_development_note_2026-12-02.md (runs of another PINNACLE user on 8 x H200); provenance reported_table
+deck,element_um,result,largest_void_um,cost
+A_amb_0,10,"pool D 126.3 µm, W 148.0 µm",–,208 s on one GPU
+A_amb_0_h5,5,"pool D 124.3 µm, W 155.5 µm",–,6594 s on cuda:5
+D_C01,10,"unmelted 0.741 %, 5 voids",31,505 s on one GPU
+D_C01_h5,5,"unmelted 0.655 %, 6 voids",27,17455 s on cuda:5
+E_hatch150,10,"unmelted 0.000 %, 0 voids",0,614 s on one GPU
+E_hatch150_h5,5,"unmelted 0.051 %, 2 voids",18,10303 s on cuda:6 cuda:7
+E_hatch170,10,"unmelted 1.503 %, 10 voids",50,616 s on one GPU
+E_hatch170_h5,5,"unmelted 2.993 %, 4 voids",68,10239 s on cuda:6 cuda:7

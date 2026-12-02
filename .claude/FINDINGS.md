@@ -1478,3 +1478,41 @@ Author asked for a full recheck. No campaign run; two checks on existing data.
   per-row derived tables are not tracked.
 - **Four jobs on the host GPU:** 18 to 56 min per K1 free-surface track.
 
+
+## 2026-12-02: development note of a second user (H200 window study), PINNACLE feature update
+
+- **Source.** `docs/notes/pinnacle_development_note_2026-12-02.md` (author's hand-over).
+  Its tables are data files: `data/lpbf/in718/window/*.csv`
+  (`scripts/lpbf_window_study.py tables`, provenance `reported_table` of the note). None of
+  its runs was repeated here; report section 6.15 says so.
+- **Check against this repository.** The note's measured track values equal the NIST
+  workbook values to 0.04 um. Its seven free-surface tracks equal the runs of section
+  6.13 (absorptivity 0.65) to 0.1 um on six tracks; track 2.2 differs by 2.3 um in depth
+  (cause unknown; the note sizes the plate to the pool). Its rms numbers follow from its
+  table (0.151 / 0.122 in the logarithm).
+- **Two keyhole-number scales.** The note's Ke (23.0 at 285 W, 960 mm/s, 77 um, 80 C) is
+  1.39 times the Ke of this report and of PINNACLE (16.5: properties at the liquidus).
+  Its Table 6.3 uses a third setting (18.3 for the same point). Never mix them.
+- **Lack of fusion.** With a threshold of 0.1 % on the unmelted share, 19 of 20 points
+  with a measured density are on the reported side (the note says 18 of 19, threshold
+  not stated). Measured porosity over computed share at the five LOF points: 9.3, 1.0,
+  10.8, 7.6, 26.3. The published points (Watring 2020, Liu 2023, Sharma 2024, Reddy
+  2024) are NOT in `bib/references.bib` and were not checked against the publications.
+- **Why the note's free-surface patches lost powder.** Before PINNACLE ADR 0061 the
+  layers above the scan-path surface were switched off under a phase field and never
+  became material. Not a tuning problem; the combination was documented as unsupported
+  (ADR 0058).
+- **Grain sizes of the note are mesh-limited** (27 to 92 um intercepts with a 40 um
+  boundary). NIST's answer sheet (mds2-2692) has 100 um bins; the derived leg-8 grain
+  table in `ambench-data/agent/derived` (5 degree rule, 60 % indexed) has a median
+  extent of 12 um. A 15 degree intercept from the EBSD map was not computed.
+- **PINNACLE branch** `feat/multi-gpu-and-am-feature-update` (opened by the author):
+  ADR 0061 (powder under a free surface, packing), 0062 (progress, checkpoint, restart,
+  recovery), 0063 (grain statistics), 0064 (`pinnacle lpbf`, deck writers, reductions).
+  A study no longer needs the scripts of this repository; they remain the record of the
+  reported runs.
+- **Traps.** The metal balance of ADR 0061 reads above 1 when the liquid cannot follow
+  the compaction sink (1.016 after two layers at 20 um). A recovery from a non-finite
+  field needs `recover_limits`: without them the kept states are already wrong. The
+  cavity absorptivity with all the extra power at the first hit ran the depression
+  through the plate; it is spread over the walls now and is still experimental.

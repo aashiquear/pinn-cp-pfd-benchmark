@@ -228,7 +228,39 @@ python3 scripts/lpbf_defects.py pores results/lpbf/in718/defects/pores_flow_h10 
     figures/lpbf/defects_pores_flow_h10.png 240e-6
 ```
 
-## 14. Hosts and revisions
+## 14. Process-window study of a second user (section 6.15)
+
+The runs are those of `docs/notes/pinnacle_development_note_2026-12-02.md` (eight H200
+cards); they are not rerun here. What this repository does with them:
+
+```bash
+python3 scripts/lpbf_window_study.py tables    # the tables of the note -> data/lpbf/in718/window/*.csv
+python3 scripts/lpbf_window_study.py check     # against the NIST values and the text of the note
+python3 scripts/lpbf_window_study.py figures   # figures/lpbf/window_*.png (Figures 24 to 27)
+```
+
+To repeat the runs, PINNACLE alone is enough (branch `feat/multi-gpu-and-am-feature-update`,
+ADR 0064; `examples/applications/lpbf_process_window/README.md`). The decks of the note
+are those of these commands at 10 um:
+
+```bash
+# a single track with a free surface (Table 31; add --plate-temperature 296.65 for the NIST tracks)
+pinnacle lpbf deck track --power 285 --speed 960 --spot 77 -o track.i
+# a conduction patch (section 6.15.3)
+pinnacle lpbf deck patch --power 168 --speed 1475 --spot 77 --hatch 100 --layer 30 -o patch_c.i
+# a free-surface patch with grains and pores (section 6.15.4); --packing 0.6 for the powder model
+pinnacle lpbf deck patch --power 285 --speed 960 --spot 77 --hatch 110 --layer 40 \
+    --model free_surface --grains 30 --pores --rotation 90 -o patch_f.i
+pinnacle run track.i
+pinnacle lpbf reduce out/track --surface 350 -o tracks.csv
+```
+
+Runs made for section 6.15.6 (run ledger, rows `lpbf-window-*`): the PINNACLE examples
+`lpbf_process_chain/06_layers_with_free_surface_3d.i` and `lpbf_process_window/0[1-3]_*.i`,
+a float32 against float64 track, and NIST tracks 1.1 and 1.2 with
+`--absorptivity-model cavity`.
+
+## 15. Hosts and revisions
 
 Every run with its deck, script, PINNACLE revision, host, precision and wall time is a
 row of `docs/run_ledger.md` (rows `lpbf-*`).

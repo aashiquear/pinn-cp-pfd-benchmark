@@ -1,0 +1,16 @@
+# patches_free_surface.csv: table of docs/notes/pinnacle_development_note_2026-12-02.md (runs of another PINNACLE user on 8 x H200); provenance reported_table
+patch,power_W,speed_mm_s,d4sigma_um,hatch_um,layer_um,rotation_deg,elements,mean_phi,gas_pores_pct,pockets_pct,unmelted_pct,intercept_x_y_bd_um,fibre_100,taylor_bd,note
+F_rot90,285,960,77,110,40,90,133200,0.985,0.039,0.0098,0.0,65/51/28,0.14,3.10,11650 s
+F_rot67,285,960,77,110,40,67,133200,0.976,0.057,0.0000,0.0,47/47/31,0.01,3.27,11413 s
+F_rot45,285,960,77,110,40,45,133200,0.986,0.013,0.0000,0.0,57/81/27,0.02,3.23,11477 s
+F_hatch150,285,960,77,150,40,90,133200,0.982,0.061,0.0000,0.0,74/52/32,0.05,3.04,11593 s
+F_hatch170,285,960,77,170,40,90,133200,0.200,0.065,0.0000,80.3,–,,,8330 s; INVALID (metal lost)
+F_power200,200,960,77,110,40,90,133200,0.523,0.085,0.0000,42.0,–,,,11306 s; INVALID (metal lost)
+F_power370,370,960,77,110,40,90,133200,0.989,0.020,0.0195,0.0,92/71/28,0.00,3.36,12589 s
+F_speed600,285,600,77,110,40,90,133200,0.967,0.047,0.0098,0.0,68/75/40,0.00,3.28,13832 s
+F_speed1400,285,1400,77,110,40,90,133200,0.276,0.082,0.0000,63.2,–,,,10510 s; INVALID (metal lost)
+F_C01,168,1475,77,100,30,67,122400,0.407,0.063,0.0000,56.0,–,,,10326 s; INVALID (metal lost)
+F_C09,240,1400,77,110,40,67,133200,0.286,0.066,0.0000,66.2,–,,,10288 s; INVALID (metal lost)
+F_C11,240,300,77,110,40,67,205200,,,,,–,,,unstable at dt 0.5 µs; rerun at 0.25 µs (pending)
+F_C14,400,300,77,110,40,67,205200,,,,,–,,,unstable at dt 0.5 µs; rerun at 0.25 µs (pending)
+F_C19,400,520,77,110,40,67,205200,,,,,–,,,unstable at dt 0.5 µs; rerun at 0.25 µs (pending)
