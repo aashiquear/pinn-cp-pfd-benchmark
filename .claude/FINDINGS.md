@@ -1556,3 +1556,36 @@ Author asked for a full recheck. No campaign run; two checks on existing data.
   second note is the clearance of the DEEPEST pool; its pool depth column is the mean
   over the nine tracks. Do not subtract one from the other. (4) Keyhole number: the
   second note's law M(Ke) uses a Ke 1.39 times PINNACLE's.
+
+
+## 2026-12-04 (later): reference values derived from the NIST records, literature check
+
+- **NIST 3-D EBSD (mds2-2767, 2 um volume), 15 degree boundaries, complete runs:**
+  11.8 / 13.8 / 13.0 um (X / Y / BD); 18.6 / 20.4 / 22.1 um on every fifth voxel (10 um).
+  <100> share along BD 0.095, Taylor factor 3.05 (random 0.10 and 3.07).
+  `scripts/lpbf_ebsd3d_grains.py`, `data/lpbf/in718/k5_ebsd3d_grain_statistics.csv`.
+- **Trap: connected sets percolate in a measured map.** Voxels linked by steps below 15
+  degrees form one set with 65 % of the built volume (orientation gradients). Intercepts
+  of such sets (17.4 / 20.2 / 18.6 um) are the values the second note quotes
+  (16.9 / 19.6 / 18.4). Use boundary crossings for a measured map; in the model the two
+  are the same because a grain has one orientation.
+- **Model against map:** d 40.9 um at the reference point against 12.8 um (3.2 times),
+  2.0 times at equal 10 um sampling; computed grains elongated in the layer plane,
+  measured ones equiaxed. The cooling-rate law would need 2e6 K/s for 20 um. Assumed and
+  never varied: nucleation site density 3.7e13 /m3, plate grain size 30 um, boundary
+  width four elements.
+- **NIST tomography (2.0025 um), built material:** enclosed voids of at least 8 voxels
+  0.0027 % at the histogram valley (0.0048 and 0.0074 % at +-5,000 gray values); the
+  note quotes 0.013 %. `scripts/lpbf_xrct_porosity.py`. Gas porosity of the model is
+  proportional to `powder_gas_fraction` by construction (tracers do not interact), so
+  1 % is 85 to 230 times too high; no run was made for this.
+- **Literature (read by a literature agent, not by the author; levels in
+  `bib/citation_keys.md`):** Watring 2020 condition 1 and Liu 2023 S1 confirmed. "Sharma
+  2024 #19" (180 W, 960 mm/s, 3.0 %) and the three keyhole densities attributed to
+  Sharma / Reddy 2024 are NOT verified; both articles are closed, and the Sharma article
+  seems to cover 300 to 400 W only. Packing of alloy 718 powder: 52 % (apparent) to 62 %
+  (capsule). Powder particle porosity about 0.11 % (abstract only).
+- **Host pace:** a free-surface patch with grains and pores runs at 1.1 s per step on the
+  Radeon (122,400 elements): about 9 h for the Watring patch, 16 h for 230,400 elements.
+  Do not rsync PINNACLE to the host while a queued run has not started.
+

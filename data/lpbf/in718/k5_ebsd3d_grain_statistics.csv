@@ -1,0 +1,7 @@
+# k5_ebsd3d_grain_statistics.csv: 15 degree grains of the NIST AM Bench 2022 3-D EBSD volume
+# (mds2-2767, leg 9, step 9 at 2 x 2 x 2.12 um), built material (z > 0), reduced with the functions of
+# PINNACLE grain_statistics (complete runs, grains of at least 212 um3); step: every N-th voxel taken.
+# provenance: derived by scripts/lpbf_ebsd3d_grains.py from the NIST record (not in this repository)
+step,voxel_um,voxel_z_um,intercept_complete_x_um,runs_complete_x,intercept_all_x_um,intercept_connected_x_um,intercept_complete_y_um,runs_complete_y,intercept_all_y_um,intercept_connected_y_um,intercept_complete_bd_um,runs_complete_bd,intercept_all_bd_um,intercept_connected_bd_um,fibre_100,taylor_random_check,taylor_bd,grains,grain_equivalent_diameter_median_um,largest_grain_volume_share,built_volume_mm3,small_grain_volume_share,seconds,d_complete_um
+1,2,2.12,11.841,4.6473e+06,11.93,17.368,13.823,3.9739e+06,13.825,20.164,12.951,4.3464e+06,12.977,18.566,0.095278,3.0666,3.0495,20572,11.211,0.6525,0.24995,0.015292,67.525,12.846
+5,10,10.6,18.616,1.1705e+05,18.76,20.261,20.422,1.0628e+05,20.352,22.054,22.13,1.0051e+05,22.114,24.194,0.09597,3.0666,3.0507,34290,12.65,0.11589,0.25003,0,8.6818,20.339

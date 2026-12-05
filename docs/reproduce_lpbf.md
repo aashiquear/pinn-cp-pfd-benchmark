@@ -310,7 +310,28 @@ The other decks of `decks/lpbf/in718/window_next/` (three keyhole patches and th
 patch with the plate sized to the pool) are not run; its README has the commands, the
 expected time and what must hold before a result is accepted.
 
-## 16. Hosts and revisions
+## 16. Reference values from the NIST records (section 6.17)
+
+The NIST files are not in this repository (`/mnt/extended/projects/ambench-data`, record
+mds2-2767; the scripts take another folder as their first argument).
+
+```bash
+# grain statistics of the 3-D EBSD volume in the convention of PINNACLE grain_statistics (about 2 min, 12 GB of memory)
+PYTHONPATH=<pinnacle>/src python3.11 scripts/lpbf_ebsd3d_grains.py      # data/lpbf/in718/k5_ebsd3d_grain_statistics.csv (Table 46)
+# enclosed voids of the tomography stack (about 5 min)
+python3.11 scripts/lpbf_xrct_porosity.py                                # data/lpbf/in718/k5_xrct_porosity.csv, k5_xrct_pores.csv (Table 47)
+python3 scripts/lpbf_reference_values.py                                # figures/lpbf/reference_grains_porosity.png (Figure 32)
+```
+
+Follow-up runs on the GPU host (section 6.17.4; on a machine without this repository
+the output paths inside the deck are rewritten to a local folder first):
+
+```bash
+pinnacle run decks/lpbf/in718/window/f_watring_bc1.i --set utilities.state.packing_spread=0.1
+pinnacle run decks/lpbf/in718/window_next/f_amb_deep.i
+```
+
+## 17. Hosts and revisions
 
 Every run with its deck, script, PINNACLE revision, host, precision and wall time is a
 row of `docs/run_ledger.md` (rows `lpbf-*`).

@@ -1,0 +1,21 @@
+# k5_xrct_porosity.csv: enclosed voids of the X-ray tomography of NIST AM Bench 2022 (mds2-2767, leg 9 of build B8,
+# voxels of 2.0025 um); provenance: derived by scripts/lpbf_xrct_porosity.py from the NIST record
+threshold,region,smallest_pore_voxels,sample_volume_mm3,pores,porosity_pct,largest_diameter_um,median_diameter_um
+25000,built (z > 0),1,0.7781,4138,0.01188,13.2,2.5
+25000,built (z > 0),8,0.7781,268,0.00483,13.2,5.8
+25000,built (z > 0),27,0.7781,38,0.00179,13.2,8.3
+25000,plate (z < 0),1,0.8633,251,0.00047,10.7,2.5
+25000,plate (z < 0),8,0.8633,9,0.00015,10.7,5.4
+25000,plate (z < 0),27,0.8633,1,0.00008,10.7,10.7
+30000,built (z > 0),1,0.7590,117,0.00283,19.8,2.5
+30000,built (z > 0),8,0.7590,31,0.00267,19.8,8.0
+30000,built (z > 0),27,0.7590,17,0.00244,19.8,10.5
+30000,plate (z < 0),1,0.8538,90,0.00049,16.9,2.5
+30000,plate (z < 0),8,0.8538,7,0.00039,16.9,5.7
+30000,plate (z < 0),27,0.8538,2,0.00034,16.9,12.8
+35000,built (z > 0),1,0.7510,229,0.00772,23.6,3.1
+35000,built (z > 0),8,0.7510,67,0.00741,23.6,8.4
+35000,built (z > 0),27,0.7510,41,0.00699,23.6,11.1
+35000,plate (z < 0),1,0.8443,27274,0.08200,20.2,2.5
+35000,plate (z < 0),8,0.8443,2307,0.03659,20.2,5.7
+35000,plate (z < 0),27,0.8443,268,0.01229,20.2,8.3

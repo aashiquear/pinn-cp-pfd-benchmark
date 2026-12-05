@@ -16,7 +16,9 @@ cost-benefit assessment. Section 6.15 reports a process-window study that a seco
 ran with these components on eight GPUs (from a development note, not rerun here), checks
 it against the NIST data, and lists what it changed in PINNACLE. Section 6.16 reports the
 same user's acceptance runs of those changes (from a second note) and what they changed
-in turn. PINNACLE revision: branch `feat/multi-gpu-and-am-process` for sections 6.1 to
+in turn. Section 6.17 derives the reference values of that comparison from the NIST
+records (grain statistics of the 3-D EBSD volume, porosity from the tomography), checks
+the published builds against their articles, and reports follow-up runs. PINNACLE revision: branch `feat/multi-gpu-and-am-process` for sections 6.1 to
 6.14, 7 and 8; branch `feat/multi-gpu-and-am-feature-update` for the changes of sections
 6.15.6 and 6.16.8.
 
@@ -96,7 +98,15 @@ seven NIST tracks within 10 % in depth and widens all of them, so the test of th
 is not met. The keyhole-porosity test could not be made: the pools reached the bottom of
 the plate. Five defects found by these runs are fixed in PINNACLE (plate sized to the
 pool, pool depth measured from the plate surface, enclosed voids, pockets at the mesh
-boundary, grain intercepts of complete runs). Eight cards run the 5 um deck 9.0 times as
+boundary, grain intercepts of complete runs). The reference values of these comparisons
+were then derived here from the NIST records (section 6.17). The 3-D EBSD volume has mean
+intercepts of 11.8, 13.8 and 13.0 um between boundaries of 15 degrees, a random texture
+and a Taylor factor of 3.05; the computed grains at 10 um elements are 2.0 times too
+coarse when the map is sampled at the same 10 um, and elongated in the layer plane where
+the measured grains are equiaxed. The tomography of the same leg gives a porosity of
+0.003 to 0.007 %, about a hundredth of what the pore tracers give with the assumed gas
+content of the powder. Of the published builds used as references, two are confirmed
+from their articles and the others are not verified. Eight cards run the 5 um deck 9.0 times as
 fast as one; twelve layers at 5 um with a free surface are 9.7 days, and 2 um is out of
 reach.
 
@@ -1925,8 +1935,9 @@ card. The runs are in `docs/notes/pinnacle_development_note_2_2026-12-03.md`.
   Its command `check` recomputes the numbers the note states in its text from those
   tables. Two of them differ and are marked below.
 - **Published values.** The measured lack of fusion and density of the published builds
-  and the NIST grain intercepts and porosity are quoted from the note. They were not
-  checked against the publications or recomputed from the NIST data here.
+  and the NIST grain intercepts and porosity are quoted from the note in this section.
+  Section 6.17 checks them: the NIST values are derived there from the records, and two
+  of the four publications are confirmed.
 
 **Table 38.** The nine needs of the first note after the acceptance runs.
 
@@ -2131,8 +2142,9 @@ the keyhole number. Right: intercept along the build direction with the two conv
   challenge (mds2-2692) has bins of 100 um, and a grain table derived from the leg-8 map
   (5 degree rule; `ambench-data/agent/derived`) has a median extent of 12 um. The
   intercepts were not recomputed from the NIST map with the 15 degree rule here, so the
-  quoted values are not verified. The trend with the cooling rate is the result; the
-  size is not.
+  quoted values are those of the note. Section 6.17.1 derives them from the NIST map:
+  12.8 um with the boundary criterion of the model, and the quoted values are those of
+  connected sets. The trend with the cooling rate is the result; the size is not.
 - **Taylor factor.** Along the build direction it rises with the keyhole number over the
   clear patches, M = 2.54 + 0.028 Ke with the Ke of PINNACLE (r = 0.95; the note writes
   the same line with its own Ke, which is 1.39 times larger). The four cut patches lie
@@ -2154,7 +2166,8 @@ the keyhole number. Right: intercept along the build direction with the two conv
 - **Gas pores.** The tracers give 0.24 to 0.86 % gas porosity at a packing of 0.6 with
   1 % of the powder volume released as gas (assumed). The note quotes 0.013 % from the
   NIST tomography at the reference point, where the patch gives 0.63 %: the assumed gas
-  content is about 50 times too high if the porosity scales with it.
+  content is about 50 times too high if the porosity scales with it. The tomography
+  reduced here gives 0.003 to 0.007 % (section 6.17.2).
 
 #### 6.16.6 Layer reset: a pair run for this report
 
@@ -2251,6 +2264,165 @@ tests of each change. The runs of the second note were not repeated with the fix
   enclosed void. The sized plate is about five times the reach of that pool: the rule
   is made for keyhole pools and is generous for conduction pools.
 
+### 6.17 Reference values from the NIST data in the convention of the model, and the follow-up runs
+
+Section 6.16 compares computed grain sizes, porosity and lack of fusion with measured
+values that the second note quotes. This section replaces the quoted values by values
+derived here from the NIST records (grain statistics, porosity), checks the published
+builds against their articles, and reports the follow-up runs made for this report on
+the GPU host.
+
+#### 6.17.1 Grain statistics of the NIST 3-D EBSD volume (accuracy tier 4 for the comparison)
+
+The serial-section EBSD volume of leg 9 of build B8 (NIST record mds2-2767, step 9 of
+the NIST reconstruction, voxels of 2 x 2 x 2.12 um in build coordinates) was reduced
+with the functions PINNACLE uses for a computed grain field
+(`scripts/lpbf_ebsd3d_grains.py`; `data/lpbf/in718/k5_ebsd3d_grain_statistics.csv`,
+provenance `derived`). The built material above the plate is 0.25 mm3.
+
+- **Boundary.** A pair of neighboring voxels with a misorientation of 15 degrees or more
+  (cubic symmetry). A run along a test line is the stretch between two boundaries. In
+  the model every grain has one orientation, so a run of one grain there is the same
+  thing.
+- **Complete runs** only (a boundary at both ends), and connected sets below 212 um3 end
+  runs without giving one, as in `grain_statistics complete_runs`.
+- **Texture** voxel by voxel: share within 15 degrees of <100> along the build direction,
+  and the full-constraint Taylor factor for tension along it.
+- **Sampling.** The same reduction on every fifth voxel (10 x 10 x 10.6 um) shows what
+  the measured structure looks like at the element size of the patches.
+
+**Table 46.** 15 degree grains of the NIST volume against the patch of the reference
+point (285 W, 960 mm/s, 10 um elements; second note, complete runs) and the values the
+second note quotes for the measurement.
+
+| quantity | NIST volume at 2 um | NIST volume, every fifth voxel (10 um) | model, reference point | all 19 clear patches | quoted by the second note |
+|---|---|---|---|---|---|
+| intercept along X (um) | 11.8 | 18.6 | 58 | 28 to 58 | 16.9 |
+| intercept along Y (um) | 13.8 | 20.4 | 43 | 30 to 55 | 19.6 |
+| intercept along the build direction (um) | 13.0 | 22.1 | 28 | 19 to 39 | 18.4 |
+| geometric mean d (um) | 12.8 | 20.3 | 40.9 | 26 to 45 | 18.3 |
+| share of <100> along the build direction | 0.095 | 0.096 | 0.003 | 0 to 0.11 | |
+| Taylor factor along the build direction | 3.05 | 3.05 | 3.03 | 2.74 to 3.17 | 3.034 |
+| intercepts with connected sets as grains, X / Y / build direction (um) | 17.4 / 20.2 / 18.6 | 20.3 / 22.1 / 24.2 | | | |
+
+- **The quoted intercepts are those of connected sets.** Sets of voxels linked by steps
+  below 15 degrees give 17.4, 20.2 and 18.6 um, within 3 % of the quoted 16.9, 19.6 and
+  18.4 um. In a measured map such sets chain through orientation gradients: one set
+  holds 65 % of the built volume. Its inner boundaries of 15 degrees and more do not end
+  a run, so these intercepts are too long. With boundaries counted where they are
+  crossed the intercepts are 11.8, 13.8 and 13.0 um.
+- **The model at 10 um is two to three times too coarse.** d is 40.9 um at the reference
+  point against 12.8 um in the map, a factor of 3.2. Half of that is resolution: the
+  measured structure sampled at 10 um gives 20.3 um, so the comparison at equal sampling
+  is a factor of 2.0 (1.3 to 2.2 over the 19 patches).
+- **The shape differs.** The measured grains are equiaxed in these three directions
+  (11.8, 13.8, 13.0 um). The computed grains at the reference point are twice as long in
+  the layer plane as along the build direction (58 and 43 against 28 um).
+- **The cooling rate does not explain the size.** The power law of section 6.16.5 would
+  need a cooling rate of about 2e6 K/s to give 20 um, 15 times that of the reference
+  patch. The size of the computed grains is set by inputs that are assumed: the density
+  of nucleation sites (one per (30 um)3), the size of the plate grains (30 um) and the
+  boundary width of four elements. None was varied.
+- **Texture agrees and does not discriminate.** The map is close to random (share 0.095
+  against 0.10 for random orientations, Taylor factor 3.05 against 3.07), and so is the
+  reference patch in its Taylor factor (3.03). The <100> share of the patch (0.003) is
+  below random.
+- **Limits of this reduction.** The map was cleaned by NIST (bad points filled, sets below
+  seven voxels removed); a boundary criterion on single voxel pairs is sensitive to what
+  is left of the indexing noise, which would shorten the intercepts. The volume is one
+  leg of one build. Runs are not corrected for the edge of the volume beyond leaving out
+  the cut ones.
+
+#### 6.17.2 Porosity of the NIST leg from its tomography
+
+The X-ray tomography of the same leg (mds2-2767, step 2 of the NIST reconstruction, cubic
+voxels of 2.0025 um) was reduced by `scripts/lpbf_xrct_porosity.py`
+(`data/lpbf/in718/k5_xrct_porosity.csv`, `k5_xrct_pores.csv`, provenance `derived`).
+Metal is every voxel brighter than a threshold between the mount (gray value about
+15,000) and the metal (35,000 to 54,000); the sample is the metal with its holes filled;
+a pore is a connected set of sample voxels that are not metal.
+
+**Table 47.** Enclosed voids of the built material (0.76 mm3 above the plate) and of the
+plate below (0.85 mm3). Pores of at least eight voxels (equivalent diameter 5 um).
+
+| threshold (gray value) | built: pores | built: porosity (%) | built: largest pore (um) | plate: pores | plate: porosity (%) |
+|---|---|---|---|---|---|
+| 25,000 | 268 | 0.0048 | 13 | 9 | 0.0002 |
+| 30,000 (valley of the histogram) | 31 | 0.0027 | 20 | 7 | 0.0004 |
+| 35,000 | 67 | 0.0074 | 24 | 2,307 | 0.037 |
+
+**Figure 32.** Left: mean linear intercepts of Table 46. Right: porosity of the built
+material from the tomography at the three thresholds, and gas porosity of the patch of
+the reference point with 1 % of the powder volume released as gas (assumed input).
+
+![NIST reference values against the model](../../figures/lpbf/reference_grains_porosity.png)
+
+- **Porosity of the built material: 0.003 to 0.007 %**, in pores of 5 to 24 um. The
+  second note quotes 0.013 %; the value here is two to five times lower and depends on
+  the threshold by a factor of 3. At 35,000 the count in the plate is noise of the
+  darker plate (2,307 sets), so the two lower thresholds are the usable ones.
+- **The built material has 7 to 30 times the porosity of the wrought plate** at the
+  two usable thresholds, in pores of the size of powder gas pores. There is no void of
+  the size of a lack-of-fusion gap (the largest is 24 um) in this leg.
+- **The assumed gas content of the powder is 85 to 230 times too high.** The
+  tracers do not interact and their number is proportional to `powder_gas_fraction`, so
+  the gas porosity is proportional to it. The patch gives 0.63 % at 1 %; 0.003 to 0.007 %
+  corresponds to a released gas volume of 0.004 to 0.012 % of the powder volume. This is
+  a calibration of the input on one number, not a prediction; no patch was rerun with
+  it.
+- **Limits.** Pores below about 5 um are not resolved. One leg, one threshold method;
+  NIST's own porosity analysis of this record was not found in the files held here.
+
+#### 6.17.3 The published builds and the powder inputs against their sources
+
+The measured values of section 6.16 were taken from the second note. They were checked
+against the publications by a literature search made for this report (full texts where
+they are open; the reading level of every entry is in `bib/citation_keys.md`).
+
+**Table 48.** Published builds of alloy 718 used as lack-of-fusion and keyhole references.
+
+| point of the note | source | what the source gives | state |
+|---|---|---|---|
+| Watring BC1: 168 W, 1,475 mm/s, hatch 100 um, layer 30 um, lack of fusion 6.62 % | (watring 2020 energy), Tables 1 and 2 | build condition 1 with these parameters; lack-of-fusion porosity 6.62 %, gas porosity 0.29 %, relative density 93.09 %, from X-ray tomography at 1 um voxels of a gauge-section volume. Lack-of-fusion pores are those with an aspect ratio of at most 0.5 | confirmed |
+| Liu S1: 210 W, 1,200 mm/s, hatch 100 um, layer 40 um, 3.46 % | (liu 2023 parameters), Table 2 and section 3.1 | sample S1 with these parameters; porosity 3.46 % as an area fraction of optical micrographs. The article gives no density; 96.54 % is 100 minus the porosity | confirmed |
+| Sharma #19: 180 W, 960 mm/s, hatch 110 um, layer 40 um, 3.0 % | (sharma 2024 smallscale) is the likely work; closed access | not read. A search summary gives its power range as 300 to 400 W, which would exclude 180 W | not verified, attribution doubtful |
+| keyhole builds: 240 W / 300 mm/s 92.9 %, 400 W / 300 mm/s 94.8 %, 400 W / 520 mm/s 97.7 % | (reddy 2024 parameters) is the likely work; closed access | not read | not verified |
+
+- **Two of the three lack-of-fusion references stand; the third and the keyhole
+  references do not until the two closed articles are read.** The comparisons of sections
+  6.16.2 and 6.16.4 with the Sharma and Reddy values are comparisons with unverified
+  numbers.
+- **The three measures are not the same quantity.** Watring: volume fraction of flat
+  pores in a tomogram at 1 um. Liu: area fraction on a section. The computed number is
+  the volume of unmelted 10 um elements. A tomogram at 1 um counts gaps between
+  particles that the model cannot hold.
+- **Packing fraction.** Measured values for alloy 718 powder are 61.2 to 62.4 % for a bed
+  trapped in printed capsules (habiba 2023 spreading) and 52 % (apparent) to 59 % (tap)
+  from powder densities of 4.28 and 4.83 g/cm3 (gruber 2021 powder). The value used,
+  0.6, lies in this range; a single spread layer is expected at its lower end. Section
+  6.16.2 has 0.5, 0.6 and 0.7 at the Watring point: within the measured range the
+  enclosed lack of fusion is 0.06 to 0.28 % against 6.62 %. The packing fraction alone
+  does not close the gap.
+- **Gas in the powder.** A tomography study of powder particles gives an internal
+  porosity of about 0.11 % by volume for an alloy 718 powder (wang 2021 powderct;
+  abstract only, the powder is not characterized there). The 1 % used in the patches is
+  nine times that. With 0.11 % the patch of the reference point would give about 0.07 %
+  gas porosity, still 10 to 25 times the tomography of the NIST leg (section 6.17.2).
+  Either the tracers are trapped too often (87 % were lost at the surface in the run of
+  section 6.14, the rest stayed), or part of the gas ends in pores below the 5 um the
+  tomography resolves. The two cannot be told apart with the data held here.
+
+#### 6.17.4 Follow-up runs on the GPU host
+
+Two free-surface patches were started for this report on the GPU host (one Radeon card,
+float64, about 1.1 s per step at 122,400 elements; run ledger `lpbf-followup-*`). They
+are not finished at the date of this report; no result is stated.
+
+| run | deck | question | state on 2026-12-04 |
+|---|---|---|---|
+| Watring condition 1 with a packing of 0.6 and a spread of 0.1 from element to element | `decks/lpbf/in718/window/f_watring_bc1.i` with `utilities.state.packing_spread=0.1` | does an uneven bed raise the enclosed lack of fusion above the 0.056 % of the even bed (measured 6.62 %)? | running, about 9 h |
+| reference point on the plate sized to the pool (470 um) | `decks/lpbf/in718/window_next/f_amb_deep.i` | do the cooling rate at freezing and the grain size of the free-surface patch depend on the plate thickness, as the conduction pair of section 6.16.6 suggests? Compared with the run of the second user on the 200 um plate | queued behind the first, about 16 h |
+
 ## 7. 316L single track: process stress with crystal plasticity
 
 The case of (grilli 2022 elimination) with the substitute inputs of section 3.2, on the
@@ -2268,16 +2440,16 @@ normal displacement on the four sides and the bottom; (2) relaxation with the wa
 $x = 200$ um and $y = 160$ um removed. 200 load steps of 45 us, 460 Newton iterations, no
 cutback, no unconverged step, 5,540 s (the host was shared).
 
-![Figure 32](../../figures/lpbf/ss316l_stress_h8.png)
+![Figure 33](../../figures/lpbf/ss316l_stress_h8.png)
 
-**Figure 32.** 316L track, 8 um mesh, after the relaxation stage. Left: $\sigma_{xx}$ and
+**Figure 33.** 316L track, 8 um mesh, after the relaxation stage. Left: $\sigma_{xx}$ and
 von Mises stress in the section across the track at mid-length (line: boundary of the
 melted zone). Top middle: $\sigma_{xx}$ in the top layer of elements. Bottom middle: mean
 of $\sigma_{xx}$ and $\sigma_{yy}$ over every layer of elements against the height (the
 quantity of the paper's Figure 15d). Right: mean stress of the volume and temperature
 range in time; the walls are removed at 8.01 ms.
 
-**Table 46.** Residual stress after relaxation against the published simulation. The
+**Table 49.** Residual stress after relaxation against the published simulation. The
 paper's values are read from its Figure 15 (color scales and curve) by eye.
 
 | quantity | this work | (grilli 2022 elimination) |
@@ -2304,11 +2476,11 @@ paper's values are read from its Figure 15 (color scales and curve) by eye.
   qualitative comparison, as planned.
 - **The relaxation stage is elastic here.** The 22 steps after the release converge in one
   iteration each and change neither the stress nor the plastic strain; its assumed length
-  (0.99 ms) therefore has no influence. The top layer of Figure 32 is more tensile towards
+  (0.99 ms) therefore has no influence. The top layer of Figure 33 is more tensile towards
   $x = 0$, the wall that stays fixed: only one wall of each pair is removed, as in the
   paper.
 - **With all walls held the volume carries about 2 GPa.** At 8.01 ms, before the
-  release, the mean stress is 1,845 MPa ($xx$) and 2,052 MPa ($yy$) (Figure 32, top
+  release, the mean stress is 1,845 MPa ($xx$) and 2,052 MPa ($yy$) (Figure 33, top
   right). This is the reaction of the walls on a volume that was heated and cooled as a
   whole, not a residual stress; the relaxation stage of the paper removes it
   (`release_time` on the boundary condition, section 4.1). The level, against a
@@ -2318,8 +2490,8 @@ paper's values are read from its Figure 15 (color scales and curve) by eye.
 - **Hardening parameters.** The dislocation-density parameters of the deck are derived
   from the paper's law with the relations of equation 18 (section 3.2; $k_1 = 0.0652$).
 
-**Table 47.** The same run on three grain realizations (844 Voronoi grains of 16 um,
-uniform random orientations; seed 1 is Table 46). Standard deviation of three values.
+**Table 50.** The same run on three grain realizations (844 Voronoi grains of 16 um,
+uniform random orientations; seed 1 is Table 49). Standard deviation of three values.
 
 | quantity (MPa) | seed 1 | seed 2 | seed 3 | mean $\pm$ sd |
 |---|---|---|---|---|
@@ -2334,22 +2506,22 @@ uniform random orientations; seed 1 is Table 46). Standard deviation of three va
 | wall time on 8 CPU threads (s) | 5,540 (16 threads, shared) | 6,869 | 6,891 | |
 
 - **The layer means do not depend on the grain realization** beyond 5 % (26 MPa at
-  most); the differences from the published values in Table 46 are 100 to 400 MPa. The
+  most); the differences from the published values in Table 49 are 100 to 400 MPa. The
   grain realization is therefore not what separates this result from the paper's. The
   local extremes move by 100 to 200 MPa with the seed.
 
-![Figure 33](../../figures/lpbf/ss316l_stress_h8_seed2.png)
+![Figure 34](../../figures/lpbf/ss316l_stress_h8_seed2.png)
 
-![Figure 34](../../figures/lpbf/ss316l_stress_h8_seed3.png)
+![Figure 35](../../figures/lpbf/ss316l_stress_h8_seed3.png)
 
-**Figure 33, Figure 34.** The 316L track on grain realizations 2 and 3 (panels as in
-Figure 32).
+**Figure 34, Figure 35.** The 316L track on grain realizations 2 and 3 (panels as in
+Figure 33).
 
 ## 8. Cost, runs on several GPUs and the standalone decks
 
 ### 8.1 Cost of the runs of this report
 
-**Table 48.** Wall times. GPU host: one AMD Radeon 8060S (ROCm 7.2), 16 cores, float64.
+**Table 51.** Wall times. GPU host: one AMD Radeon 8060S (ROCm 7.2), 16 cores, float64.
 Every number is one run.
 
 | run | size | steps | wall time |
@@ -2394,7 +2566,7 @@ chain:
   nucleation to $2\times10^{-14}$, the stress stage to the tolerance of its linear solve
   (tier 2: the cut run against the single run of the same deck).
 
-**Table 49.** Measured on one node with four NVIDIA A100 cards (float64), against one
+**Table 52.** Measured on one node with four NVIDIA A100 cards (float64), against one
 process on one card.
 
 | case | one card | four cards | factor |
@@ -2431,7 +2603,7 @@ revision of the ledger and, for the 316L mechanics, the shipped orientation file
 headers state size, memory and step count. **None of them has been run for this report**;
 each has a checked coarse configuration of the same blocks.
 
-**Table 50.** Standalone decks.
+**Table 53.** Standalone decks.
 
 | deck | mesh | elements | steps | memory (estimate) | checked configuration |
 |---|---|---|---|---|---|
@@ -2458,7 +2630,7 @@ of section 6.11 in a block of 1.2 x 1.2 mm, where the scanned patch keeps 380 um
 every side, with 4,000 plate grains (the grain size of the small block). Decks
 `decks/lpbf/in718/k2/k2_column_flow_wide_h<size>.i`, written by
 `scripts/lpbf_column_wide.py`. Only the 10 um deck has been run, for 60 steps on four
-cards (Table 49) and for 30 steps on the host; the full columns are not run.
+cards (Table 52) and for 30 steps on the host; the full columns are not run.
 
 - **Dwell.** The scan path has a dwell between two tracks and between two layers, and
   both are stepped through. In these decks the next layer is spread when the layer
@@ -2481,7 +2653,7 @@ cards (Table 49) and for 30 steps on the host; the full columns are not run.
 - **Frames.** Every stored frame is reduced on its part to the grain map, the solid
   share, the temperature and the velocity.
 
-**Table 51.** Decks of the wide column. Memory from 36 kB per element (section 8.2);
+**Table 54.** Decks of the wide column. Memory from 36 kB per element (section 8.2);
 time from 3.2 us per element, step and card measured on A100 cards at 129,600 elements
 per card, without holds, assuming the same rate at larger parts (an estimate, not a
 measurement).
@@ -2554,9 +2726,10 @@ separate, later study.
 | free surface (keyhole depression) | built and run on the seven single tracks (section 6.13) and, by a second user, on 39 tracks of the window (section 6.15) and on 23 patches over powder layers (section 6.16). No evaporated mass. Beam reflections: an experimental absorptivity that rises with the depth of the depression; five of seven NIST tracks within 10 % in depth, all too wide (section 6.16.3). Following the rays is not implemented |
 | amount of lack of fusion | 8 to 26 times too low at four of five published points in conduction patches (section 6.15.3); 14 to 80 times too low with a free surface at a packing of 0.6, and less when only enclosed voids count (section 6.16.2). The packing fraction is assumed. No powder-scale model (particles, gaps, spatter) |
 | keyhole porosity | not tested: the pools of the three keyhole patches reached the bottom of the plate (section 6.16.4). Decks with a plate sized to the pool are shipped and not run (`decks/lpbf/in718/window_next/`) |
-| grain size against the NIST 3-D EBSD map | computed intercepts are 26 to 45 um at 10 um elements against 17 to 20 um quoted for the measurement; the measured intercepts were not recomputed here with the convention of the model (section 6.16.5) |
+| grain size against the NIST 3-D EBSD map | computed grains are 26 to 45 um at 10 um elements against 12.8 um in the map (20.3 um when the map is sampled at 10 um), and elongated in the layer plane where the measured ones are equiaxed (section 6.17.1). Nucleation density, plate grain size and boundary width are assumed and were not varied; no patch at 5 um |
 | dwells of seconds, meshes of 2 um | out of reach of the explicit step (section 6.15.5); no implicit thermal step, no adaptive mesh. The layer reset stands in for a long dwell in the conduction model only (section 6.16.6) |
-| gas pores | tracers released by melting powder (section 6.14); the gas content of the powder is an assumed input, about 50 times too high against the porosity quoted for the NIST build (section 6.16.5) |
+| gas pores | tracers released by melting powder (section 6.14); the gas content of the powder is an assumed input, 85 to 230 times too high against the porosity of the NIST leg derived from its tomography (0.003 to 0.007 %, section 6.17.2) |
+| published references | Watring 2020 and Liu 2023 confirmed from the articles; the Sharma and Reddy values (one lack-of-fusion point, three keyhole densities) are not verified (section 6.17.3) |
 | powder particles, spatter | not planned in this part |
 | validation of the defect indicators | keyhole number supported, overlap rule partly, the others not (section 6.12, Table 26) |
 | build column with flow | run on the 600 um block (section 6.11): the pool fills the block, so the result is not representative; the decks of the 1.2 mm block are shipped and not run (section 8.3) |

@@ -62,6 +62,7 @@ NEXT = {
     "f_c14_keyhole_deep": (400, 300, 110, 40, 67, "free_surface", 0.6, None, "4.5: keyhole patch, measured density 94.8 %; plate sized to the pool"),
     "f_c19_keyhole_deep": (400, 520, 110, 40, 67, "free_surface", 0.6, None, "4.5: keyhole patch, measured density 97.7 %; plate sized to the pool"),
     "f_speed600_deep": (285, 600, 110, 40, 90, "free_surface", 0.6, None, "pool reached the bottom of the 200 um plate; plate sized to the pool"),
+    "f_amb_deep": (285, 960, 110, 40, 90, "free_surface", 0.6, None, "reference point on the sized plate, to compare the cooling rates and grains with the run on the 200 um plate"),
     "r_power200_noreset": (200, 960, 110, 40, 90, "conduction", 1.0, None, "4.3: the layer reset isolated, without it"),
     "r_power200_reset": (200, 960, 110, 40, 90, "conduction", 1.0, 353.15, "4.3: the layer reset isolated, block at 353.15 K at each new layer"),
 }

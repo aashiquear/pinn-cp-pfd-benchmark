@@ -11,6 +11,7 @@ diameter 77 um, plate at 80 C, one card per deck.
 | `f_c14_keyhole_deep.i` | 439,200 | 1050 | 4.5: keyhole patch, measured density 94.8 %; plate sized to the pool |
 | `f_c19_keyhole_deep.i` | 356,400 | 820 | 4.5: keyhole patch, measured density 97.7 %; plate sized to the pool |
 | `f_speed600_deep.i` | 270,000 | 580 | pool reached the bottom of the 200 um plate; plate sized to the pool |
+| `f_amb_deep.i` | 230,400 | 470 | reference point on the sized plate, to compare the cooling rates and grains with the run on the 200 um plate |
 | `r_power200_noreset.i` | 172,800 | 360 | 4.3: the layer reset isolated, without it |
 | `r_power200_reset.i` | 172,800 | 360 | 4.3: the layer reset isolated, block at 353.15 K at each new layer |
 
