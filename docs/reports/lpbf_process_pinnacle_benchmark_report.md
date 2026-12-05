@@ -1,6 +1,6 @@
 # Laser powder bed fusion process modeling with PINNACLE: heat transfer, grain structure and process stress, benchmarked on NIST AM Bench alloy 718 and on a published 316L case (Part V)
 
-Status 2026-12-04. This report covers the laser powder bed fusion process chain at the
+Status 2026-12-05. This report covers the laser powder bed fusion process chain at the
 resolution a single workstation GPU can run: heat transfer, melt-pool flow under a flat
 surface (reported separately from the conduction results) and under a free surface,
 grain structure, tensile response with a calibrated crystal-plasticity set, process
@@ -2414,14 +2414,42 @@ they are open; the reading level of every entry is in `bib/citation_keys.md`).
 
 #### 6.17.4 Follow-up runs on the GPU host
 
-Two free-surface patches were started for this report on the GPU host (one Radeon card,
-float64, about 1.1 s per step at 122,400 elements; run ledger `lpbf-followup-*`). They
-are not finished at the date of this report; no result is stated.
+Two free-surface patches were made for this report on the GPU host (one Radeon card,
+float64, about 1.1 s per step at 122,400 elements; run ledger `lpbf-followup-*`).
 
-| run | deck | question | state on 2026-12-04 |
+**Uneven powder bed at the Watring point.** The deck of condition 1 of
+(watring 2020 energy) (`decks/lpbf/in718/window/f_watring_bc1.i`: 168 W, 1,475 mm/s,
+hatch 100 um, layer 30 um, packing 0.6) was run with `packing_spread = 0.1`: the packing
+of every powder element is drawn around 0.6 with a standard deviation of 0.1, without
+correlation between neighboring 10 um elements (ASSUMED; no measured value of the spread
+was found). The run ended by itself when all was solid, after 8.3 h.
+
+| quantity | even bed (second note, H200) | spread 0.1 (this run) | measured |
 |---|---|---|---|
-| Watring condition 1 with a packing of 0.6 and a spread of 0.1 from element to element | `decks/lpbf/in718/window/f_watring_bc1.i` with `utilities.state.packing_spread=0.1` | does an uneven bed raise the enclosed lack of fusion above the 0.056 % of the even bed (measured 6.62 %)? | running, about 9 h |
-| reference point on the plate sized to the pool (470 um) | `decks/lpbf/in718/window_next/f_amb_deep.i` | do the cooling rate at freezing and the grain size of the free-surface patch depend on the plate thickness, as the conduction pair of section 6.16.6 suggests? Compared with the run of the second user on the 200 um plate | queued behind the first, about 16 h |
+| unmelted share of the built volume (%) | 0.083 | 0.028 | |
+| of it enclosed (%) | 0.056 | 0.028 | 6.62 |
+| unmelted elements of 3,600 | 3 (2 enclosed) | 1 (enclosed) | |
+| metal ratio | 1.012 | 1.012 | |
+| clearance of the deepest pool from the mesh bottom (um) | 160 | 160 | |
+| gas porosity with 1 % gas in the powder (%) | 0.78 | 0.72 | 0.29 |
+
+- **An uneven bed of this kind does not raise the lack of fusion.** One enclosed element
+  against two: the two runs cannot be told apart at counts of one to three elements, and
+  both are more than 100 times below the measured 6.62 %.
+- **The reason is the scale of the unevenness.** A spread without correlation over 10 um
+  averages out over the pool (140 um wide, 72 um deep). The measured gaps come from
+  missing powder over several particle diameters and from spatter, which this input
+  does not describe. A correlated spread or a bed from a spreading simulation was not
+  tried.
+- The even-bed run is that of the second user on another machine; the difference
+  between the two includes the difference of the machines, which was not measured for
+  this deck.
+
+**Reference point on the plate sized to the pool** (`decks/lpbf/in718/window_next/f_amb_deep.i`,
+285 W, 960 mm/s, plate 470 um, 230,400 elements): do the cooling rate at freezing and
+the grain size of the free-surface patch depend on the plate thickness, as the
+conduction pair of section 6.16.6 suggests? Started on 2026-12-05 after the run above;
+not finished at the date of this report (about 16 h), no result is stated.
 
 ## 7. 316L single track: process stress with crystal plasticity
 

@@ -1589,3 +1589,8 @@ Author asked for a full recheck. No campaign run; two checks on existing data.
   Radeon (122,400 elements): about 9 h for the Watring patch, 16 h for 230,400 elements.
   Do not rsync PINNACLE to the host while a queued run has not started.
 
+- **Uneven bed at the Watring point (2026-12-05, host, 8.3 h):** `packing_spread = 0.1`
+  (no correlation between 10 um elements) gives 1 unmelted element of 3,600 (0.028 %,
+  enclosed) against 3 (2 enclosed) for the even bed of the second note; measured 6.62 %.
+  An uncorrelated spread averages out over the pool and is not the missing ingredient.
+  A correlated bed was not tried.
