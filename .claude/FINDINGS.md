@@ -1516,3 +1516,43 @@ Author asked for a full recheck. No campaign run; two checks on existing data.
   field needs `recover_limits`: without them the kept states are already wrong. The
   cavity absorptivity with all the extra power at the first hit ran the depression
   through the plate; it is spread over the walls now and is still experimental.
+
+
+## 2026-12-04: second note (acceptance runs of the update), PINNACLE ADR 0065
+
+- **Sources.** `docs/notes/pinnacle_development_note_2_2026-12-03.md` (56 decks of the
+  second user on the H200 machine); the first note was updated by its authors (status
+  paragraph, keyhole rows) and replaced in `docs/notes/`. Tables as data:
+  `data/lpbf/in718/window/acceptance_*.csv` (`scripts/lpbf_window_acceptance.py tables`).
+  None of the 56 runs was repeated here. Report section 6.16.
+- **Verdicts.** Powder kept (metal ratio 1.002 to 1.019 in 23 patches), keyhole patches
+  finish, progress lines used: pass. Lack-of-fusion amount: fail. Cavity absorptivity:
+  not met (best 0.45: 5 of 7 tracks within 10 % in depth, widths 5 to 27 % wide).
+  Keyhole porosity: not testable, the pools reached the bottom of the 400 um plate.
+- **Two numbers of the note's text do not follow from its table.** "30 to 80 times low"
+  (summary: "30 to 100 times"): the table gives 80, 19 and 14 for the reported count.
+  The grain law 653 um x rate^-0.242 "over 17 patches": 19 patches are clear of the
+  floor in its table and give 582 um, -0.233 (same curve within 3 %); the 17 are not
+  named.
+- **The note's reading of the layer reset is wrong, and the pair run here shows why.**
+  The freezing record of an element is that of its LAST freezing. Layer 1 is remelted by
+  the tracks of layers 2 and 3 (pool 120 um, layers 40 um): without the reset 99 % of
+  the layer-1 elements last froze during layer 3. So "cooling of layer 1" is affected by
+  the reset. `c_power200` (first layer along y) and the pair deck without reset (first
+  layer along x) give the same per-layer medians: the scan direction is not the cause.
+- **Quoted and NOT verified here:** NIST 3-D EBSD intercepts 16.9 / 19.6 / 18.4 um,
+  Taylor factor 3.034, CT porosity 0.013 %; measured lack of fusion and density of
+  Watring 2020, Liu 2023, Sharma 2024, Reddy 2024 (not in `bib/references.bib`).
+- **PINNACLE ADR 0065** (same branch): plate surface in the process record and in
+  `lpbf reduce`; plate of a patch sized to the pool (1.5 x (expected depth + layers
+  below the last), at least 200 um); `pool_floor_clearance`, `pool_reaches_mesh_bottom`;
+  pockets `at_boundary`; `enclosed_fraction`, `emptied_fraction`; `complete_runs`
+  intercepts and the region clipped to the material; cavity default 0.45.
+- **Traps.** (1) The twelve decks of `decks/lpbf/in718/window/` are the record of what
+  was run: the script gives their plates (200 / 400 um) explicitly. New decks get the
+  sized plate (470 um at the reference point: 230,400 instead of 133,200 elements).
+  (2) `unmelted_fraction` and `pocket_porosity` changed meaning with ADR 0065; reports
+  of earlier runs are read with their own definition. (3) The "floor" column of the
+  second note is the clearance of the DEEPEST pool; its pool depth column is the mean
+  over the nine tracks. Do not subtract one from the other. (4) Keyhole number: the
+  second note's law M(Ke) uses a Ke 1.39 times PINNACLE's.

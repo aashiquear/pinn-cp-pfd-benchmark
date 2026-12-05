@@ -11,6 +11,6 @@ F_speed600,285,600,77,110,40,90,133200,0.967,0.047,0.0098,0.0,68/75/40,0.00,3.28
 F_speed1400,285,1400,77,110,40,90,133200,0.276,0.082,0.0000,63.2,–,,,10510 s; INVALID (metal lost)
 F_C01,168,1475,77,100,30,67,122400,0.407,0.063,0.0000,56.0,–,,,10326 s; INVALID (metal lost)
 F_C09,240,1400,77,110,40,67,133200,0.286,0.066,0.0000,66.2,–,,,10288 s; INVALID (metal lost)
-F_C11,240,300,77,110,40,67,205200,,,,,–,,,unstable at dt 0.5 µs; rerun at 0.25 µs (pending)
-F_C14,400,300,77,110,40,67,205200,,,,,–,,,unstable at dt 0.5 µs; rerun at 0.25 µs (pending)
-F_C19,400,520,77,110,40,67,205200,,,,,–,,,unstable at dt 0.5 µs; rerun at 0.25 µs (pending)
+F_C11,240,300,77,110,40,67,205200,,,,,–,,,unstable at dt 0.5 µs; superseded: see the second note
+F_C14,400,300,77,110,40,67,205200,,,,,–,,,unstable at dt 0.5 µs; superseded: see the second note
+F_C19,400,520,77,110,40,67,205200,,,,,–,,,unstable at dt 0.5 µs; superseded: see the second note

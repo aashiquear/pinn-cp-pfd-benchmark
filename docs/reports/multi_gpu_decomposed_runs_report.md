@@ -390,6 +390,12 @@ section 6.15.5). The numbers are those of the note and were not measured for thi
 - Since the note, PINNACLE writes a progress line every N steps from rank 0 and one
   checkpoint per part, and can restart from them (PINNACLE ADR 0062): the note's runs
   could not be followed or continued.
+- The same user then ran 56 single-card decks on the eight cards, one deck per card, in
+  about 125 card-hours (second note `docs/notes/pinnacle_development_note_2_2026-12-03.md`;
+  Part V report, section 6.16.7). The progress lines were used to follow all of them;
+  restart from a checkpoint and decomposed runs were not used in that campaign. For a
+  study of many decks of 0.1 to 0.4 million elements, one deck per card is the use of
+  several cards that costs nothing in efficiency (section 3).
 
 ## 9. The linear solve of the stress stage
 

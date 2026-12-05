@@ -252,19 +252,65 @@ pinnacle lpbf deck patch --power 168 --speed 1475 --spot 77 --hatch 100 --layer 
 pinnacle lpbf deck patch --power 285 --speed 960 --spot 77 --hatch 110 --layer 40 \
     --model free_surface --grains 30 --pores --rotation 90 -o patch_f.i
 pinnacle run track.i
-pinnacle lpbf reduce out/track --surface 350 -o tracks.csv
+pinnacle lpbf reduce out/track -o tracks.csv    # depth from the recorded plate surface (ADR 0065)
 ```
 
-The acceptance runs of the note are written as decks for the H200 machine, not run:
-`decks/lpbf/in718/window/` (twelve decks and a README with the commands and the columns
-to read), from `PYTHONPATH=<pinnacle>/src python3.11 scripts/lpbf_window_decks.py`.
+The acceptance runs of the note are decks of this repository: `decks/lpbf/in718/window/`
+(twelve decks and a README with the commands, the columns to read and the outcome), from
+`PYTHONPATH=<pinnacle>/src python3.11 scripts/lpbf_window_decks.py`. They were run by the
+second user (next section), not here.
 
 Runs made for section 6.15.6 (run ledger, rows `lpbf-window-*`): the PINNACLE examples
 `lpbf_process_chain/06_layers_with_free_surface_3d.i` and `lpbf_process_window/0[1-3]_*.i`,
 a float32 against float64 track, and NIST tracks 1.1 and 1.2 with
 `--absorptivity-model cavity`.
 
-## 15. Hosts and revisions
+## 15. Acceptance runs of the PINNACLE update (section 6.16)
+
+The 56 runs are those of `docs/notes/pinnacle_development_note_2_2026-12-03.md` (eight
+H200 cards, PINNACLE update of 2026-12-02); they are not rerun here.
+
+```bash
+python3 scripts/lpbf_window_acceptance.py tables    # tables of the second note -> data/lpbf/in718/window/acceptance_*.csv
+python3 scripts/lpbf_window_acceptance.py check     # the numbers of its text recomputed from its tables
+python3 scripts/lpbf_window_acceptance.py figures   # figures/lpbf/acceptance_*.png (Figures 28 to 31)
+```
+
+The decks of the second note beyond the twelve of `decks/lpbf/in718/window/` come from
+these commands (all with `--element 10`):
+
+```bash
+# the seven NIST tracks: constant 0.65, then the cavity model at a flat 0.30, 0.45, 0.55
+pinnacle lpbf deck track --power 285 --speed 960 --spot 67 --plate-temperature 296.65 -o t0.i
+pinnacle lpbf deck track --power 285 --speed 960 --spot 67 --plate-temperature 296.65 \
+    --absorptivity-model cavity --absorptivity 0.45 -o t0_cavity045.i
+# free-surface patches with grains and pores at a packing of 0.6
+pinnacle lpbf deck patch --power 285 --speed 960 --spot 77 --hatch 110 --layer 40 --rotation 90 \
+    --model free_surface --grains 30 --pores --packing 0.6 --plate-thickness 200 -o k_amb.i
+# conduction patches with the layer reset
+pinnacle lpbf deck patch --power 285 --speed 960 --spot 77 --hatch 110 --layer 40 --rotation 90 \
+    --model conduction --grains 30 --layer-reset 353.15 --plate-thickness 200 -o r_rot90.i
+```
+
+`--plate-thickness 200` gives the plate of the runs of the note; without it the writer
+sizes the plate to the pool (PINNACLE ADR 0065).
+
+The layer-reset pair of section 6.16.6 was run for this report (run ledger
+`lpbf-window-reset-pair`, GPU host, 2 x about 11 min):
+
+```bash
+cd decks/lpbf/in718/window_next
+pinnacle run r_power200_noreset.i
+pinnacle run r_power200_reset.i
+cd ../../../..
+python3 scripts/lpbf_window_acceptance.py reset     # data/lpbf/in718/window/reset_pair_layers.csv (Table 43)
+```
+
+The other decks of `decks/lpbf/in718/window_next/` (three keyhole patches and the 600 mm/s
+patch with the plate sized to the pool) are not run; its README has the commands, the
+expected time and what must hold before a result is accepted.
+
+## 16. Hosts and revisions
 
 Every run with its deck, script, PINNACLE revision, host, precision and wall time is a
 row of `docs/run_ledger.md` (rows `lpbf-*`).

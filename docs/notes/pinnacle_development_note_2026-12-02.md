@@ -10,9 +10,11 @@ code base.
 commit is unknown because the checkout was copied without `.git`. It ran with torch 2.15.0+cu132, float64, on 8 ×
 NVIDIA H200 (143 GB), several of them shared with other users' jobs.
 
-**Status.** All runs are complete except three keyhole free-surface patches (Section 6.4), which are rerunning with a
-halved step. Their outcome adds data to items 4.5 and 4.9. It does not change any need stated here, so the note can be
-acted on now.
+**Status (updated 3 December 2026).** This note records the PINNACLE version of late November 2026. The three keyhole
+free-surface patches of Table 6.5 were not completed on that version. After the 2 December 2026 update
+(ADR 0061–0064) all requests were tested again on 56 new decks, including the keyhole patches. The results, the
+verdict per request and the suggested repository revisions are in the second note, `REPORT_pinnacle_development_v2.md`.
+That note supersedes Sections 4.5, 4.8 and 4.9 and Table 6.5 here.
 
 ---
 
@@ -151,7 +153,7 @@ The reference box (600 × 600 µm, 180 µm plate, 12 layers of 40 µm, 5 tracks 
   - In the valid free-surface patches (Table 6.5), gas pockets appear only with deeper pools: 0.0098–0.0195 % at
     Ke 16.5–21.5.
   - With 3–4 pockets per patch, the statistics are too small for a porosity law.
-  - The keyhole patches at Ke 28–46 are rerunning (Section 6.4).
+  - The keyhole patches at Ke 28–46 were superseded by the second note (Section 5.3 there).
 - **Suggested.** A pocket statistic over many tracks (count and size per mm of track against Ke and depression depth),
   and collapse criteria checked against published keyhole porosity (e.g. Gan et al. 2021, Nat. Commun. 12, 2379).
 - **Acceptance.** Keyhole porosity of the published points within a factor of 2:
@@ -214,7 +216,7 @@ All three: hatch 110 µm, layer 40 µm (Reddy et al. 2024; Sharma et al. 2024).
   The instability therefore comes from the deeper multi-layer pool and not from the step alone.
 - **Suggested.** A step limit that includes the liquid speed and the recoil pressure, or an adaptive step that halves
   on a non-finite field and resumes from the last good state.
-- **Pending.** The outcome of the rerun at 0.25 µs.
+- **Outcome.** Tested on the updated version: the three keyhole decks finish (second note, Section 5.7).
 
 ---
 
@@ -379,6 +381,6 @@ value is the lost metal and their grain statistics are not given.
 | F_speed1400 | 285 | 1400 | 77 | 110 | 40 | 90 | 133,200 | 0.276 | 0.082 | 0.0000 | 63.2 | – | – | – | 10510 s; INVALID (metal lost) |
 | F_C01 | 168 | 1475 | 77 | 100 | 30 | 67 | 122,400 | 0.407 | 0.063 | 0.0000 | 56.0 | – | – | – | 10326 s; INVALID (metal lost) |
 | F_C09 | 240 | 1400 | 77 | 110 | 40 | 67 | 133,200 | 0.286 | 0.066 | 0.0000 | 66.2 | – | – | – | 10288 s; INVALID (metal lost) |
-| F_C11 | 240 | 300 | 77 | 110 | 40 | 67 | 205,200 | – | – | – | – | – | – | – | unstable at dt 0.5 µs; rerun at 0.25 µs (pending) |
-| F_C14 | 400 | 300 | 77 | 110 | 40 | 67 | 205,200 | – | – | – | – | – | – | – | unstable at dt 0.5 µs; rerun at 0.25 µs (pending) |
-| F_C19 | 400 | 520 | 77 | 110 | 40 | 67 | 205,200 | – | – | – | – | – | – | – | unstable at dt 0.5 µs; rerun at 0.25 µs (pending) |
+| F_C11 | 240 | 300 | 77 | 110 | 40 | 67 | 205,200 | – | – | – | – | – | – | – | unstable at dt 0.5 µs; superseded: see the second note |
+| F_C14 | 400 | 300 | 77 | 110 | 40 | 67 | 205,200 | – | – | – | – | – | – | – | unstable at dt 0.5 µs; superseded: see the second note |
+| F_C19 | 400 | 520 | 77 | 110 | 40 | 67 | 205,200 | – | – | – | – | – | – | – | unstable at dt 0.5 µs; superseded: see the second note |

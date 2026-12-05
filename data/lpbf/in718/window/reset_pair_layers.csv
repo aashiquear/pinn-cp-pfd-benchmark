@@ -1,0 +1,15 @@
+# reset_pair_layers.csv: median cooling rate at the last freezing per layer, and the share of the
+# elements whose last freezing fell in the scan of layer 1, 2, 3; conduction patches at 200 W,
+# 960 mm/s with and without layer_reset_temperature (ledger lpbf-window-reset-pair);
+# provenance: computed (PINNACLE run of this repository)
+deck,elements_of,elements,median_cooling_K_s,last_frozen_in_layer1,last_frozen_in_layer2,last_frozen_in_layer3
+noreset,"plate, top 80 um",2657,2.572e+05,0.307,0.360,0.333
+noreset,layer 1,1936,1.051e+05,0.000,0.001,0.999
+noreset,layer 2,1936,6.805e+04,0.000,0.000,1.000
+noreset,layer 3,1936,4.472e+04,0.000,0.000,1.000
+noreset,layers 1 to 3,5808,6.802e+04,,,
+reset,"plate, top 80 um",2591,4.173e+05,0.725,0.275,0.000
+reset,layer 1,1936,3.101e+05,0.021,0.608,0.371
+reset,layer 2,1936,1.939e+05,0.000,0.018,0.982
+reset,layer 3,1936,1.058e+05,0.000,0.000,1.000
+reset,layers 1 to 3,5808,1.808e+05,,,

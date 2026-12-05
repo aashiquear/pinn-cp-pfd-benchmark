@@ -112,4 +112,19 @@ example folder `examples/applications/lpbf_process_window`. A new study starts t
 scripts here (`lpbf_k1.py`, `lpbf_defects.py`, `lpbf_column.py`, ...) remain as the record
 of how the runs of the report were made. This repository adds what PINNACLE does not
 hold: the measurements, the comparison with them (`scripts/lpbf_window_study.py` for the
-study of report section 6.15) and the report.
+study of report section 6.15, `scripts/lpbf_window_acceptance.py` for the acceptance
+runs of section 6.16) and the report.
+
+**Before a patch result is accepted** (PINNACLE ADR 0065; learned from the acceptance
+runs of section 6.16):
+
+- the pool must stay clear of the bottom of the mesh: `defects.pool_reaches_mesh_bottom`
+  false, `defects.pool_floor_clearance_min` at least three elements;
+- gas pockets next to the mesh boundary (`pores.pockets_at_boundary`) are not keyhole
+  pores;
+- lack of fusion to compare with a section or a tomogram is
+  `defects.lack_of_fusion.enclosed_fraction`;
+- grain intercepts to compare with an EBSD map are `grains.intercept_complete_*`;
+- `metal_ratio` within 2 % of 1 with a free surface over powder;
+- the packing fraction and the gas content of the powder are stated as assumed until
+  they are measured for the build.

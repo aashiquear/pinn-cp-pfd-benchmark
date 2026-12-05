@@ -1,0 +1,9 @@
+# acceptance_tracks_absorptivity.csv: table of docs/notes/pinnacle_development_note_2_2026-12-03.md (runs of another PINNACLE user on 8 x H200, PINNACLE update of 2026-12-02); provenance reported_table
+line,power_W,speed_mm_s,d4sigma_um,depth_measured_um,width_measured_um,depth_error_pct_constant065,width_error_pct_constant065,depth_error_pct_cavity030,width_error_pct_cavity030,depth_error_pct_cavity045,width_error_pct_cavity045,depth_error_pct_cavity055,width_error_pct_cavity055
+0,285,960,67,139.7,136.3,-10,8,-23,3,-2,12,8,15
+1.1,285,960,49,227.2,106.2,-26,19,-34,20,-16,22,0,22
+1.2,285,960,82,102.4,141.7,8,11,-21,1,11,16,25,23
+2.1,285,1200,67,109.7,112.9,-4,19,-24,11,2,27,13,30
+2.2,285,800,67,176.5,156.1,-17,-2,-27,-1,-8,5,1,9
+3.1,325,960,67,166.1,134.3,-14,12,-25,12,-5,20,3,23
+3.2,245,960,67,116.9,129.4,-6,7,-24,0,0,14,11,16

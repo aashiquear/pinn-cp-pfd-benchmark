@@ -1,6 +1,6 @@
 # Laser powder bed fusion process modeling with PINNACLE: heat transfer, grain structure and process stress, benchmarked on NIST AM Bench alloy 718 and on a published 316L case (Part V)
 
-Status 2026-12-02. This report covers the laser powder bed fusion process chain at the
+Status 2026-12-04. This report covers the laser powder bed fusion process chain at the
 resolution a single workstation GPU can run: heat transfer, melt-pool flow under a flat
 surface (reported separately from the conduction results) and under a free surface,
 grain structure, tensile response with a calibrated crystal-plasticity set, process
@@ -14,9 +14,11 @@ several GPUs are a report of their own:
 `docs/reports/multi_gpu_decomposed_runs_report.md`; section 8.2 here keeps the
 cost-benefit assessment. Section 6.15 reports a process-window study that a second user
 ran with these components on eight GPUs (from a development note, not rerun here), checks
-it against the NIST data, and lists what it changed in PINNACLE. PINNACLE revision:
-branch `feat/multi-gpu-and-am-process` for sections 6.1 to 6.14, 7 and 8; branch
-`feat/multi-gpu-and-am-feature-update` for the changes of section 6.15.6.
+it against the NIST data, and lists what it changed in PINNACLE. Section 6.16 reports the
+same user's acceptance runs of those changes (from a second note) and what they changed
+in turn. PINNACLE revision: branch `feat/multi-gpu-and-am-process` for sections 6.1 to
+6.14, 7 and 8; branch `feat/multi-gpu-and-am-feature-update` for the changes of sections
+6.15.6 and 6.16.8.
 
 ## Abstract
 
@@ -82,12 +84,21 @@ rerun here). Six of the seven NIST tracks come out the same to 0.1 um on that ma
 on the host of this report. Conduction patches find whether lack of fusion occurs at 19
 of 20 published points with a measured density, and give 8 to 26 times too little of it
 at four of the five lack-of-fusion points. Free-surface patches over powder layers lost
-the powder a track did not melt, which was outside the model then and is fixed in
-PINNACLE now (powder laid as material, with a packing fraction); the fix is verified on
-a small case and the patches of the note have not been rerun. Eight cards run the
-5 um deck 9.0 times as fast as one; twelve layers at 5 um with a free surface are 9.7
-days, and 2 um is out of reach. PINNACLE now writes the decks of such a study, reduces
-its runs and reports the grain statistics itself.
+the powder a track did not melt, which was outside the model then. PINNACLE was changed
+(powder laid as material at a packing fraction, progress lines, restart and recovery,
+grain statistics, deck writers and reductions), and the same user tested the change on
+56 more decks in about 125 card-hours (section 6.16, from a second note, not rerun here).
+All 23 free-surface patches now keep their metal within 2 %, and the keyhole patches run
+to the end. The amount of lack of fusion at three published builds is still 14 to 80
+times too small, and smaller when only enclosed voids are counted; the assumed packing
+fraction is the most sensitive input. A depth-dependent absorptivity brings five of the
+seven NIST tracks within 10 % in depth and widens all of them, so the test of that need
+is not met. The keyhole-porosity test could not be made: the pools reached the bottom of
+the plate. Five defects found by these runs are fixed in PINNACLE (plate sized to the
+pool, pool depth measured from the plate surface, enclosed voids, pockets at the mesh
+boundary, grain intercepts of complete runs). Eight cards run the 5 um deck 9.0 times as
+fast as one; twelve layers at 5 um with a free surface are 9.7 days, and 2 um is out of
+reach.
 
 ## 1. Introduction
 
@@ -1649,7 +1660,8 @@ at 5 um, and timing probes of a 12-layer box. The runs and their settings are in
 development note `docs/notes/pinnacle_development_note_2026-12-02.md` (PINNACLE checkout
 with changelog entries to 2026-11-29, torch 2.15.0, float64, eight NVIDIA H200 cards of
 143 GB, several of them shared). **None of these runs was made or repeated for this
-report.** The tables of the note are stored as `data/lpbf/in718/window/*.csv` (provenance
+report.** The free-surface patches of that version are replaced by the runs of section
+6.16, made after PINNACLE was changed. The tables of the note are stored as `data/lpbf/in718/window/*.csv` (provenance
 `reported_table` of the note) by `scripts/lpbf_window_study.py tables`; its command
 `check` compares them with the NIST values of this repository and with the text of the
 note. The published process points of the patches are named in the note (Watring 2020,
@@ -1808,40 +1820,21 @@ and at 170 um the share doubles.
 #### 6.15.4 Free-surface patches with grains and pores
 
 Three layers of three tracks of 310 um with a free surface over powder layers, 30 order
-parameters, nucleation and pore tracers, 10 um, 133,200 to 205,200 elements, 2.3 to
-3.8 h each on one card (`patches_free_surface.csv`).
+parameters, nucleation and pore tracers, 10 um, 133,200 to 205,200 elements
+(`patches_free_surface.csv`).
 
-**Table 34.** The 14 patches.
+**Table 34.** The 14 patches on the PINNACLE version of the first note.
 
-| outcome | patches | what the note reports |
+| outcome | patches | state now |
 |---|---|---|
-| fused completely, metal kept (mean phase field 0.97 to 0.99) | 6 | no unmelted material; gas pores from tracers 0.013 to 0.061 % (depends on the assumed 1 % gas in the powder); gas pockets in three patches, 0.010 to 0.020 %; mean linear intercepts of 15 degree grains 47 to 92 um in the layer plane and 27 to 40 um along the build direction; share of <100> along the build direction 0 to 0.14; Taylor factor along the build direction 3.04 to 3.36 |
-| left powder unmelted and lost it as gas (mean phase field 0.20 to 0.52) | 5 | invalid: 42 to 80 % reported as unmelted, which is the lost metal |
-| non-finite at 12 to 15 ms with a step of 0.5 us (keyhole points, 240 to 400 W at 300 to 520 mm/s) | 3 | rerun with half the step, not finished when the note was written |
+| fused completely, metal kept (mean phase field 0.97 to 0.99) | 6 | rerun at the same points after the change (section 6.16.5) |
+| left powder unmelted and lost it as gas (mean phase field 0.20 to 0.52) | 5 | invalid on that version; the powder is kept now (section 6.16.1) |
+| non-finite at 12 to 15 ms with a step of 0.5 us (keyhole points, 240 to 400 W at 300 to 520 mm/s) | 3 | finish now (section 6.16.4) |
 
-- **The combination was outside the model.** Section 6.13 and PINNACLE ADR 0058 state
-  that powder layers under a free surface are not treated. The five invalid patches show
-  what happens when they are combined anyway, and why: the layers above the surface of
-  the scan path were switched off and never became material, so powder a track did not
-  melt stayed gas. Lack of fusion, the defect of most interest, could not be studied
-  with the free surface. This is fixed in PINNACLE (section 6.15.6).
-- **Grain sizes are those of the mesh, not of the alloy.** The NIST answer sheet of the
-  microstructure challenge (mds2-2692) gives 99.7 % of the intercepts along X and 99.6 %
-  along the build direction below 100 um, in bins of 100 um; a grain table derived from
-  the leg-8 map of the same record (5 degree rule, 60 % of the points indexed, grains of
-  at least 20 points: `ambench-data/agent/derived`) has a median extent of 12 um in both
-  directions. The computed intercepts (27 to 92 um) are in the first bin of the answer
-  sheet and several times the measured grain extent: a grain boundary is four elements
-  (40 um) wide in these decks. As in section 6.4, the grain result is a statement about
-  mechanisms (epitaxial growth, selection, nucleation), not about size. The intercepts
-  were not recomputed from the EBSD map with the 15 degree rule; that comparison is
-  open.
-- **Texture.** A share of <100> along the build direction of 0 to 0.14 and Taylor
-  factors of 3.04 to 3.36 (random: 3.07) say that three layers of three tracks do not
-  build the <100> fiber of a tall build (section 6.11 found 0.44 after four layers of a
-  column with flow).
-- **Gas pockets** appear only at the deeper pools (keyhole number 16.5 to 21.5 on the
-  scale of the note), three or four per patch: too few for a porosity law.
+The combination of powder layers and a free surface was outside the model of that
+version (section 6.13, PINNACLE ADR 0058): the layers above the surface of the scan path
+were switched off and never became material, so powder a track did not melt stayed gas.
+The results of the patches are those of section 6.16.
 
 #### 6.15.5 Cost on eight GPUs
 
@@ -1885,61 +1878,378 @@ Right: days for the 12-layer box.
 
 #### 6.15.6 What the study changed in PINNACLE
 
-The note lists nine needs. PINNACLE branch `feat/multi-gpu-and-am-feature-update`
-answers them as follows (decision records 0061 to 0064 there). The verification is that
-of the PINNACLE test suite and of small runs made for this report on the workstation and
-the GPU host (run ledger, rows `lpbf-window-*`); **the patches of the note were not
-rerun**, so none of the acceptance tests of the note is passed or failed yet.
+The first note lists nine needs. PINNACLE branch `feat/multi-gpu-and-am-feature-update`
+answers them as follows (decision records 0061 to 0064 there). The column "verified
+here" is the PINNACLE test suite and small runs made for this report on the workstation
+and the GPU host (run ledger, rows `lpbf-window-*`). The acceptance tests of the note
+were run by the second user and are in section 6.16 (Table 38).
 
-**Table 37.** Needs of the note and the state of PINNACLE.
+**Table 37.** Needs of the first note and the change in PINNACLE.
 
-| need (section of the note) | change | verified here | open |
-|---|---|---|---|
-| unmelted powder under a free surface is lost (4.8, high priority) | powder is laid as material when the surface rises; nothing is switched off under a phase field; the phase field is held in powder that never melted; packing fraction with a sink of the liquid when powder melts; metal balance in the step report (ADR 0061) | two powder layers at 20 um, packing 0.6, 200 W: the powder beside the tracks keeps the laid profile to 1e-12; the metal ends at 1.016 times the laid metal; the track sinks below the bed | the acceptance patch of the note (200 W, three layers, 10 um: metal within 2 % and the unmelted share of the conduction patch) |
-| nothing written until a run ends; no restart (4.7) | progress lines every N steps (log and file), checkpoints and restart, also per part of a decomposed run (ADR 0062) | a run of two powder layers with grains, stopped and restarted, ends as the uninterrupted run (fields to 1e-12) | - |
-| keyhole patches become non-finite (4.9) | return to a state kept in memory with half the step when a field is non-finite or beyond a stated limit (ADR 0062) | an explicit step eight times its bound is halved three times and ends within 2 % of the stable run | the three keyhole patches; the cause of their instability is not known. A step limit from the liquid speed and the recoil pressure is not implemented |
-| grain statistics need a separate segmentation (4.6) | utility `grain_statistics`: grains by misorientation with cubic symmetry, intercepts, <100> share, Taylor factor; the same on a decomposed mesh (ADR 0063) | slabs and columns of known size; Taylor factors 2.449, 3.674, 3.07 (random); one part and two parts agree | - |
-| pocket statistic per length of track (4.5) | `pore_tracers` reports pockets and pocket volume per scanned length, and the depth of each pocket | unit tests | a porosity law needs many tracks; no comparison with published keyhole porosity |
-| absorption in a deep depression (4.1) | `beam_heat_source absorptivity_model = cavity` (experimental): effective absorptivity of a cone of the present depth, the reflected share spread over the walls | Table 38: tried on NIST tracks 1.1 and 1.2; the acceptance test is not met | the seven tracks within 10 % in depth; a ray trace on the phase field |
-| amount of lack of fusion (4.2) | the packing fraction of ADR 0061 makes the powder over a track thicker than the layer (to $t/f$ in a steady build); a spread of the packing per element | the example above | the three acceptance builds; a stochastic bed and a powder-resolved option are not implemented |
-| long dwells (4.3) | none in the solver. `process_state layer_reset_temperature` puts the block to a temperature at a new layer, which is the state after a dwell of seconds in a box of 0.6 mm; the patch decks take it as an option | - | an implicit thermal step while nothing is liquid |
-| memory and the 2 um scale (4.4) | none in the solver. `precision = float32` works on the process decks; `partition = rcb` cuts in three directions | a free-surface track at 20 um: pool depth and width equal to 1e-5 between float32 and float64 | adaptive mesh refinement; a float32 measurement on the large decks |
+| need (section of the note) | change | verified here |
+|---|---|---|
+| unmelted powder under a free surface is lost (4.8, high priority) | powder is laid as material when the surface rises; nothing is switched off under a phase field; the phase field is held in powder that never melted; packing fraction with a sink of the liquid when powder melts; metal balance in the step report (ADR 0061) | two powder layers at 20 um, packing 0.6, 200 W: the powder beside the tracks keeps the laid profile to 1e-12; the metal ends at 1.016 times the laid metal; the track sinks below the bed |
+| nothing written until a run ends; no restart (4.7) | progress lines every N steps (log and file), checkpoints and restart, also per part of a decomposed run (ADR 0062) | a run of two powder layers with grains, stopped and restarted, ends as the uninterrupted run (fields to 1e-12) |
+| keyhole patches become non-finite (4.9) | return to a state kept in memory with half the step when a field is non-finite or beyond a stated limit (ADR 0062). A step limit from the liquid speed and the recoil pressure is not implemented | an explicit step eight times its bound is halved three times and ends within 2 % of the stable run |
+| grain statistics need a separate segmentation (4.6) | utility `grain_statistics`: grains by misorientation with cubic symmetry, intercepts, <100> share, Taylor factor; the same on a decomposed mesh (ADR 0063) | slabs and columns of known size; Taylor factors 2.449, 3.674, 3.07 (random); one part and two parts agree |
+| pocket statistic per length of track (4.5) | `pore_tracers` reports pockets and pocket volume per scanned length, and the depth of each pocket | unit tests |
+| absorption in a deep depression (4.1) | `beam_heat_source absorptivity_model = cavity` (experimental): effective absorptivity of a cone of the present depth (Gouffe's formula in the form commonly quoted, checked on its limits only), the reflected share spread over the walls | two NIST tracks on the GPU host (section 6.16.3). With all of the extra power where a vertical ray first lands the depression went through the 350 um plate |
+| amount of lack of fusion (4.2) | the packing fraction of ADR 0061 makes the powder over a track thicker than the layer (to $t/f$ in a steady build); a spread of the packing per element. A stochastic bed and a powder-resolved option are not implemented | the example above |
+| long dwells (4.3) | none in the solver. `process_state layer_reset_temperature` puts the block to a temperature at a new layer, which is the state after a dwell of seconds in a box of 0.6 mm; the patch decks take it as an option (conduction model) | a pair of patches with and without it (section 6.16.6) |
+| memory and the 2 um scale (4.4) | none in the solver. `precision = float32` works on the process decks; `partition = rcb` cuts in three directions. No adaptive mesh | a free-surface track at 20 um: pool depth and width equal to 1e-5 between float32 and float64 |
 
-**Table 38.** Depth-dependent absorptivity on the deepest and the shallowest NIST track
-(10 um, free surface, GPU host, about 15 min per track; run ledger `lpbf-window-cavity`).
-The absorptivity of a flat surface is the input; the effective absorptivity follows from
-the depth of the depression over the beam radius (Gouffe's formula for a cone, in the
-form commonly quoted; it was checked on its limits, not against the original paper).
-
-| model | track 1.1 (spot 49 um): depth, error | width, error | track 1.2 (spot 82 um): depth, error | width, error | depth ratio 1.1 / 1.2 |
-|---|---|---|---|---|---|
-| measured | 227.2 um | 106.2 um | 102.4 um | 141.7 um | 2.22 |
-| constant absorptivity 0.65 (Table 30) | 168.5, $-25.8$ % | 126.4, $+19.0$ % | 110.5, $+7.9$ % | 157.8, $+11.4$ % | 1.52 |
-| flat 0.30, all of the extra power where a vertical ray first lands | through the 350 um plate (absorptivity 0.90); stopped | - | not run | - | - |
-| flat 0.30, extra power spread over the walls | 150.8, $-33.6$ % | 127.5, $+20.1$ % | 80.9, $-21.0$ % | 142.8, $+0.8$ % | 1.86 |
-| flat 0.40, extra power spread over the walls | 177.2, $-22.0$ % | 129.2, $+21.7$ % | 105.5, $+3.0$ % | 156.6, $+10.5$ % | 1.68 |
-
-- **The acceptance test of the note (seven tracks within 10 % in depth) is not met**, and
-  the seven tracks were not run: the deep track stays 22 % too shallow at a flat
-  absorptivity (0.40) that already puts the shallow one 3 % too deep.
-- **The trend is right and too weak.** The effective absorptivity ends at 0.85 on the
-  deep track and 0.70 on the shallow one, and the ratio of the two depths rises from 1.52
-  to 1.68 to 1.86 against 2.22 measured. The width of the deep track stays 20 % too
-  large in every variant.
-- **Where the reflected light lands decides the depth.** With all of it at the first
-  hit the depression drills through the plate; spread evenly over the walls it gains
-  little. The real distribution is between the two and needs the rays to be followed.
-  The flat absorptivity is a fitted number here, not a measured one.
-
-The decks of the note were written from templates of this repository. PINNACLE now
+The decks of the first note were written from templates of this repository. PINNACLE now
 writes them itself (ADR 0064): `pinnacle lpbf deck track`, `pinnacle lpbf deck patch`,
 `pinnacle lpbf reduce` (pool depth and width, freezing conditions, the report scalars as
 one table), `pinnacle lpbf gpus`, and `pinnacle run --set key=value --rank-devices ...`,
 with the alloy 718 data of section 3.1 built in and an example folder
-`examples/applications/lpbf_process_window`. The written decks have the mesh and the
-step of the note's decks (133,200 elements and 0.529 us for the free-surface patch).
-A study no longer needs this repository; this repository keeps the comparison with
-measurements.
+`examples/applications/lpbf_process_window`. The decks of section 6.16 were all written
+that way. A study no longer needs this repository; this repository keeps the comparison
+with measurements.
+
+### 6.16 Acceptance runs of the PINNACLE update by the second user (reported from a second note)
+
+The second user tested the PINNACLE update of 2026-12-02 (decision records 0061 to 0064)
+against the acceptance tests of the first note: 56 decks on eight H200 cards, one deck per
+card. The runs are in `docs/notes/pinnacle_development_note_2_2026-12-03.md`.
+
+- **Decks.** The twelve patches of `decks/lpbf/in718/window/` unchanged; the seven NIST
+  tracks with a constant absorptivity and with the cavity model at three flat
+  absorptivities (28 decks); twelve more free-surface patches; four conduction patches
+  with the layer reset. All were written by `pinnacle lpbf deck`.
+- **Not run here.** None of the 56 runs was made or repeated for this report. One pair of
+  conduction patches was run here to answer a question the note leaves open
+  (section 6.16.6).
+- **Data.** The tables of the note are `data/lpbf/in718/window/acceptance_*.csv`
+  (provenance `reported_table`), written by `scripts/lpbf_window_acceptance.py tables`.
+  Its command `check` recomputes the numbers the note states in its text from those
+  tables. Two of them differ and are marked below.
+- **Published values.** The measured lack of fusion and density of the published builds
+  and the NIST grain intercepts and porosity are quoted from the note. They were not
+  checked against the publications or recomputed from the NIST data here.
+
+**Table 38.** The nine needs of the first note after the acceptance runs.
+
+| need (section of the first note) | test | result | verdict |
+|---|---|---|---|
+| powder kept under a free surface (4.8) | metal within 2 % of what was laid; unmelted share of the dense free-surface patch equal to the conduction patch | 1.002 to 1.019 in 23 patches; 0 and 0 at 200 W | pass |
+| stability of keyhole patches (4.9) | the three keyhole patches finish | finished with 0, 1 and 1 recoveries; 56 of 56 decks ended normally | pass |
+| progress and restart (4.7) | a run can be followed | a progress line every 1,000 steps in every run | pass; restart from a checkpoint was not used |
+| grain statistics (4.6) | the report reproduces from the grain map | reproduced | works; the convention of the intercepts and the region were revised (section 6.16.5) |
+| keyhole pores (4.5) | pocket porosity within a factor of 2 of 7.1, 5.2, 2.3 % | 0.0077, 0.0034, 0.0124 % | not testable: the pools reached the bottom of the mesh (section 6.16.4) |
+| absorption in the depression (4.1) | seven NIST tracks within 10 % in depth without refitting | five of seven at the best setting, with the widths worse | not met (section 6.16.3) |
+| amount of lack of fusion (4.2) | three published builds within a factor of 2 | 14 to 80 times too little as reported, less when only enclosed voids count | fail (section 6.16.2) |
+| long dwells (4.3) | twelve layers with dwells of 1 s within twice the present cost | not attempted; the layer reset of the conduction model was run | open (section 6.16.6) |
+| memory and the 2 um scale (4.4) | the reference box at 2.5 um under 200 GB per card | not run | open |
+
+#### 6.16.1 Powder under a free surface: the metal is kept
+
+**Figure 28.** Left: share of the metal kept in the eleven free-surface patches that were
+run on both versions of PINNACLE (gray: mean phase field of the built region, first note;
+blue: metal held over metal laid, second note). Right: lack of fusion at the three
+published builds and at two other packings of the first, measured (as quoted by the
+note), computed as reported, and computed counting only voids under consolidated metal.
+
+![Metal kept and lack of fusion](../../figures/lpbf/acceptance_metal_and_lack_of_fusion.png)
+
+- **All 23 free-surface patches keep their metal.** The ratio of the metal held to the
+  metal laid is 1.002 with the powder laid dense and 1.009 to 1.019 at a packing of 0.6.
+  The five patches that had lost their unmelted powder (mean phase field 0.20 to 0.52)
+  are among them.
+- **The ratio is above 1 at a packing below 1.** The liquid does not follow the sink of
+  the compacting powder completely (weakly compressible flow), as on the small case of
+  the PINNACLE verification (1.016 after two layers at 20 um).
+- **Free surface and conduction agree at 200 W, 960 mm/s.** The unmelted share is 0 in
+  the dense free-surface patch and 0 in the conduction patch. Both are zero, so this
+  test does not compare an amount.
+
+#### 6.16.2 Amount of lack of fusion: 14 to 80 times too little
+
+**Table 39.** Unmelted share of the built region between the outer track axes, in
+percent. Reported: the count of `defect_indicators` at the time of the runs. Enclosed:
+unmelted elements with consolidated material above them in their column (counted by the
+second user from the process record). Factor: measured over computed.
+
+| build | measured | conduction patch (first note) | free surface, packing 0.6: reported | enclosed | factor, reported | factor, enclosed |
+|---|---|---|---|---|---|---|
+| Watring 2020 BC1 (168 W, 1,475 mm/s, hatch 100 um, layer 30 um) | 6.62 | 0.741 | 0.083 | 0.056 | 80 | 118 |
+| Liu 2023 S1 (210 W, 1,200 mm/s, 100 um, 40 um) | 3.46 | 0.319 | 0.187 | 0 | 19 | no void |
+| Sharma 2024 #19 (180 W, 960 mm/s, 110 um, 40 um) | 3.0 | 0.114 | 0.207 | 0 | 14 | no void |
+| Watring BC1, packing 0.5 | 6.62 | | 0.333 | 0.278 | 20 | 24 |
+| Watring BC1, packing 0.7 | 6.62 | | 0 | 0 | no void | no void |
+| reference point with hatch 170 um | none | 1.503 | 0.966 | 0.837 | | |
+| reference point with hatch 150 um | none | 0.000 | 0.130 | 0.037 | | |
+
+- **The acceptance test fails.** No build is within a factor of 2. The note states
+  "30 to 80 times" in its text and "30 to 100 times" in its summary; its table gives 80,
+  19 and 14 for the reported count.
+- **Most of what was reported is not lack of fusion.** At a packing of 0.6 the surface of
+  a track sinks below the nominal top of the last layer. The elements between the two
+  were laid by the recoater, were gas when the pool was under them, and so were never
+  marked melted. They lie in the top row of the region, with peak temperatures of 2,500
+  to 2,700 K. Counting only enclosed voids leaves 0.056 % at one build and nothing at
+  the other two.
+- **The free surface fuses more than the conduction model.** At Watring BC1 the enclosed
+  share is 0.056 % with the free surface against 0.37 % in the conduction patch (0.74 %
+  reported there): the flow closes gaps that a fixed powder layer leaves open.
+- **The packing fraction is the most sensitive input found.** From 0.5 to 0.6 to 0.7 the
+  enclosed share at Watring BC1 goes from 0.28 to 0.056 to 0 %. The value used, 0.6, is
+  assumed; no packing was measured for these builds.
+- **The gap is in the model, not in the count.** At a packing of 0.5 the amount is still
+  24 times low. A powder bed of uniform packing per element has no large gaps between
+  particles and no particles that are too large to melt; the model has no spatter and
+  no denudation. These are the powder-scale effects the first note asks for.
+- **PINNACLE now reports the three counts** (`unmelted_fraction` of elements that hold
+  material at the end, `enclosed_fraction`, `emptied_fraction`; section 6.16.8).
+
+#### 6.16.3 Absorption in the depression: the cavity model on the seven NIST tracks (accuracy tier 4)
+
+**Table 40.** Error of the pool depth / width in percent of the measurement (NIST
+AMB2022-03, bare plate at 23.5 C), free surface, 10 um. Constant: absorptivity 0.65
+everywhere on the surface (section 6.15.1). Cavity: the absorptivity rises with the
+depth of the depression from the stated value of a flat surface (PINNACLE
+`absorptivity_model = cavity`, experimental).
+
+| track | P (W) | v (mm/s) | D4sigma (um) | measured depth / width (um) | constant 0.65 | cavity, flat 0.30 | cavity, flat 0.45 | cavity, flat 0.55 |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 285 | 960 | 67 | 139.7 / 136.3 | $-10$ / $+8$ | $-23$ / $+3$ | $-2$ / $+12$ | $+8$ / $+15$ |
+| 1.1 | 285 | 960 | 49 | 227.2 / 106.2 | $-26$ / $+19$ | $-34$ / $+20$ | $-16$ / $+22$ | 0 / $+22$ |
+| 1.2 | 285 | 960 | 82 | 102.4 / 141.7 | $+8$ / $+11$ | $-21$ / $+1$ | $+11$ / $+16$ | $+25$ / $+23$ |
+| 2.1 | 285 | 1200 | 67 | 109.7 / 112.9 | $-4$ / $+19$ | $-24$ / $+11$ | $+2$ / $+27$ | $+13$ / $+30$ |
+| 2.2 | 285 | 800 | 67 | 176.5 / 156.1 | $-17$ / $-2$ | $-27$ / $-1$ | $-8$ / $+5$ | $+1$ / $+9$ |
+| 3.1 | 325 | 960 | 67 | 166.1 / 134.3 | $-14$ / $+12$ | $-25$ / $+12$ | $-5$ / $+20$ | $+3$ / $+23$ |
+| 3.2 | 245 | 960 | 67 | 116.9 / 129.4 | $-6$ / $+7$ | $-24$ / 0 | 0 / $+14$ | $+11$ / $+16$ |
+| rms of ln, depth / width | | | | | 0.154 / 0.116 | 0.300 / 0.092 | 0.086 / 0.162 | 0.107 / 0.188 |
+| depth within 10 % | | | | | 4 of 7 | 0 of 7 | 5 of 7 | 4 of 7 |
+
+**Figure 29.** The errors of Table 40, tracks in the order of the measured depth.
+
+![Seven tracks, four absorptivity settings](../../figures/lpbf/acceptance_tracks_absorptivity.png)
+
+- **The acceptance test is not met.** The best depth is at a flat absorptivity of 0.45:
+  five of seven tracks within 10 %, rms of ln 0.086 against 0.154 for the constant
+  value. The widths are then 5 to 27 % too large (rms 0.162 against 0.116).
+- **One number cannot serve all spots.** The deepest track (49 um spot) goes from $-26$ %
+  to $-16$ % at 0.45 and to 0 at 0.55, where the shallow tracks are 8 to 25 % too deep.
+- **Too much of the reflected power lands near the surface.** Every cavity setting widens
+  every track. The model spreads the extra power over the beam radius; where the
+  reflected light really lands needs the rays to be followed.
+- **The two machines agree.** The two tracks run for this report on the GPU host at a
+  flat 0.30 (track 1.1: $-33.6$ / $+20.1$ %; track 1.2: $-21.0$ / $+0.8$ %; run ledger
+  `lpbf-window-cavity`) are the values of the second user. The constant-absorptivity
+  tracks of the update equal those of the first note within 1.7 % in depth and 1.3 % in
+  width, so the update did not change the track.
+- **Defect found: the reduction.** `pinnacle lpbf reduce` measured the depth of a
+  free-surface track from the top of the mesh unless the plate surface was given:
+  176.1 um instead of 126.1 um on track 0 (50 um of gas). The values of Table 40 were
+  reduced with the surface given. Fixed (section 6.16.8).
+- **Default changed.** The deck writer's default for the cavity model was 0.30 (no track
+  within 10 %); it is 0.45 now, with the width error stated beside it.
+
+#### 6.16.4 Keyhole patches: the plate was too thin
+
+**Table 41.** The patches whose pool reached or came near the bottom of the mesh. Ke: the
+keyhole number of PINNACLE (absorptivity 0.7, liquidus properties). Clearance: height of
+the deepest liquid above the bottom of the mesh. New plate: the plate the writer gives
+the same point now.
+
+| patch | P (W) | v (mm/s) | Ke | plate (um) | clearance (um) | gas pockets | measured porosity (%) | new plate (um) |
+|---|---|---|---|---|---|---|---|---|
+| keyhole C11 | 240 | 300 | 24.9 | 400 | 0 | 3, at 10 to 21 um above the bottom | 7.1 | 670 |
+| keyhole C14 | 400 | 300 | 41.5 | 400 | 0 | 3, at 10 to 20 um | 5.2 | 1,050 |
+| keyhole C19 | 400 | 520 | 31.6 | 400 | 0 | 3, at 10 to 17 um | 2.3 | 820 |
+| 285 W at 600 mm/s | 285 | 600 | 20.9 | 200 | 0 | 0 | | 580 |
+| 400 W at 960 mm/s | 400 | 960 | 23.2 | 200 | 10 | 0 | | 630 |
+| 370 W at 960 mm/s | 370 | 960 | 21.5 | 200 | 20 | 0 | | 590 |
+| 360 W at 960 mm/s | 360 | 960 | 20.9 | 200 | 30 | 0 | | 580 |
+| 320 W at 850 mm/s | 320 | 850 | 19.7 | 200 | 40 | 0 | | 550 |
+| 285 W at 960 mm/s, 60 um spot | 285 | 960 | 24.1 | 200 | 40 | 0 | | 530 |
+
+**Figure 30.** Deepest liquid below the plate surface of the 23 patches against the
+keyhole number, the plate of the decks that were run, and the plate the writer gives now
+(for layers of 40 um and a 77 um beam).
+
+![Pool and plate](../../figures/lpbf/acceptance_pool_and_plate.png)
+
+- **The keyhole-porosity test could not be made.** In the three keyhole patches the melt
+  reaches the bottom of the 400 um plate, where the temperature is fixed at 80 C and the
+  velocity at zero. All nine gas pockets lie in the first two element rows above that
+  boundary. They are made by the boundary, not by a collapsing depression. The pocket
+  porosity (0.003 to 0.012 %) is therefore not compared with the measured 2.3 to 7.1 %.
+- **Six of the 20 other patches come within 40 um of the bottom** of the 200 um plate,
+  at keyhole numbers from 19.7. Their pool depths and solidification data near the
+  bottom are affected to an unknown degree.
+- **A patch pool is deeper than a track pool.** The single track at 240 W and 300 mm/s
+  is 251 um deep (first note); the patch at the same point melts more than 400 um below
+  the plate surface. Tracks side by side on warm layers heat each other. By how much
+  the patch pool is deeper is not known, because the mesh cut it.
+- **Stability.** With the recovery of PINNACLE ADR 0062 the three keyhole decks finish
+  (0, 1 and 1 returns to a kept state). The cause of the non-finite fields of the first
+  note is not known.
+- **PINNACLE now sizes the plate of a patch** to 1.5 times the pool depth expected from
+  the keyhole number plus the layers below the last, reports the clearance of the pool
+  from the bottom, warns below three elements, and marks pockets next to the mesh
+  boundary (section 6.16.8). The rule is about three times the reach of the pools that
+  stayed clear (Figure 30); for the keyhole points it is an estimate that the next run
+  has to confirm.
+- **Decks of the repeat.** `decks/lpbf/in718/window_next/` holds the three keyhole
+  patches and the 600 mm/s patch with the sized plate (302,400 to 439,200 elements; not
+  run; about 18, 40, 28 and 8 h on one H200 card when scaled from the runs above).
+
+#### 6.16.5 Solidification conditions and grains of the patches
+
+**Table 42.** Ranges over the 19 free-surface patches whose pool stayed above the bottom
+of the mesh, the four that did not, and the four conduction patches with the layer
+reset. Medians over the frozen elements between the outer track axes. Intercepts of
+15 degree grains of at least 212 um3; d is the geometric mean of the three directions.
+
+| quantity | free surface, pool clear (19) | free surface, pool cut (4) | conduction with reset (4) |
+|---|---|---|---|
+| gradient at freezing G (K/m) | 5.9e5 to 3.9e6 | 1.3e5 to 9.9e5 | 1.3e6 to 3.0e6 |
+| cooling rate at freezing (K/s) | 5.6e4 to 5.5e5 | 1.5e4 to 8.2e4 | 9.1e4 to 1.8e5 |
+| \|cos\| of the freezing direction to the build direction | 0.74 to 0.92 | 0.30 to 0.71 | 0.84 to 0.90 |
+| grain size d, complete runs (um) | 26 to 45 | 37 to 46 | 40 to 48 |
+| intercept along the build direction, all runs / complete runs (um) | 25 to 57 / 19 to 39 | 40 to 45 / 21 to 31 | 38 to 69 / 29 to 39 |
+| share of <100> along the build direction | 0 to 0.11 | 0 to 0.02 | 0.02 to 0.14 |
+| Taylor factor along the build direction | 2.74 to 3.17 | 2.98 to 3.16 | 2.83 to 3.05 |
+| share of the region without a grain | 0.08 to 0.35 | 0.15 to 0.39 | 0 |
+
+**Figure 31.** Left: grain size (complete runs) against the cooling rate at freezing,
+with the power law fitted to the 19 clear patches; dashed: geometric mean of the NIST
+intercepts as quoted by the note. Middle: Taylor factor along the build direction against
+the keyhole number. Right: intercept along the build direction with the two conventions.
+
+![Grains of the patches](../../figures/lpbf/acceptance_grains.png)
+
+- **Grain size follows the cooling rate.** A fit to the 19 clear patches gives
+  d = 582 um (cooling rate in K/s)$^{-0.233}$ with a leave-one-out rms of ln of 0.043
+  (`check`). The note states 653 um and $-0.242$ over 17 patches and does not name the
+  two it left out; the two fits differ by less than 3 % over the range of the data.
+- **The sizes are those of the mesh, not of the alloy.** d is 26 to 45 um; the NIST
+  3-D EBSD intercepts quoted by the note are 16.9, 19.6 and 18.4 um. A grain boundary is
+  four elements (40 um) wide in these decks. The NIST answer sheet of the microstructure
+  challenge (mds2-2692) has bins of 100 um, and a grain table derived from the leg-8 map
+  (5 degree rule; `ambench-data/agent/derived`) has a median extent of 12 um. The
+  intercepts were not recomputed from the NIST map with the 15 degree rule here, so the
+  quoted values are not verified. The trend with the cooling rate is the result; the
+  size is not.
+- **Taylor factor.** Along the build direction it rises with the keyhole number over the
+  clear patches, M = 2.54 + 0.028 Ke with the Ke of PINNACLE (r = 0.95; the note writes
+  the same line with its own Ke, which is 1.39 times larger). The four cut patches lie
+  below the line. Values under 3.07 (random texture) at low Ke mean more grains with a
+  cube axis near the build direction, but the <100> share within 15 degrees stays below
+  0.11: three layers do not build a fiber texture.
+- **Layer rotation** of 45, 67 or 90 degrees changes d by less than 10 % and M by less
+  than 0.04 in three layers.
+- **Two conventions of the intercept.** PINNACLE counted every run of a grain along a
+  test line, also runs cut by the edge of the region or by gas. Counting only runs that
+  end at another grain at both ends (the convention of an EBSD reduction) shortens the
+  intercept along the build direction to between 0.53 and 1.03 times the first value. The
+  region also held gas: the surface sinks below the nominal top of the last layer, and 8
+  to 39 % of the region had no grain, against 0 in the conduction patches. PINNACLE
+  reports both intercepts now and clips the region to the material (section 6.16.8).
+- **The two models are not to be mixed in one grain law.** At equal cooling rate the
+  conduction patches with reset give coarser grains than the free-surface patches (48
+  against 41 um at the reference point).
+- **Gas pores.** The tracers give 0.24 to 0.86 % gas porosity at a packing of 0.6 with
+  1 % of the powder volume released as gas (assumed). The note quotes 0.013 % from the
+  NIST tomography at the reference point, where the patch gives 0.63 %: the assumed gas
+  content is about 50 times too high if the porosity scales with it.
+
+#### 6.16.6 Layer reset: a pair run for this report
+
+The second note compares conduction patches with the layer reset (the block is put to
+the plate temperature, 353.15 K, when a new layer starts: the state after a dwell of
+seconds) with other decks without it. It finds the cooling at freezing 2.3 times faster
+with the reset already in layer 1, concludes that the reset is not the cause, and asks
+for the same deck with and without the reset. That pair was run here: 200 W, 960 mm/s,
+hatch 110 um, three layers of 40 um, rotation 90 degrees, conduction, no grains
+(`decks/lpbf/in718/window_next/r_power200_noreset.i`, `r_power200_reset.i`; 172,800
+elements, plate 360 um, 11 min each on the GPU host; run ledger
+`lpbf-window-reset-pair`).
+
+**Table 43.** Median cooling rate at the last freezing of the elements between the outer
+track axes, per layer, and the share of those elements whose last freezing fell in the
+scan of each layer (`data/lpbf/in718/window/reset_pair_layers.csv`, provenance
+`computed`).
+
+| elements of | without reset: cooling (K/s) | last frozen in the scan of layer 1 / 2 / 3 | with reset: cooling (K/s) | last frozen in the scan of layer 1 / 2 / 3 |
+|---|---|---|---|---|
+| layer 1 | 1.05e5 | 0 / 0.00 / 1.00 | 3.10e5 | 0.02 / 0.61 / 0.37 |
+| layer 2 | 0.68e5 | 0 / 0 / 1.00 | 1.94e5 | 0 / 0.02 / 0.98 |
+| layer 3 | 0.45e5 | 0 / 0 / 1.00 | 1.06e5 | 0 / 0 / 1.00 |
+| layers 1 to 3 | 0.68e5 | | 1.81e5 | |
+| plate, top 80 um | 2.57e5 | 0.31 / 0.36 / 0.33 | 4.17e5 | 0.73 / 0.27 / 0 |
+
+- **The difference is the reset.** The two decks differ in that key only, and the reset
+  raises the median cooling rate at freezing 2.7 times (1.81e5 against 0.68e5 K/s).
+- **Why layer 1 is affected.** The record of an element is that of its last freezing. The
+  pool is 100 to 150 um deep and a layer is 40 um, so the tracks of layers 2 and 3 melt
+  layer 1 again: without the reset every element of layer 1 last froze during the scan
+  of layer 3. "Cooling of layer 1" is the cooling under the tracks of the later layers,
+  in a block that the reset has made cold or the scan has left warm. With the reset the
+  pools are shallower, and 61 % of layer 1 last froze under layer 2.
+- **The scan direction is not the cause.** A pair with the 200 um plate of the runs of
+  the note and the first layer along x (run ledger, same row) gives 1.34, 0.87 and
+  0.55e5 K/s per layer without the reset, the values the note reports for its deck with
+  the first layer along y, and 3.11, 1.94 and 1.06e5 K/s with it, the values of its
+  reset deck.
+- **Without the reset the plate thickness enters.** The cooling rates without reset are
+  22 to 28 % higher on the 200 um plate than on the 360 um plate (1.34 against 1.05e5 K/s
+  in layer 1); with the reset they are equal to 0.3 %. The bottom of the plate is held at
+  80 C and takes up the heat the scan leaves in the block: with dwells of 0.2 and 2.5 ms
+  a patch on a thin plate cools faster than on a thick one. The cooling rates of the
+  free-surface patches of Table 42 (200 um plate, dwells of 1 and 3 ms, no reset) carry
+  this dependence to an unknown degree, and so does the grain-size law fitted to them.
+- **What the pair does not answer.** Which state is that of a real build: a dwell of
+  seconds between layers puts the block near the plate temperature, as the reset does,
+  but the reset exists for the conduction model only. With a free surface a long dwell
+  cannot be modeled yet.
+- **New report quantities** (PINNACLE ADR 0065) on these two runs: the deepest liquid
+  stays 290 um above the bottom of the mesh, so the pool goes 70 um into the 360 um
+  plate; no unmelted and no enclosed element.
+
+#### 6.16.7 Cost of the acceptance runs
+
+**Table 44.** Wall times on one H200 card per deck (float64, cards shared with other
+users' jobs), from the second note.
+
+| decks | elements | wall time each | total |
+|---|---|---|---|
+| 28 free-surface tracks (seven NIST tracks, four absorptivity settings) | 84,000 to 123,480 | 279 to 604 s | 2.2 to 4.7 card-hours |
+| 20 free-surface patches with grains and pores, plate 200 um | 122,400 to 133,200 | 2.2 to 7.4 h | 72.5 card-hours |
+| 3 keyhole patches, plate 400 um | 205,200 | 12.1, 18.8, 16.2 h | 47.1 card-hours |
+| 5 conduction patches | 115,200 | 8 to 17 min | about 1 card-hour |
+
+- A patch that used the recovery runs with half the step from there on. The two patches
+  with one recovery at the 200 um plate took 5.8 and 7.4 h against 2.2 to 4.5 h for the
+  others.
+- With the sized plate (section 6.16.4) a patch at the reference point has 230,400
+  elements instead of 133,200; the time rises with the number of elements.
+
+#### 6.16.8 What the acceptance runs changed in PINNACLE
+
+The second note lists five defects and the change it asks for each. They are fixed on
+PINNACLE branch `feat/multi-gpu-and-am-feature-update` (decision record 0065), with unit
+tests of each change. The runs of the second note were not repeated with the fixes.
+
+**Table 45.** Defects found by the acceptance runs and the state of PINNACLE.
+
+| defect (section of the second note) | change | verified here |
+|---|---|---|
+| `pinnacle lpbf reduce` measured a free-surface track from the top of the mesh (6.1) | the process record holds the height of the plate surface and the reduction measures from it; a record without it that holds gas is refused with the request for `--surface`; columns `pool_surface`, `metal_ratio` | a field with a pool of known depth under 20 um of gas: 22 um with the recorded surface, an error without it; a track written, run and reduced from the command line |
+| cavity default 0.30 (6.2) | default 0.45, stated with its width error; the model stays experimental | deck test |
+| fixed 200 um plate of a patch (6.3) | plate sized to the pool; `defect_indicators` reports the clearance of the deepest liquid from the bottom of the mesh and warns below three elements; `pore_tracers` marks pockets within three elements of the bottom or a side and leaves them out of the pocket statistics | plates of 470 um at the reference point and 670 to 1,050 um at the keyhole points; a pool with liquid in the bottom row is flagged; pockets at the bottom, at a side and inside a block are told apart |
+| unmelted count under a sinking surface (6.4) | `unmelted_fraction` counts elements that hold material at the end; `enclosed_fraction` counts unmelted elements under consolidated material; `emptied_fraction` those that were laid and are gas at the end | a layer with three unmelted elements, one covered, one turned to gas: 2/65, 1/65, 1/65 |
+| intercepts and region of `grain_statistics` (6.5) | both intercepts in the report, `complete_runs` selects the one of the summary; grains below the smallest volume end their neighbors' runs; the region is clipped to the material; `unlabelled_fraction` | slabs of known thickness: only the slab between two others is a complete run; a speck ends a run without counting; gas above a surface is outside the region |
+
+- **Not verified on the patches.** The test values the second note gives for its own
+  recounts (enclosed 0.056 / 0 / 0 %; intercepts 57.6 / 42.7 / 27.9 um at the reference
+  point) need the outputs of its runs, which are not in this repository.
+- **Two conduction patches run here after the change** report the new quantities
+  (section 6.16.6): deepest liquid 290 um above the bottom of a 360 um plate, no
+  enclosed void. The sized plate is about five times the reach of that pool: the rule
+  is made for keyhole pools and is generous for conduction pools.
 
 ## 7. 316L single track: process stress with crystal plasticity
 
@@ -1958,16 +2268,16 @@ normal displacement on the four sides and the bottom; (2) relaxation with the wa
 $x = 200$ um and $y = 160$ um removed. 200 load steps of 45 us, 460 Newton iterations, no
 cutback, no unconverged step, 5,540 s (the host was shared).
 
-![Figure 28](../../figures/lpbf/ss316l_stress_h8.png)
+![Figure 32](../../figures/lpbf/ss316l_stress_h8.png)
 
-**Figure 28.** 316L track, 8 um mesh, after the relaxation stage. Left: $\sigma_{xx}$ and
+**Figure 32.** 316L track, 8 um mesh, after the relaxation stage. Left: $\sigma_{xx}$ and
 von Mises stress in the section across the track at mid-length (line: boundary of the
 melted zone). Top middle: $\sigma_{xx}$ in the top layer of elements. Bottom middle: mean
 of $\sigma_{xx}$ and $\sigma_{yy}$ over every layer of elements against the height (the
 quantity of the paper's Figure 15d). Right: mean stress of the volume and temperature
 range in time; the walls are removed at 8.01 ms.
 
-**Table 39.** Residual stress after relaxation against the published simulation. The
+**Table 46.** Residual stress after relaxation against the published simulation. The
 paper's values are read from its Figure 15 (color scales and curve) by eye.
 
 | quantity | this work | (grilli 2022 elimination) |
@@ -1994,11 +2304,11 @@ paper's values are read from its Figure 15 (color scales and curve) by eye.
   qualitative comparison, as planned.
 - **The relaxation stage is elastic here.** The 22 steps after the release converge in one
   iteration each and change neither the stress nor the plastic strain; its assumed length
-  (0.99 ms) therefore has no influence. The top layer of Figure 28 is more tensile towards
+  (0.99 ms) therefore has no influence. The top layer of Figure 32 is more tensile towards
   $x = 0$, the wall that stays fixed: only one wall of each pair is removed, as in the
   paper.
 - **With all walls held the volume carries about 2 GPa.** At 8.01 ms, before the
-  release, the mean stress is 1,845 MPa ($xx$) and 2,052 MPa ($yy$) (Figure 28, top
+  release, the mean stress is 1,845 MPa ($xx$) and 2,052 MPa ($yy$) (Figure 32, top
   right). This is the reaction of the walls on a volume that was heated and cooled as a
   whole, not a residual stress; the relaxation stage of the paper removes it
   (`release_time` on the boundary condition, section 4.1). The level, against a
@@ -2008,8 +2318,8 @@ paper's values are read from its Figure 15 (color scales and curve) by eye.
 - **Hardening parameters.** The dislocation-density parameters of the deck are derived
   from the paper's law with the relations of equation 18 (section 3.2; $k_1 = 0.0652$).
 
-**Table 40.** The same run on three grain realizations (844 Voronoi grains of 16 um,
-uniform random orientations; seed 1 is Table 39). Standard deviation of three values.
+**Table 47.** The same run on three grain realizations (844 Voronoi grains of 16 um,
+uniform random orientations; seed 1 is Table 46). Standard deviation of three values.
 
 | quantity (MPa) | seed 1 | seed 2 | seed 3 | mean $\pm$ sd |
 |---|---|---|---|---|
@@ -2024,22 +2334,22 @@ uniform random orientations; seed 1 is Table 39). Standard deviation of three va
 | wall time on 8 CPU threads (s) | 5,540 (16 threads, shared) | 6,869 | 6,891 | |
 
 - **The layer means do not depend on the grain realization** beyond 5 % (26 MPa at
-  most); the differences from the published values in Table 39 are 100 to 400 MPa. The
+  most); the differences from the published values in Table 46 are 100 to 400 MPa. The
   grain realization is therefore not what separates this result from the paper's. The
   local extremes move by 100 to 200 MPa with the seed.
 
-![Figure 29](../../figures/lpbf/ss316l_stress_h8_seed2.png)
+![Figure 33](../../figures/lpbf/ss316l_stress_h8_seed2.png)
 
-![Figure 30](../../figures/lpbf/ss316l_stress_h8_seed3.png)
+![Figure 34](../../figures/lpbf/ss316l_stress_h8_seed3.png)
 
-**Figure 29, Figure 30.** The 316L track on grain realizations 2 and 3 (panels as in
-Figure 28).
+**Figure 33, Figure 34.** The 316L track on grain realizations 2 and 3 (panels as in
+Figure 32).
 
 ## 8. Cost, runs on several GPUs and the standalone decks
 
 ### 8.1 Cost of the runs of this report
 
-**Table 41.** Wall times. GPU host: one AMD Radeon 8060S (ROCm 7.2), 16 cores, float64.
+**Table 48.** Wall times. GPU host: one AMD Radeon 8060S (ROCm 7.2), 16 cores, float64.
 Every number is one run.
 
 | run | size | steps | wall time |
@@ -2084,7 +2394,7 @@ chain:
   nucleation to $2\times10^{-14}$, the stress stage to the tolerance of its linear solve
   (tier 2: the cut run against the single run of the same deck).
 
-**Table 42.** Measured on one node with four NVIDIA A100 cards (float64), against one
+**Table 49.** Measured on one node with four NVIDIA A100 cards (float64), against one
 process on one card.
 
 | case | one card | four cards | factor |
@@ -2121,7 +2431,7 @@ revision of the ledger and, for the 316L mechanics, the shipped orientation file
 headers state size, memory and step count. **None of them has been run for this report**;
 each has a checked coarse configuration of the same blocks.
 
-**Table 43.** Standalone decks.
+**Table 50.** Standalone decks.
 
 | deck | mesh | elements | steps | memory (estimate) | checked configuration |
 |---|---|---|---|---|---|
@@ -2148,7 +2458,7 @@ of section 6.11 in a block of 1.2 x 1.2 mm, where the scanned patch keeps 380 um
 every side, with 4,000 plate grains (the grain size of the small block). Decks
 `decks/lpbf/in718/k2/k2_column_flow_wide_h<size>.i`, written by
 `scripts/lpbf_column_wide.py`. Only the 10 um deck has been run, for 60 steps on four
-cards (Table 42) and for 30 steps on the host; the full columns are not run.
+cards (Table 49) and for 30 steps on the host; the full columns are not run.
 
 - **Dwell.** The scan path has a dwell between two tracks and between two layers, and
   both are stepped through. In these decks the next layer is spread when the layer
@@ -2171,7 +2481,7 @@ cards (Table 42) and for 30 steps on the host; the full columns are not run.
 - **Frames.** Every stored frame is reduced on its part to the grain map, the solid
   share, the temperature and the velocity.
 
-**Table 44.** Decks of the wide column. Memory from 36 kB per element (section 8.2);
+**Table 51.** Decks of the wide column. Memory from 36 kB per element (section 8.2);
 time from 3.2 us per element, step and card measured on A100 cards at 129,600 elements
 per card, without holds, assuming the same rate at larger parts (an estimate, not a
 measurement).
@@ -2241,10 +2551,12 @@ separate, later study.
 
 | item | state |
 |---|---|
-| free surface (keyhole depression) | built and run on the seven single tracks (section 6.13) and, by a second user, on 39 tracks of the window (section 6.15). Powder layers under it are in PINNACLE since ADR 0061 (section 6.15.6), verified on a small case; the patches of the note have not been rerun. No evaporated mass. Beam reflections: an experimental absorptivity that rises with the depth of the depression (section 6.15.6), not validated |
-| amount of lack of fusion | 8 to 26 times too low at four of five published points in conduction patches (section 6.15.3); the packing fraction of ADR 0061 is the first step, not yet run on those points |
-| dwells of seconds, meshes of 2 um | out of reach of the explicit step (section 6.15.5); no implicit thermal step, no adaptive mesh |
-| gas pores | tracers released by melting powder (section 6.14); the gas content of the powder is an assumed input |
+| free surface (keyhole depression) | built and run on the seven single tracks (section 6.13) and, by a second user, on 39 tracks of the window (section 6.15) and on 23 patches over powder layers (section 6.16). No evaporated mass. Beam reflections: an experimental absorptivity that rises with the depth of the depression; five of seven NIST tracks within 10 % in depth, all too wide (section 6.16.3). Following the rays is not implemented |
+| amount of lack of fusion | 8 to 26 times too low at four of five published points in conduction patches (section 6.15.3); 14 to 80 times too low with a free surface at a packing of 0.6, and less when only enclosed voids count (section 6.16.2). The packing fraction is assumed. No powder-scale model (particles, gaps, spatter) |
+| keyhole porosity | not tested: the pools of the three keyhole patches reached the bottom of the plate (section 6.16.4). Decks with a plate sized to the pool are shipped and not run (`decks/lpbf/in718/window_next/`) |
+| grain size against the NIST 3-D EBSD map | computed intercepts are 26 to 45 um at 10 um elements against 17 to 20 um quoted for the measurement; the measured intercepts were not recomputed here with the convention of the model (section 6.16.5) |
+| dwells of seconds, meshes of 2 um | out of reach of the explicit step (section 6.15.5); no implicit thermal step, no adaptive mesh. The layer reset stands in for a long dwell in the conduction model only (section 6.16.6) |
+| gas pores | tracers released by melting powder (section 6.14); the gas content of the powder is an assumed input, about 50 times too high against the porosity quoted for the NIST build (section 6.16.5) |
 | powder particles, spatter | not planned in this part |
 | validation of the defect indicators | keyhole number supported, overlap rule partly, the others not (section 6.12, Table 26) |
 | build column with flow | run on the 600 um block (section 6.11): the pool fills the block, so the result is not representative; the decks of the 1.2 mm block are shipped and not run (section 8.3) |
