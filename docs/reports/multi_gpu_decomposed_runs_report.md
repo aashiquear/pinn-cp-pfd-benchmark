@@ -191,11 +191,9 @@ is implementation consistency, not physical validity: both runs are the same mod
 | `tests/unit/components/test_additive_grain_statistics.py` | 1 of the file | `grain_statistics` reports the same on one part and on two |
 | `tests/unit/components/test_additive_lpbf_decks.py` | 2 of the file | the patch deck writer writes `ranks` and `partition = rcb`; `pinnacle run --rank-devices` and `--set` change the deck that runs |
 
-The whole PINNACLE suite of `master` at 0fcf179 collects 4,587 tests. The last run of
-the whole suite was made on the workstation (CPU, eight shards) before the last five
-tests were added: 4,513 passed, 69 skipped, none failed; the five tests passed when run
-by themselves (run ledger `pinnacle-suite-c311d7d`). The whole suite was not run again
-at 0fcf179.
+The whole PINNACLE suite of `master` at 0fcf179 collects 4,587 tests; on the
+workstation (CPU, eight shards) 4,519 passed, 68 were skipped and none failed (run
+ledger `pinnacle-suite-0fcf179`).
 
 **Table 3.** The cut run against the single run of the same deck (run ledger rows
 `lpbf-hardware-decomposed-host`, `lpbf-hardware-decomposed`, `lpbf-decomposed-chain-checks`,
