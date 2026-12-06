@@ -2,7 +2,8 @@
 
 One row per run (or run family launched together). Inputs are the deck and
 the scripts that produced or consumed it; "rev" is the PINNACLE commit on
-`feat/pinn_benchmark`. Host `rocm` = rocm-server, numpy backend, float64,
+the branch of the part (`feat/pinn_benchmark` for Parts I to IV,
+`feat/multi-gpu-and-am-feature-update` for the `lpbf-*` rows). Host `rocm` = rocm-server, numpy backend, float64,
 one physical core per run unless stated. Results and their interpretation
 are in the numbered documents; this table only says how each run was made
 and what it returned in one line.

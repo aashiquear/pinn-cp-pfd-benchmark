@@ -2026,6 +2026,14 @@ note B from the process record). Factor: measured over computed.
 - **PINNACLE now reports the three counts** (`unmelted_fraction` of elements that hold
   material at the end, `enclosed_fraction`, `emptied_fraction`; section 6.16.8).
 
+- **The enclosed counts carry a defect of the count, in one direction.** Up to PINNACLE
+  2962e03 the column of an element in the enclosed count came from rounding the element
+  centers, which paired some neighboring columns: cover above one column could mark
+  unmelted powder of the next as enclosed. Fixed in PINNACLE 1d1b385. The enclosed values
+  of this section and of section 6.17.4 were made before the fix and were not
+  recomputed (the stored records do not hold what the count needs); they can only be too
+  high, so the true shortfall against the measurements is at least the one stated.
+
 #### 6.16.3 Absorption in the depression: the cavity model on the seven NIST tracks (accuracy tier 4)
 
 **Table 40.** Error of the pool depth / width in percent of the measurement (NIST
@@ -2987,7 +2995,7 @@ separate, later study.
 | item | state |
 |---|---|
 | free surface (keyhole depression) | built and run on the seven single tracks (section 6.13) and, on eight H200 cards, on 39 tracks of the window (run set H200-A, section 6.15) and on 23 patches over powder layers (run set H200-B, section 6.16). No evaporated mass. Beam reflections: an experimental absorptivity that rises with the depth of the depression; five of seven NIST tracks within 10 % in depth, all too wide (section 6.16.3). The beam followed as rays (section 6.18) is verified on fixed surfaces and fails on the tracks: the depression computed at 10 um stays too shallow to return light at the flat absorptivity of the liquid (absorbed share 0.33; 0.44 at 5 um; measured 0.73: not converged in the mesh), and at a raised flat value the pool is too shallow and too wide. No vapor plume, no diffuse reflection, no beam divergence |
-| amount of lack of fusion | 8 to 26 times too low at four of five published points in conduction patches (section 6.15.3); 14 to 80 times too low with a free surface at a packing of 0.6, and less when only enclosed voids count (section 6.16.2). The packing fraction is assumed. No powder-scale model (particles, gaps, spatter) |
+| amount of lack of fusion | 8 to 26 times too low at four of five published points in conduction patches (section 6.15.3); 14 to 80 times too low with a free surface at a packing of 0.6, and less when only enclosed voids count (section 6.16.2; the enclosed values predate a fix of the count in PINNACLE 1d1b385 and can only be too high). The packing fraction is assumed. No powder-scale model (particles, gaps, spatter) |
 | keyhole porosity | not tested: the pools of the three keyhole patches reached the bottom of the plate (section 6.16.4). Decks with a plate sized to the pool are shipped and not run (`decks/lpbf/in718/window_next/`) |
 | grain size against the NIST 3-D EBSD map | computed grains are 26 to 45 um at 10 um elements against 12.8 um in the map (20.3 um when the map is sampled at 10 um), and elongated in the layer plane where the measured ones are equiaxed (section 6.17.1). Nucleation density, plate grain size and boundary width are assumed and were not varied; no patch at 5 um |
 | dwells of seconds, meshes of 2 um | out of reach of the explicit step (section 6.15.5); no implicit thermal step, no adaptive mesh. The layer reset stands in for a long dwell in the conduction model only (section 6.16.6) |

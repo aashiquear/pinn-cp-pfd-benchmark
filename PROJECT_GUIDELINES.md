@@ -31,7 +31,7 @@ verified against Crossref; unverified entries are flagged as such in
 | Content | Location |
 |---|---|
 | Input decks, meshes, datasets, figures, results, reports, scripts | `/mnt/extended/projects/pinn-cp-pfd-benchmark/` |
-| New framework capability (components, tests, ADRs, docs) | `/mnt/extended/projects/pinnacle/`, branch **`feat/pinn_benchmark`** |
+| New framework capability (components, tests, ADRs, docs) | `/mnt/extended/projects/pinnacle/`, on the branch of the part: **`feat/pinn_benchmark`** (Parts I to IV), **`feat/multi-gpu-and-am-feature-update`** (Part V) |
 | Mesh generation tooling | `/mnt/extended/projects/hexaform/` |
 
 Nothing specific to this study — no orientation list, no calibrated parameter
@@ -40,7 +40,7 @@ PINNACLE component is justified only if it is general: a registered, documented,
 tested capability that any user could compose. Study conventions live in the
 study repository.
 
-All framework work goes on `feat/pinn_benchmark`, never on `master`.
+All framework work goes on the branch of the part, never on `master`.
 
 ## 4. Evidence and provenance
 
@@ -165,6 +165,28 @@ default to values that preserve existing goldens.
 Do not present an unsupported solver route as a completed benchmark. A pure-PINN
 coupled CP–PFD field solve is structurally unavailable (ADR 0017) and is reported
 as such.
+
+## 9. The repository follows the state of its PINNACLE branch
+
+This repository is the study that accompanies a PINNACLE branch. Every revision of it
+is brought to the latest state before it is committed:
+
+1. **The documents describe what is true now.** `README.md` (status, table of reports,
+   layout), the report of the part, its `docs/reproduce_*.md` and `docs/workflow_*.md`,
+   `docs/run_ledger.md` and `.claude/FINDINGS.md` are revised in the same commit as the
+   change that makes them stale. No document is left describing an earlier state.
+2. **A change of the PINNACLE branch is carried over.** When a commit of the branch adds
+   or changes a capability, a default, a command or an output the study uses, or fixes a
+   defect that touches a reported number, the reports, reproduction steps and the README
+   are revised to it: the number is recomputed, or it is marked with the PINNACLE commit
+   it was made with and with the direction of the error.
+3. **Every result names its state.** A number is given with the machine and the
+   PINNACLE commit (or, where the commit was not recorded, the changelog state) it was
+   made with: the run sets of the reports. Results are not named by who ran them.
+4. **Reports state the latest result.** History of how a result changed belongs to the
+   ledger, the findings and `archive/`, not to the report.
+5. **The README names the PINNACLE commit the status holds for**, and is checked against
+   `docs/reports/` whenever a report is added, renamed or revised.
 
 ---
 

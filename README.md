@@ -1,72 +1,135 @@
-# PINNACLE CP-PFD benchmark study
+# PINNACLE benchmark studies: crystal plasticity, ductile fracture, crystallization and laser powder bed fusion
 
-Comparative study of the finite-element, PINN+FEM, PINN-as-solver and
-surrogate routes of PINNACLE for crystal plasticity and phase-field ductile
-fracture, on two problems: the Al2219 polycrystal plate of
-(Rezwan 2025 intragranular) with the tensile curve of
-(Vaughan 2024 mechanistic), and the single-crystal Ni dog-bone specimens of
-(Rezwan 2026 nickel).
+This repository is the study that accompanies the development branches of
+PINNACLE. It holds the input decks, scripts, reference data, figures and
+reports that test what the framework computes against experiments, published
+simulations and exact solutions:
+
+- **Parts I and II.** Crystal plasticity and phase-field ductile fracture of the
+  Al2219 polycrystal plate of (Rezwan 2025 intragranular) with the tensile
+  curve of (Vaughan 2024 mechanistic), on the finite-element, PINN+FEM, PINN
+  and surrogate routes.
+- **Part III.** The single-crystal Ni dog-bone specimens of (Rezwan 2026 nickel)
+  on the same four routes.
+- **Part IV.** Phase-field crystallization: nucleation, growth forms and
+  polycrystalline solidification.
+- **Part V.** The laser powder bed fusion process chain (heat, melt-pool flow,
+  free surface, grains, stress, defects) on NIST AM Bench alloy 718 and a
+  published 316L case, and runs on several GPUs.
 
 **Study files live here. Framework changes live in
-`/mnt/extended/projects/pinnacle` on branch `feat/pinn_benchmark`. Meshing
-tooling lives in `/mnt/extended/projects/hexaform`.**
+`/mnt/extended/projects/pinnacle`: branch `feat/pinn_benchmark` for Parts I to
+IV, branch `feat/multi-gpu-and-am-feature-update` for Part V (pull request 29
+of the PINNACLE repository). Meshing tooling lives in
+`/mnt/extended/projects/hexaform`.**
 
 Read `PROJECT_GUIDELINES.md` first: it binds every conversation in this
-project.
+project. Its section 9 is the rule this file follows: every revision of the
+repository brings the README, the reports and the reproduction documents to
+the latest state of the PINNACLE branch it accompanies.
+
+## Where the results are: the five reports
+
+The full account of every part is a report in `docs/reports/`. Each report
+states its method, every result with the run it comes from, and what was not
+done.
+
+| Report | Read it for |
+|---|---|
+| [`cp_pfd_pinnacle_benchmark_report.md`](docs/reports/cp_pfd_pinnacle_benchmark_report.md) (Parts I and II, complete) | Al2219 plate. Part I (§2 to §11): the crystal-plasticity model and its calibration against the tensile curve, mesh and parameter sensitivity, grain instances, the PINN+FEM and PINN routes, hardware and time benchmark, the parametric surrogate. Part II (§12 to §20): phase-field ductile fracture on J2 plasticity and on crystal plasticity for the plate with a hole, failure fields, stress-concentrator shape study, the neural routes inside the staggered loop, benchmark and surrogate of the coupled plate, what the part required of PINNACLE |
+| [`ni_single_crystal_pinnacle_benchmark_report.md`](docs/reports/ni_single_crystal_pinnacle_benchmark_report.md) (Part III, complete) | Single-crystal Ni: the total-Lagrangian method, crystal plasticity on specimen L.1, mesh check, one fracture energy for all specimens, the fifteen specimens against the experiment (§7), and the PINN+FEM, PINN and surrogate routes (§8) |
+| [`phase_field_crystallization_pinnacle_benchmark_report.md`](docs/reports/phase_field_crystallization_pinnacle_benchmark_report.md) (Part IV, all planned cases run except the shell and coral forms) | Eleven model families, each a section with standalone decks: single-field interface, front and critical nucleus; heterogeneous nucleation on a wall; thermal noise and transformation kinetics; binary-alloy growth forms; orientation-field polycrystalline growth in two dimensions and with quaternions in three; density-coupled nucleation of hard spheres; regular-solution and ternary eutectics; the phase-field crystal model. Limits (§13) and cost at larger sizes (§14) |
+| [`lpbf_process_pinnacle_benchmark_report.md`](docs/reports/lpbf_process_pinnacle_benchmark_report.md) (Part V, status 2026-12-06) | The process chain on alloy 718 and 316L. Verification of the components (§6.1); single tracks in conduction, with flow and with a free surface (§6.2, §6.5, §6.13); build column and grains (§6.4, §6.11); tensile calibration (§6.6); process stress (§6.9, §7); defect and cracking indicators and their validation (§6.8, §6.10, §6.12); gas pores (§6.14); the process-window study and the acceptance runs on eight H200 cards (§6.15, §6.16); reference values derived from the NIST records (§6.17); the beam followed as rays (§6.18); cost (§8); limits and what remains (§9) |
+| [`multi_gpu_decomposed_runs_report.md`](docs/reports/multi_gpu_decomposed_runs_report.md) (Part V, hardware side, status 2026-12-06) | What PINNACLE does with several GPUs at its current commit: capability table with the evidence for each item (§1), design of decomposed runs and of the library `gpumpi` (§2), verification of a cut run against the single run (§3), timing, memory and the linear solve on A10G, A100, H200 and Radeon cards (§4 to §6), cost of the cloud measurements (§7), practice for runs at size (§8), what is not tested (§9) |
+
+Beside each report: the plan (`docs/14_*`, `docs/15_*`), the reproduction
+commands (`docs/reproduce_*.md`), how the pipeline works
+(`docs/workflow_*.md`), and one row per run in `docs/run_ledger.md`.
 
 ## What is shipped
 
 The repository ships what is needed to reproduce the results, figures and
-analysis: input decks, scripts, digitized data, figures and documents. It
-does not ship PINNACLE output (`results/`, `archive/results/`) or any
-published paper (`data/literature/`, `*.pdf`). The reproduction documents
-give the commands that regenerate the output.
-
-## Reports
-
-| Document | Contents |
-|---|---|
-| `docs/reports/cp_pfd_pinnacle_benchmark_report.md` | Al2219 plate. Part I: crystal plasticity, calibration, mesh and parameter sensitivity, grain instances, neural routes, hardware benchmark, surrogate (§2-§11). Part II: phase-field ductile fracture on J2 and on crystal plasticity, shape study, neural routes, hardware benchmark, surrogate (§12-§20) |
-| `docs/reports/ni_single_crystal_pinnacle_benchmark_report.md` | Ni single crystal: one parameter set, 15 specimens on four routes against the experiment |
-| `docs/reports/phase_field_crystallization_pinnacle_benchmark_report.md` | Phase-field crystallization (Part IV, in progress): single-field model of nucleation in Ni on the FE, PINN and PINN+FEM routes against closed forms, an independent shooting solution and the published barrier curve; plan in `docs/14_phase_field_crystallization_plan.md`, reproduction in `docs/reproduce_crystallization.md` |
+analysis: input decks, scripts, digitized and derived data, figures and
+documents. It does not ship PINNACLE output (`results/`, `archive/results/`),
+any published paper (`data/literature/`, `*.pdf`) or the NIST records
+themselves (the scripts name the record and where it is expected). The
+reproduction documents give the commands that regenerate the output.
 
 ## Layout
 
 | Path | Contents |
 |---|---|
-| `bib/references.bib` | The single bibliography, keys `author-year-significantword` |
+| `bib/references.bib`, `bib/citation_keys.md` | The single bibliography, keys `author-year-significantword`, with the verification state of every entry |
 | `data/extracted/`, `data/digitized/`, `data/reference/` | Provenance-tagged dataset, per-figure digitized data, the MOOSE reference curve |
+| `data/lpbf/` | Part V: measured and derived references of alloy 718 (`in718/`), defect data sets (`defects/`), verification tables (`verification/`), tables of the H200 run sets (`in718/window/`) |
 | `moose/` | The MOOSE reference decks |
 | `decks/graingrowth/`, `decks/polycrystal_plate/` | Grain growth and the plate templates |
 | `decks/cp_study/bunge/` | Al2219 Part I: calibration, mesh, sensitivity, grain instances, neural routes (`hybrid/`), surrogate (`surrogate/`) |
 | `decks/pfd_study/` | Al2219 Part II: meshes (`mesh/`), templates, the J2 fit and J2+PFD studies (`j2/`), the CP+PFD studies and surrogate (`cp/bunge/`), the field decks (`report/bunge/`) |
 | `decks/benchmark/bunge/`, `decks/report/bunge/` | Hardware benchmarks; report figure and comparison decks |
 | `decks/ni/` | Ni specimens: meshes, templates, crystal plasticity, fracture and the final four-route decks (`*/bunge/`) |
-| `scripts/` | Deck-driven drivers and figure scripts; `scripts/tools/` holds the host chains |
-| `figures/report/`, `figures/pfd/`, `figures/ni/` | Figures of the two reports |
+| `decks/crystallization/` | Part IV: one standalone deck per case |
+| `decks/lpbf/in718/` | Part V, alloy 718: single tracks (`k1/`), absorptivity models and the rays (`k1_absorptivity/`), build column (`k2/`), tensile cube (`k3/`), process stress (`k4/`), defects (`defects/`), the process-window and acceptance decks (`window/`), decks not yet run (`window_next/`) |
+| `decks/lpbf/ss316l/` | Part V, 316L track with crystal plasticity |
+| `scripts/` | Deck-driven drivers and figure scripts (`lpbf_*.py` for Part V); `scripts/tools/` holds the host chains |
+| `figures/report/`, `figures/pfd/`, `figures/ni/`, `figures/crystallization/`, `figures/lpbf/` | Figures of the reports |
+| `docs/notes/` | Source notes of the H200 run sets (reported in Part V, not rerun here) |
 | `archive/` | Superseded campaigns, decks, notebooks and report versions; see `archive/README.md` |
 
 ## Documents
 
 | Document | Contents |
 |---|---|
-| `PROJECT_GUIDELINES.md` | Project-wide rules |
+| `PROJECT_GUIDELINES.md` | Project-wide rules; section 9: the repository follows the state of its PINNACLE branch |
 | `docs/run_ledger.md` | One row per run: deck, scripts, revision, host, cores, outcome |
-| `docs/reproduce_al2219_plate.md`, `docs/reproduce_ni_specimen.md` | The commands that rebuild each report |
-| `docs/workflow_polycrystal_plate.md`, `docs/workflow_pfd_plate.md` | How the plate pipelines work and why |
+| `docs/reproduce_al2219_plate.md`, `docs/reproduce_ni_specimen.md`, `docs/reproduce_crystallization.md`, `docs/reproduce_lpbf.md` | The commands that rebuild each report |
+| `docs/workflow_polycrystal_plate.md`, `docs/workflow_pfd_plate.md`, `docs/workflow_lpbf.md` | How the pipelines work and why |
+| `docs/14_phase_field_crystallization_plan.md`, `docs/15_lpbf_process_modeling_plan.md`, `docs/16_lpbf_notebook.md` | Plans of Parts IV and V; notebook of Part V with provenance tables |
 | `docs/02_backend_envelope.md`, `docs/03_material_point_verification.md` | Backend timing envelope and the material-point verification of the crystal-plasticity law |
 | `docs/05_orientation_notation.md` | Orientation notation of the source paper |
 | `docs/13_history_aware_pinn_review.md` | Review of history-aware network routes and what PINNACLE implements of it |
 | `docs/reconciliation.md`, `docs/digitization_uncertainty.md` | Source extraction and its error |
 | `docs/literature/` | Literature research kept as evidence (no published paper is shipped) |
 
-## Status (2026-11-17)
+## Status (2026-12-06)
 
-Both reports are complete on PINNACLE 9548123: Euler angles in Bunge's
-convention (ADR 0036), total-Lagrangian balance (ADR 0035), implicit
-constitutive update (ADR 0033). Earlier versions read two Euler angles in
-exchanged order; they are kept under `archive/docs/` with their decks and
-figures.
+### Part V: laser powder bed fusion (PINNACLE `feat/multi-gpu-and-am-feature-update` at 1d1b385)
+
+Results are named by run set, the machine and PINNACLE state they were made
+with (tables at the start of report section 6.15 and of the multi-GPU report).
+
+- **Single tracks (seven NIST AM Bench 2022 tracks on alloy 718).** Conduction
+  gives the width within 8 % for six tracks and a depth 15 to 44 % too small for
+  the keyhole tracks. With a free surface and a constant absorptivity of 0.65
+  four of seven depths are within 10 %.
+- **The beam followed as rays** (ADR 0066, section 6.18) is verified on grooves
+  of known absorbed share and does not reproduce the tracks: at the flat
+  absorptivity of the liquid (0.32) the absorbed share stays 0.32 at 10 um and
+  reaches 0.44 at 5 um, against a measured laser coupling of 0.55 to 0.73. The
+  constant absorptivity stays the model of the report.
+- **Lack of fusion** in free-surface patches over powder is 14 to 80 times
+  below three published builds. The enclosed counts were made before a fix of
+  the count in PINNACLE 1d1b385 and can only be too high.
+- **Grains** at 10 um elements are 2.0 times coarser than the NIST 3-D EBSD
+  volume at equal sampling; the plate thickness is not the cause.
+- **Several GPUs.** A decomposed run gives the fields of the single run; a
+  free-surface deck of 2.04 million elements advances 4.1 times faster on four
+  H200 cards and 9.0 times on eight.
+- **Open.** Keyhole porosity (decks in `decks/lpbf/in718/window_next/`, not
+  run), a correlated powder bed, the grain inputs, the rays below 5 um or
+  started from a deep depression, the full-resolution decks.
+
+### Part IV: phase-field crystallization
+
+All planned cases are run except the shell and coral growth forms, left out by
+the author's decision (report status 2026-11-18; limits in its §13).
+
+### Parts I to III (PINNACLE `feat/pinn_benchmark` at 9548123)
+
+Both reports are complete with Euler angles in Bunge's convention (ADR 0036),
+the total-Lagrangian balance (ADR 0035) and the implicit constitutive update
+(ADR 0033). Earlier versions read two Euler angles in exchanged order; they
+are kept under `archive/docs/` with their decks and figures.
 
 Al2219 plate (100 x 50 x 1 um, 30 grains, mesh h40): calibrated set
 rho0 53.93 um^-2, k1 0.1768, y_c 0.00271 um, tau_c0 5.39 MPa, within 1% of
