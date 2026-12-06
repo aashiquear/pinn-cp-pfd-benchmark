@@ -1619,3 +1619,6 @@ Author asked for a full recheck. No campaign run; two checks on existing data.
 - `scripts/lpbf_k1_absorptivity.py run` must be started as `python scripts/...` from the
   repository copy on the host with `PYTHONPATH` on the PINNACLE side copy; a 10 um track
   takes 14 to 15 min, the trace adds 3 to 14 %.
+- **Rays at 5 um (coupling condition 1.1, 4.7 h on the host):** absorbed share 0.44
+  against 0.33 at 10 um and 0.73 measured; depression 33 against 20 um. The rays result
+  is not mesh-converged at 10 um; 2.5 um was not run.

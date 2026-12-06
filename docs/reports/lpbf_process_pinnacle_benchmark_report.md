@@ -102,7 +102,7 @@ is not met. The beam followed as rays with Fresnel absorption and mirror reflect
 across a 90 degree groove) and does not reproduce the tracks: at the absorptivity of a
 flat liquid surface (0.32) the computed depression stays too shallow to return light,
 and the absorbed share is 0.32 at all seven conditions for which NIST measured a
-coupling of 0.55 to 0.73. The keyhole-porosity test could not be made: the pools reached the bottom of
+coupling of 0.55 to 0.73 (0.44 against 0.73 for the one condition repeated at 5 um). The keyhole-porosity test could not be made: the pools reached the bottom of
 the plate. Five defects found by these runs are fixed in PINNACLE (plate sized to the
 pool, pool depth measured from the plate surface, enclosed voids, pockets at the mesh
 boundary, grain intercepts of complete runs). The reference values of these comparisons
@@ -2643,7 +2643,8 @@ coupling record (10 um, 84,000 elements).
 | 3.1 | 325 | 960 | 110 | 0.666 | 0.320 | 1.00 | 20 | 55.5 / 141.7 |
 | 3.2 | 245 | 960 | 110 | 0.598 | 0.320 | 1.00 | 10 | 46.4 / 124.3 |
 
-**Figure 34.** Left and middle: errors of Table 52. Right: Table 53.
+**Figure 34.** Left and middle: errors of Table 52. Right: Table 53 and the 5 um run of
+section 6.18.4.
 
 ![Rays on the NIST tracks and the coupling record](../../figures/lpbf/k1_absorptivity.png)
 
@@ -2657,6 +2658,30 @@ coupling record (10 um, 84,000 elements).
 - **The model has two states and starts in the shallow one.** A depression too shallow
   to return light absorbs the flat share, which keeps it shallow. Whether a run that
   starts from a deep depression stays deep at a flat 0.32 was not tried.
+
+#### 6.18.4 One condition at 5 um (accuracy tier 4)
+
+Condition 1.1 of Table 53 (285 W, 960 mm/s, 76 um, the highest measured coupling) was
+repeated at 5 um elements (672,000 elements, 16,749 s on the Radeon host).
+
+| quantity | 10 um | 5 um | measured |
+|---|---|---|---|
+| absorbed share of the beam | 0.326 | 0.439 | 0.730 |
+| of it at the first hit | 0.322 | 0.325 | |
+| hits per ray | 1.01 | 1.46 | |
+| depression while the beam is on (um) | 20 | 33 (deepest 35) | |
+| pool depth / width (um) | 57.8 / 122.7 | 63.0 / 151.1 | |
+| wall (s) | 850 | 16,749 | |
+
+- **The result depends on the mesh.** At 5 um the depression is 1.7 times deeper, almost
+  half of the rays hit twice, and the absorbed share rises from 0.33 to 0.44. The share
+  is steady from 0.4 ms on (0.433 to 0.442).
+- **It is still 0.29 below the measurement**, and the result at 10 um is not a converged
+  one; whether 2.5 um closes the gap was not run (about 16 times the cost of this run).
+- **The extra power widens the pool more than it deepens it** (+23 % in width, +9 % in
+  depth), as with the raised flat values of Table 52.
+- No cross section was measured at this beam diameter under the name of the coupling
+  record (section 6.18.3), so the pool size has no reference here.
 
 ## 7. 316L single track: process stress with crystal plasticity
 
@@ -2961,7 +2986,7 @@ separate, later study.
 
 | item | state |
 |---|---|
-| free surface (keyhole depression) | built and run on the seven single tracks (section 6.13) and, on eight H200 cards, on 39 tracks of the window (run set H200-A, section 6.15) and on 23 patches over powder layers (run set H200-B, section 6.16). No evaporated mass. Beam reflections: an experimental absorptivity that rises with the depth of the depression; five of seven NIST tracks within 10 % in depth, all too wide (section 6.16.3). The beam followed as rays (section 6.18) is verified on fixed surfaces and fails on the tracks: the depression computed at 10 um stays too shallow to return light at the flat absorptivity of the liquid, and at a raised flat value the pool is too shallow and too wide. No vapor plume, no diffuse reflection, no beam divergence |
+| free surface (keyhole depression) | built and run on the seven single tracks (section 6.13) and, on eight H200 cards, on 39 tracks of the window (run set H200-A, section 6.15) and on 23 patches over powder layers (run set H200-B, section 6.16). No evaporated mass. Beam reflections: an experimental absorptivity that rises with the depth of the depression; five of seven NIST tracks within 10 % in depth, all too wide (section 6.16.3). The beam followed as rays (section 6.18) is verified on fixed surfaces and fails on the tracks: the depression computed at 10 um stays too shallow to return light at the flat absorptivity of the liquid (absorbed share 0.33; 0.44 at 5 um; measured 0.73: not converged in the mesh), and at a raised flat value the pool is too shallow and too wide. No vapor plume, no diffuse reflection, no beam divergence |
 | amount of lack of fusion | 8 to 26 times too low at four of five published points in conduction patches (section 6.15.3); 14 to 80 times too low with a free surface at a packing of 0.6, and less when only enclosed voids count (section 6.16.2). The packing fraction is assumed. No powder-scale model (particles, gaps, spatter) |
 | keyhole porosity | not tested: the pools of the three keyhole patches reached the bottom of the plate (section 6.16.4). Decks with a plate sized to the pool are shipped and not run (`decks/lpbf/in718/window_next/`) |
 | grain size against the NIST 3-D EBSD map | computed grains are 26 to 45 um at 10 um elements against 12.8 um in the map (20.3 um when the map is sampled at 10 um), and elongated in the layer plane where the measured ones are equiaxed (section 6.17.1). Nucleation density, plate grain size and boundary width are assumed and were not varied; no patch at 5 um |
