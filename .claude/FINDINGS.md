@@ -1594,3 +1594,7 @@ Author asked for a full recheck. No campaign run; two checks on existing data.
   enclosed) against 3 (2 enclosed) for the even bed of the second note; measured 6.62 %.
   An uncorrelated spread averages out over the pool and is not the missing ingredient.
   A correlated bed was not tried.
+- **Reference point on the 470 um plate (2026-12-06, host, 20.7 h):** free-surface
+  patch cooling 1.07e5 K/s and d 39.2 um against 1.18e5 and 40.9 on the 200 um plate of
+  the second note. No plate dependence of the grain size; the factor 2 against the NIST
+  volume is not a plate effect. Host pace at 230,400 elements: 2.1 s per step.

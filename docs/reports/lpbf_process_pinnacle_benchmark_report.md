@@ -1,6 +1,6 @@
 # Laser powder bed fusion process modeling with PINNACLE: heat transfer, grain structure and process stress, benchmarked on NIST AM Bench alloy 718 and on a published 316L case (Part V)
 
-Status 2026-12-05. This report covers the laser powder bed fusion process chain at the
+Status 2026-12-06. This report covers the laser powder bed fusion process chain at the
 resolution a single workstation GPU can run: heat transfer, melt-pool flow under a flat
 surface (reported separately from the conduction results) and under a free surface,
 grain structure, tensile response with a calibrated crystal-plasticity set, process
@@ -2446,10 +2446,42 @@ was found). The run ended by itself when all was solid, after 8.3 h.
   this deck.
 
 **Reference point on the plate sized to the pool** (`decks/lpbf/in718/window_next/f_amb_deep.i`,
-285 W, 960 mm/s, plate 470 um, 230,400 elements): do the cooling rate at freezing and
-the grain size of the free-surface patch depend on the plate thickness, as the
-conduction pair of section 6.16.6 suggests? Started on 2026-12-05 after the run above;
-not finished at the date of this report (about 16 h), no result is stated.
+285 W, 960 mm/s, hatch 110 um, layer 40 um, plate 470 um, 230,400 elements). The
+conduction pair of section 6.16.6 cools 1.3 times faster on a 200 um plate than on a
+360 um plate when the layers are not reset. This run asks whether the free-surface patch
+of the reference point, which the second user ran on a 200 um plate, has the same
+dependence. It ended by itself when all was solid, after 35,000 steps and 20.7 h.
+
+| quantity | plate 200 um (second note, H200) | plate 470 um (this run) |
+|---|---|---|
+| cooling rate at freezing, median (K/s) | 1.18e5 | 1.07e5 |
+| temperature gradient at freezing, median (K/m) | 1.39e6 | 2.15e6 |
+| front speed, median (m/s) | 0.085 | 0.068 |
+| complete intercepts X / Y / build direction (um) | 58 / 43 / 28 | 52 / 44 / 26 |
+| geometric mean d (um) | 40.9 | 39.2 |
+| Taylor factor along the build direction | 3.03 | 3.00 |
+| unmelted share (%) | 0 | 0 |
+| metal ratio | 1.011 | 1.006 |
+| gas porosity with 1 % gas in the powder (%) | 0.63 | 1.08 |
+| clearance of the deepest pool from the mesh bottom (um) | not reported | 350 |
+
+- **Cooling rate and grain size of the free-surface patch do not depend on the plate
+  thickness beyond 200 um.** The median cooling rate is 9 % lower and d is 4 % smaller
+  on the thick plate. The comparison of the computed grains with the NIST volume
+  (section 6.17.1, a factor of 2.0 at equal sampling) is therefore not an effect of the
+  thin plate.
+- **The gradient and the front speed do change** (+55 % and -20 %), with their product
+  nearly unchanged. The medians are over the last freezing of every element; which
+  elements freeze last differs between the two plates. This was not examined further.
+- **By layer** the median cooling rate of this run is 1.22e5, 0.76e5 and 0.68e5 K/s for
+  the first, second and third 40 um above the plate.
+- **Gas porosity differs by a factor of 1.7** between the two runs at the same input.
+  It rests on a few tens of trapped tracers in the measured region; the scatter of this
+  number between seeds was not measured.
+- The deepest pool reaches 120 um below the plate surface, so the 200 um plate left it a
+  clearance of about 80 um (eight elements).
+- The thin-plate run is that of the second user on another machine; see the remark
+  above.
 
 ## 7. 316L single track: process stress with crystal plasticity
 
