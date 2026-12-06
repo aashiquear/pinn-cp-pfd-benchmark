@@ -1,0 +1,20 @@
+# k1_absorptivity.csv: the seven AM Bench 2022 tracks on alloy 718 with the absorptivity models of
+# PINNACLE (free surface, 10 um), one run set per tag; measured: data/lpbf/in718/k1_single_tracks.csv.
+# absorbed_share_mean, first_hit_share_mean, hits_per_ray_mean: mean of the progress lines while the
+# beam is over the middle 60 % of the track. provenance: computed by scripts/lpbf_k1_absorptivity.py
+tag,cases,element_um,absorptivity_model,absorptivity_input,settings,line,power_W,speed_mm_s,d4sigma_um,depth_um,depth_measured_um,depth_error_pct,width_um,width_measured_um,width_error_pct,max_depression_um,depression_um_mean,absorbed_share_mean,coupling_measured,first_hit_share_mean,hits_per_ray_mean,cut_share_mean,wall_s
+const065,tracks,10.0,constant,0.65,,0,285.0,960.0,67.0,126.1,139.71,-9.8,147.3,136.29,8.1,80.0,74.3,0.65,nan,nan,nan,nan,816.7
+const065,tracks,10.0,constant,0.65,,1.2,285.0,960.0,82.0,110.3,102.42,7.7,156.8,141.68,10.7,70.0,69.3,0.65,nan,nan,nan,nan,816.4
+coupling_rays032,coupling,10.0,rays,0.32,,0,285.0,960.0,110.0,51.8,nan,nan,129.9,nan,nan,20.0,10.0,0.3201,0.6354,0.3201,1.0,0.0,832.8
+coupling_rays032,coupling,10.0,rays,0.32,,1.1,285.0,960.0,76.0,57.8,nan,nan,122.7,nan,nan,20.0,20.0,0.3257,0.7303,0.3218,1.014,0.0,849.6
+coupling_rays032,coupling,10.0,rays,0.32,,1.2,285.0,960.0,131.0,48.8,nan,nan,140.9,nan,nan,20.0,10.0,0.32,0.5493,0.32,1.0,0.0,830.7
+coupling_rays032,coupling,10.0,rays,0.32,,2.1,285.0,1200.0,110.0,45.0,nan,nan,121.2,nan,nan,20.0,10.0,0.32,0.6165,0.32,1.0,0.0,759.4
+coupling_rays032,coupling,10.0,rays,0.32,,2.2,285.0,800.0,110.0,56.2,nan,nan,144.8,nan,nan,20.0,18.9,0.3203,0.6457,0.3203,1.0,0.0,909.1
+coupling_rays032,coupling,10.0,rays,0.32,,3.1,325.0,960.0,110.0,55.5,nan,nan,141.7,nan,nan,20.0,19.3,0.3204,0.6659,0.3204,1.0,0.0,835.5
+coupling_rays032,coupling,10.0,rays,0.32,,3.2,245.0,960.0,110.0,46.4,nan,nan,124.3,nan,nan,10.0,10.0,0.32,0.5983,0.32,1.0,0.0,831.6
+rays030,tracks,10.0,rays,0.3,,0,285.0,960.0,67.0,58.4,139.71,-58.2,128.6,136.29,-5.6,20.0,20.0,0.3469,nan,0.3025,1.158,0.0,868.3
+rays030,tracks,10.0,rays,0.3,,1.2,285.0,960.0,82.0,53.8,102.42,-47.5,120.3,141.68,-15.1,20.0,20.0,0.3008,nan,0.3008,1.0,0.0,837.9
+rays045,tracks,10.0,rays,0.45,,0,285.0,960.0,67.0,87.2,139.71,-37.6,167.2,136.29,22.7,50.0,50.0,0.6358,nan,0.4586,1.763,0.0,904.7
+rays045,tracks,10.0,rays,0.45,,1.2,285.0,960.0,82.0,75.5,102.42,-26.3,165.3,141.68,16.7,40.0,38.3,0.5642,nan,0.4538,1.437,0.0,898.8
+rays055,tracks,10.0,rays,0.55,,0,285.0,960.0,67.0,101.8,139.71,-27.1,184.3,136.29,35.3,70.0,65.0,0.7777,nan,0.5484,2.18,0.0,928.8
+rays055,tracks,10.0,rays,0.55,,1.2,285.0,960.0,82.0,89.6,102.42,-12.5,181.5,141.68,28.1,50.0,50.0,0.7034,nan,0.55,1.647,0.0,904.4

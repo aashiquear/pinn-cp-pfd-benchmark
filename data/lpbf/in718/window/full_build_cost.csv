@@ -1,4 +1,4 @@
-# full_build_cost.csv: table of docs/notes/pinnacle_development_note_2026-12-02.md (runs of another PINNACLE user on 8 x H200); provenance reported_table
+# full_build_cost.csv: table of docs/notes/pinnacle_development_note_2026-12-02.md (8 x H200, PINNACLE checkout with changelog to 2026-11-29, commit not recorded, float64: run set H200-A); provenance reported_table
 deck,elements,dt_us,steps,s_per_step_8gpu,memory,days
 pin5,2044800,0.125,1052000,0.79,10.0 GB/GPU,9.7
 pin5_flow,1900800,0.125,1052000,0.91,9.5 GB/GPU,11.1

@@ -1,4 +1,4 @@
-# acceptance_patches_free_surface.csv: table of docs/notes/pinnacle_development_note_2_2026-12-03.md (runs of another PINNACLE user on 8 x H200, PINNACLE update of 2026-12-02); provenance reported_table
+# acceptance_patches_free_surface.csv: table of docs/notes/pinnacle_development_note_2_2026-12-03.md (8 x H200, PINNACLE update of 2026-12-02 (ADR 0061 to 0064), commit not recorded, float64, one deck per card: run set H200-B); provenance reported_table
 deck,packing,power_W,speed_mm_s,d4sigma_um,hatch_um,layer_um,rotation_deg,Ke,pool_width_um,pool_depth_um,floor_um,unmelted_reported_pct,unmelted_enclosed_pct,voids,gas_pores_pct,pockets,pocket_porosity_pct,metal_ratio,recoveries,wall_h
 W_f_power200,0.6,200,960,77,110,40,90,11.6,190,119,130,0,0,0,0.65,0,0,1.014,0,3.0
 W_f_power200_dense,1,200,960,77,110,40,90,11.6,217,117,130,0,0,0,0.62,0,0,1.002,0,3.7

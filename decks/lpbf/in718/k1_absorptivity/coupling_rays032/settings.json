@@ -1,0 +1,6 @@
+{
+ "tag": "coupling_rays032",
+ "cases": "coupling",
+ "absorptivity_model": "rays",
+ "absorptivity": 0.32
+}

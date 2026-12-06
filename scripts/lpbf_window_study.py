@@ -6,8 +6,9 @@ usage:
   scripts/lpbf_window_study.py check      # the note against the NIST data and its own text
   scripts/lpbf_window_study.py figures    # the figures of report section 6.15
 
-The note (`docs/notes/pinnacle_development_note_2026-12-02.md`) reports runs made by
-another user of PINNACLE on a machine with eight GPUs. This script does not rerun
+The note (`docs/notes/pinnacle_development_note_2026-12-02.md`) reports run set H200-A
+(eight NVIDIA H200 cards, PINNACLE checkout with changelog entries to 2026-11-29, commit
+not recorded, float64; table of run sets in report section 6.15). This script does not rerun
 anything: it turns the tables of the note into data files
 (`data/lpbf/in718/window/*.csv`, provenance `reported_table` of the note), checks the
 measured values the note quotes against the NIST workbook values of this repository
@@ -84,7 +85,8 @@ def cmd_tables() -> None:
         with open(path, "w", newline="", encoding="utf-8") as fh:
             fh.write(
                 f"# {name}: table of docs/notes/pinnacle_development_note_2026-12-02.md "
-                "(runs of another PINNACLE user on 8 x H200); provenance reported_table\n"
+                "(8 x H200, PINNACLE checkout with changelog to 2026-11-29, commit not recorded, float64: run set H200-A); "
+                "provenance reported_table\n"
             )
             writer = csv.writer(fh)
             writer.writerow(header)

@@ -1,4 +1,4 @@
-# Decks of the tests the second note leaves open
+# Decks of the tests run set H200-B leaves open
 
 Written by `scripts/lpbf_window_decks.py` with PINNACLE's deck writer after ADR 0065:
 the plate is sized to the pool (1.5 times the depth expected from the keyhole number

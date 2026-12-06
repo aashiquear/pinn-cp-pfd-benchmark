@@ -1,0 +1,6 @@
+{
+ "tag": "const065",
+ "cases": "tracks",
+ "absorptivity_model": "constant",
+ "absorptivity": 0.65
+}

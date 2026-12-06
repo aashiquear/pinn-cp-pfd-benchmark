@@ -22,6 +22,10 @@ an API key on every request and Crossref alone was sufficient.
 | `reddy-2024-parameters` | METADATA ONLY; the densities a development note attributes to it are not verified |
 | `sharma-2024-smallscale` | METADATA ONLY; identity as the source of the note's point uncertain |
 | `wang-2021-powderct` | ABSTRACT ONLY |
+| `deisenroth-2026-reflections` | AUTHOR MANUSCRIPT; journal, volume and DOI not confirmed |
+| `ye-2019-coupling` | ACCEPTED MANUSCRIPT read by a literature agent; not used for a number |
+| `krishnan-1990-liquid` | NASA report; proceedings data incomplete, no DOI |
+| `cho-2006-fresnel` | METADATA ONLY; the absorption law was not checked against it |
 | `abedi-2026-internal` | PREPRINT (posted content, host Elsevier BV) |
 | `busso-2025-growth` | PREPRINT (posted content, host Elsevier BV) |
 | `feng-2026-refinement` | PREPRINT (posted content, host Elsevier BV) |
@@ -457,3 +461,8 @@ The two Gránásy et al. sources the Part IV benchmark reproduces (`granasy-2005
 | `habiba-2023-spreading` | (habiba 2023 spreading) | U. Habiba, R. J. Hebert, "Powder Spreading Mechanism in Laser Powder Bed Fusion Additive Manufacturing: Experiments and Computational Approach Using Discrete Element Method", Materials, 16 (7) (2023) 2824. doi:10.3390/ma16072824 (full text read by a literature agent; Crossref verified) |
 | `gruber-2021-powder` | (gruber 2021 powder) | K. Gruber, I. Smolina, M. Kasprowicz, T. Kurzynowski, "Evaluation of Inconel 718 Metallic Powder to Optimize the Reuse of Powder and to Improve the Performance and Sustainability of the Laser Powder Bed Fusion (LPBF) Process", Materials, 14 (6) (2021) 1538. doi:10.3390/ma14061538 (full text read by a literature agent; Crossref verified) |
 | `wang-2021-powderct` | (wang 2021 powderct) | S. Wang, B. Xu, "Calibrated X-ray computed tomography for testing micro-scale pore defect in metallic powder particles for additive manufacturing", Measurement: Sensors, 18 (2021) 100110. doi:10.1016/j.measen.2021.100110 (ABSTRACT ONLY; Crossref verified) |
+| `deisenroth-2025-coupling` | (deisenroth 2025 coupling) | D. Deisenroth, S. Mekhontsev, J. Weaver, "Dynamic Laser Coupling of Scanned Single Tracks on Bare IN718 with Varying Beam Diameter, Scan Speed, and Power", NIST Public Data Repository, version 1.0.4 (2025). doi:10.18434/mds2-3842 (data record; metadata and data files read) |
+| `deisenroth-2026-reflections` | (deisenroth 2026 reflections) | D. Deisenroth, H. Shi, M. Wittemer, N. V. V. Habeeb, K. Chou, W. Tan, J. Weaver, K. Wudy, "Illuminating the physics of melting during laser-based manufacturing of IN718 by measuring laser light reflections", NIST author manuscript (2026) (AUTHOR MANUSCRIPT; journal data not confirmed) |
+| `ye-2019-coupling` | (ye 2019 coupling) | J. Ye, S. A. Khairallah, A. M. Rubenchik, M. F. Crumb, G. Guss, J. Belak, M. J. Matthews, "Energy Coupling Mechanisms and Scaling Behavior Associated with Laser Powder Bed Fusion Additive Manufacturing", Advanced Engineering Materials, 21 (2019) 1900185. doi:10.1002/adem.201900185 (ACCEPTED MANUSCRIPT read by a literature agent) |
+| `krishnan-1990-liquid` | (krishnan 1990 liquid) | S. Krishnan, R. H. Hauge, J. L. Margrave, "Spectral Emissivities and Optical Constants of Electromagnetically Levitated Liquid Metals as Functions of Temperature and Wavelength", NASA technical report N90-17907 (1990) (full text read; no DOI) |
+| `cho-2006-fresnel` | (cho 2006 fresnel) | J.-H. Cho, S.-J. Na, "Implementation of real-time multiple reflection and Fresnel absorption of laser beam in keyhole", Journal of Physics D: Applied Physics, 39 (2006) 5372-5378. doi:10.1088/0022-3727/39/24/039 (METADATA ONLY) |

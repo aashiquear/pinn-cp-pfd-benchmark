@@ -1,0 +1,13 @@
+# rays_cone.csv: Gaussian beam (1/e^2 radius 35 um, 4,000 rays) over a conical depression of the same
+# radius, flat absorptivity 0.3, 5 um elements, up to 8 reflections; cavity_formula: Gouffe's formula of
+# absorptivity_model = cavity. provenance: computed by scripts/lpbf_rays_verification.py (PINNACLE ADR 0066)
+depth_over_radius,absorbed_constant,absorbed_fresnel,hits_per_ray_fresnel,cut_fresnel,cavity_formula,balance_error
+0,0.3000,0.3000,1.000,0.0000,0.3000,-4.4e-16
+0.25,0.3000,0.3001,1.000,0.0000,0.3192,-4.4e-16
+0.5,0.3000,0.3009,1.000,0.0000,0.3666,-4.4e-16
+0.75,0.3629,0.3812,1.300,0.0000,0.4237,-4.4e-16
+1,0.4648,0.4771,1.785,0.0000,0.4780,-4.4e-16
+1.5,0.4767,0.4904,1.841,0.0000,0.5645,-5.6e-16
+2,0.5916,0.6190,2.618,0.0000,0.6254,-4.4e-16
+3,0.6782,0.7108,3.423,0.0000,0.7037,-4.4e-16
+4,0.7390,0.7729,4.208,0.0000,0.7527,-2.2e-16

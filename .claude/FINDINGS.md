@@ -1425,7 +1425,7 @@ Author asked for a full recheck. No campaign run; two checks on existing data.
 - **The workstation CPU is too slow for a 100,000-element thermal block** (22 min
   without finishing; 15 to 18 min on the host GPU beside the flow column).
 - **Do not start further GPU processes on the host beside a long run.** A check with
-  two rank processes on the one Radeon card, beside the flow column and another user's
+  two rank processes on the one Radeon card, beside the flow column and another
   service, filled memory and swap (62 GB + 8 GB): the host stopped answering SSH for
   about 45 minutes (load average 55) and recovered by itself; the flow column
   survived. Earlier pairs of runs (flow column + one block) were fine. Multi-process
@@ -1479,9 +1479,11 @@ Author asked for a full recheck. No campaign run; two checks on existing data.
 - **Four jobs on the host GPU:** 18 to 56 min per K1 free-surface track.
 
 
-## 2026-12-02: development note of a second user (H200 window study), PINNACLE feature update
+## 2026-12-02: run set H200-A (window study on 8 x H200, note A), PINNACLE feature update
 
-- **Source.** `docs/notes/pinnacle_development_note_2026-12-02.md` (author's hand-over).
+- **Source.** `docs/notes/pinnacle_development_note_2026-12-02.md` (note A: 8 x H200,
+  PINNACLE checkout with changelog to 2026-11-29, commit not recorded, float64). Runs are
+  named by run set, not by who ran them (table in report section 6.15).
   Its tables are data files: `data/lpbf/in718/window/*.csv`
   (`scripts/lpbf_window_study.py tables`, provenance `reported_table` of the note). None of
   its runs was repeated here; report section 6.15 says so.
@@ -1518,10 +1520,11 @@ Author asked for a full recheck. No campaign run; two checks on existing data.
   through the plate; it is spread over the walls now and is still experimental.
 
 
-## 2026-12-04: second note (acceptance runs of the update), PINNACLE ADR 0065
+## 2026-12-04: run set H200-B (acceptance runs of the update, note B), PINNACLE ADR 0065
 
-- **Sources.** `docs/notes/pinnacle_development_note_2_2026-12-03.md` (56 decks of the
-  second user on the H200 machine); the first note was updated by its authors (status
+- **Sources.** `docs/notes/pinnacle_development_note_2_2026-12-03.md` (note B: 56 decks
+  on 8 x H200, one per card, PINNACLE update of 2026-12-02, commit not recorded,
+  float64); note A was updated at its source (status
   paragraph, keyhole rows) and replaced in `docs/notes/`. Tables as data:
   `data/lpbf/in718/window/acceptance_*.csv` (`scripts/lpbf_window_acceptance.py tables`).
   None of the 56 runs was repeated here. Report section 6.16.
@@ -1553,9 +1556,9 @@ Author asked for a full recheck. No campaign run; two checks on existing data.
   sized plate (470 um at the reference point: 230,400 instead of 133,200 elements).
   (2) `unmelted_fraction` and `pocket_porosity` changed meaning with ADR 0065; reports
   of earlier runs are read with their own definition. (3) The "floor" column of the
-  second note is the clearance of the DEEPEST pool; its pool depth column is the mean
+  note B is the clearance of the DEEPEST pool; its pool depth column is the mean
   over the nine tracks. Do not subtract one from the other. (4) Keyhole number: the
-  second note's law M(Ke) uses a Ke 1.39 times PINNACLE's.
+  note B's law M(Ke) uses a Ke 1.39 times PINNACLE's.
 
 
 ## 2026-12-04 (later): reference values derived from the NIST records, literature check
@@ -1566,7 +1569,7 @@ Author asked for a full recheck. No campaign run; two checks on existing data.
   `scripts/lpbf_ebsd3d_grains.py`, `data/lpbf/in718/k5_ebsd3d_grain_statistics.csv`.
 - **Trap: connected sets percolate in a measured map.** Voxels linked by steps below 15
   degrees form one set with 65 % of the built volume (orientation gradients). Intercepts
-  of such sets (17.4 / 20.2 / 18.6 um) are the values the second note quotes
+  of such sets (17.4 / 20.2 / 18.6 um) are the values note B quotes
   (16.9 / 19.6 / 18.4). Use boundary crossings for a measured map; in the model the two
   are the same because a grain has one orientation.
 - **Model against map:** d 40.9 um at the reference point against 12.8 um (3.2 times),
@@ -1591,10 +1594,28 @@ Author asked for a full recheck. No campaign run; two checks on existing data.
 
 - **Uneven bed at the Watring point (2026-12-05, host, 8.3 h):** `packing_spread = 0.1`
   (no correlation between 10 um elements) gives 1 unmelted element of 3,600 (0.028 %,
-  enclosed) against 3 (2 enclosed) for the even bed of the second note; measured 6.62 %.
+  enclosed) against 3 (2 enclosed) for the even bed of run set H200-B; measured 6.62 %.
   An uncorrelated spread averages out over the pool and is not the missing ingredient.
   A correlated bed was not tried.
 - **Reference point on the 470 um plate (2026-12-06, host, 20.7 h):** free-surface
   patch cooling 1.07e5 K/s and d 39.2 um against 1.18e5 and 40.9 on the 200 um plate of
-  the second note. No plate dependence of the grain size; the factor 2 against the NIST
+  run set H200-B. No plate dependence of the grain size; the factor 2 against the NIST
   volume is not a plate effect. Host pace at 230,400 elements: 2.1 s per step.
+
+- **Beam followed as rays (PINNACLE ADR 0066, 2026-12-06; report section 6.18):** the
+  trace is right on fixed surfaces (V grooves converge to 1-(1-A)^n from below; at 10 um
+  process resolution the trace itself is 5 to 13 % low) and wrong on the NIST tracks.
+  Flat 0.30 to 0.32 (measured value of the liquid): depression 10 to 20 um, one hit per
+  ray, absorbed share = flat value at all seven coupling conditions (measured 0.55 to
+  0.73), pool half as deep as measured. Flat 0.45: absorbed 0.56 to 0.64 but the pool is
+  26 to 38 % too shallow and 17 to 23 % too wide. A mirror cone gains nothing below a
+  depth of half its radius, so the model has a shallow state it does not leave.
+  `absorptivity_model = constant` at 0.65 stays the model of the report.
+- **Two NIST records, two beam diameters:** the cross-section record gives D4sigma 49 /
+  67 / 82 um, the coupling record (mds2-3842) 76 / 110 / 131 um for the same line
+  numbers (ratio 1.55 to 1.64). Not resolved whether these are the same beams.
+- **Machine control:** NIST track 0 with constant 0.65 gives 126.1 / 147.3 um on the
+  Radeon host and in run set H200-B.
+- `scripts/lpbf_k1_absorptivity.py run` must be started as `python scripts/...` from the
+  repository copy on the host with `PYTHONPATH` on the PINNACLE side copy; a 10 um track
+  takes 14 to 15 min, the trace adds 3 to 14 %.

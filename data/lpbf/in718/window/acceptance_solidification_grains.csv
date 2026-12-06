@@ -1,4 +1,4 @@
-# acceptance_solidification_grains.csv: table of docs/notes/pinnacle_development_note_2_2026-12-03.md (runs of another PINNACLE user on 8 x H200, PINNACLE update of 2026-12-02); provenance reported_table
+# acceptance_solidification_grains.csv: table of docs/notes/pinnacle_development_note_2_2026-12-03.md (8 x H200, PINNACLE update of 2026-12-02 (ADR 0061 to 0064), commit not recorded, float64, one deck per card: run set H200-B); provenance reported_table
 deck,model,G_K_m,cooling_K_s,R_m_s,cos_build,intercept_x_um,intercept_y_um,intercept_bd_um,complete_x_um,complete_y_um,complete_bd_um,d_complete_um,fibre_100,taylor_bd,unlabelled_share
 W_f_power200,free_surface,2.21e6,1.84e5,0.089,0.87,42,29,33,43,30,25,32.0,0.014,2.86,0.30
 W_f_power200_dense,free_surface,2.31e6,1.33e5,0.069,0.92,51,37,37,51,32,38,39.6,0.051,2.83,0.08

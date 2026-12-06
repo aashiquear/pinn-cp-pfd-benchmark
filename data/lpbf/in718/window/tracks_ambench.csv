@@ -1,4 +1,4 @@
-# tracks_ambench.csv: table of docs/notes/pinnacle_development_note_2026-12-02.md (runs of another PINNACLE user on 8 x H200); provenance reported_table
+# tracks_ambench.csv: table of docs/notes/pinnacle_development_note_2026-12-02.md (8 x H200, PINNACLE checkout with changelog to 2026-11-29, commit not recorded, float64: run set H200-A); provenance reported_table
 line,power_W,speed_mm_s,d4sigma_um,depth_measured_um,width_measured_um,depth_um,width_um,depth_error_pct,width_error_pct,wall_s
 0,285,960,67,139.7,136.3,126.3,148.0,-9.6,+8.6,208
 1.1,285,960,49,227.2,106.2,168.5,126.4,-25.8,+19.0,329

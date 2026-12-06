@@ -1,4 +1,4 @@
-# element_size_check.csv: table of docs/notes/pinnacle_development_note_2026-12-02.md (runs of another PINNACLE user on 8 x H200); provenance reported_table
+# element_size_check.csv: table of docs/notes/pinnacle_development_note_2026-12-02.md (8 x H200, PINNACLE checkout with changelog to 2026-11-29, commit not recorded, float64: run set H200-A); provenance reported_table
 deck,element_um,result,largest_void_um,cost
 A_amb_0,10,"pool D 126.3 µm, W 148.0 µm",–,208 s on one GPU
 A_amb_0_h5,5,"pool D 124.3 µm, W 155.5 µm",–,6594 s on cuda:5

@@ -1,0 +1,16 @@
+# rays_groove.csv: sheet of light into a V groove 100 um wide, constant absorptivity 0.4, mirror
+# reflection; exact absorbed share 1 - 0.6^n for the full angle 180/n degrees. provenance: computed by
+# scripts/lpbf_rays_verification.py with pinnacle.components.additive.beam_rays (PINNACLE ADR 0066)
+full_angle_deg,reflections_exact,absorbed_exact,element_um,elements_across,absorbed,error_pct,hits_per_ray,balance_error
+90,2,0.6400,10,10,0.6112,-4.50,1.880,4.4e-16
+90,2,0.6400,5,20,0.6268,-2.06,1.945,2.2e-16
+90,2,0.6400,2.5,40,0.6334,-1.03,1.973,2.2e-16
+90,2,0.6400,1.25,80,0.6370,-0.47,1.988,2.2e-16
+60,3,0.7840,10,10,0.6966,-11.14,2.425,2.2e-16
+60,3,0.7840,5,20,0.7375,-5.93,2.695,1.1e-16
+60,3,0.7840,2.5,40,0.7579,-3.33,2.863,2.2e-16
+60,3,0.7840,1.25,80,0.7653,-2.39,2.883,2.2e-16
+45,4,0.8704,10,10,0.7585,-12.86,2.965,1.1e-16
+45,4,0.8704,5,20,0.7894,-9.30,3.205,0.0e+00
+45,4,0.8704,2.5,40,0.8138,-6.50,3.410,2.2e-16
+45,4,0.8704,1.25,80,0.8235,-5.38,3.480,1.1e-16

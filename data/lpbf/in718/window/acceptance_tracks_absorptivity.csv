@@ -1,4 +1,4 @@
-# acceptance_tracks_absorptivity.csv: table of docs/notes/pinnacle_development_note_2_2026-12-03.md (runs of another PINNACLE user on 8 x H200, PINNACLE update of 2026-12-02); provenance reported_table
+# acceptance_tracks_absorptivity.csv: table of docs/notes/pinnacle_development_note_2_2026-12-03.md (8 x H200, PINNACLE update of 2026-12-02 (ADR 0061 to 0064), commit not recorded, float64, one deck per card: run set H200-B); provenance reported_table
 line,power_W,speed_mm_s,d4sigma_um,depth_measured_um,width_measured_um,depth_error_pct_constant065,width_error_pct_constant065,depth_error_pct_cavity030,width_error_pct_cavity030,depth_error_pct_cavity045,width_error_pct_cavity045,depth_error_pct_cavity055,width_error_pct_cavity055
 0,285,960,67,139.7,136.3,-10,8,-23,3,-2,12,8,15
 1.1,285,960,49,227.2,106.2,-26,19,-34,20,-16,22,0,22

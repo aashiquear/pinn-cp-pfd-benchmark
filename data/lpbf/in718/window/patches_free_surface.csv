@@ -1,4 +1,4 @@
-# patches_free_surface.csv: table of docs/notes/pinnacle_development_note_2026-12-02.md (runs of another PINNACLE user on 8 x H200); provenance reported_table
+# patches_free_surface.csv: table of docs/notes/pinnacle_development_note_2026-12-02.md (8 x H200, PINNACLE checkout with changelog to 2026-11-29, commit not recorded, float64: run set H200-A); provenance reported_table
 patch,power_W,speed_mm_s,d4sigma_um,hatch_um,layer_um,rotation_deg,elements,mean_phi,gas_pores_pct,pockets_pct,unmelted_pct,intercept_x_y_bd_um,fibre_100,taylor_bd,note
 F_rot90,285,960,77,110,40,90,133200,0.985,0.039,0.0098,0.0,65/51/28,0.14,3.10,11650 s
 F_rot67,285,960,77,110,40,67,133200,0.976,0.057,0.0000,0.0,47/47/31,0.01,3.27,11413 s

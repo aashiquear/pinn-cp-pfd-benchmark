@@ -228,10 +228,11 @@ python3 scripts/lpbf_defects.py pores results/lpbf/in718/defects/pores_flow_h10 
     figures/lpbf/defects_pores_flow_h10.png 240e-6
 ```
 
-## 14. Process-window study of a second user (section 6.15)
+## 14. Process-window study on eight H200 cards, run set H200-A (section 6.15)
 
 The runs are those of `docs/notes/pinnacle_development_note_2026-12-02.md` (eight H200
-cards); they are not rerun here. What this repository does with them:
+cards, PINNACLE checkout with changelog entries to 2026-11-29, commit not recorded,
+float64; table of run sets in report section 6.15); they are not rerun here. What this repository does with them:
 
 ```bash
 python3 scripts/lpbf_window_study.py tables    # the tables of the note -> data/lpbf/in718/window/*.csv
@@ -257,8 +258,8 @@ pinnacle lpbf reduce out/track -o tracks.csv    # depth from the recorded plate 
 
 The acceptance runs of the note are decks of this repository: `decks/lpbf/in718/window/`
 (twelve decks and a README with the commands, the columns to read and the outcome), from
-`PYTHONPATH=<pinnacle>/src python3.11 scripts/lpbf_window_decks.py`. They were run by the
-second user (next section), not here.
+`PYTHONPATH=<pinnacle>/src python3.11 scripts/lpbf_window_decks.py`. They were run on
+the H200 machine as run set H200-B (next section), not here.
 
 Runs made for section 6.15.6 (run ledger, rows `lpbf-window-*`): the PINNACLE examples
 `lpbf_process_chain/06_layers_with_free_surface_3d.i` and `lpbf_process_window/0[1-3]_*.i`,
@@ -271,12 +272,12 @@ The 56 runs are those of `docs/notes/pinnacle_development_note_2_2026-12-03.md` 
 H200 cards, PINNACLE update of 2026-12-02); they are not rerun here.
 
 ```bash
-python3 scripts/lpbf_window_acceptance.py tables    # tables of the second note -> data/lpbf/in718/window/acceptance_*.csv
+python3 scripts/lpbf_window_acceptance.py tables    # tables of run set H200-B (note of 2026-12-03) -> data/lpbf/in718/window/acceptance_*.csv
 python3 scripts/lpbf_window_acceptance.py check     # the numbers of its text recomputed from its tables
 python3 scripts/lpbf_window_acceptance.py figures   # figures/lpbf/acceptance_*.png (Figures 28 to 31)
 ```
 
-The decks of the second note beyond the twelve of `decks/lpbf/in718/window/` come from
+The decks of run set H200-B beyond the twelve of `decks/lpbf/in718/window/` come from
 these commands (all with `--element 10`):
 
 ```bash
@@ -331,7 +332,39 @@ pinnacle run decks/lpbf/in718/window/f_watring_bc1.i --set utilities.state.packi
 pinnacle run decks/lpbf/in718/window_next/f_amb_deep.i
 ```
 
-## 17. Hosts and revisions
+## 17. The beam followed as rays (section 6.18)
+
+PINNACLE with ADR 0066 (`absorptivity_model = rays`). The decks are written by
+PINNACLE's deck writer through the script and are stored in
+`decks/lpbf/in718/k1_absorptivity/<tag>/` with their `settings.json`.
+
+```bash
+# the trace on fixed surfaces: V grooves and a conical depression (no solve, about 1 min)
+PYTHONPATH=<pinnacle>/src python3.11 scripts/lpbf_rays_verification.py     # data/lpbf/verification/rays_*.csv
+python3 scripts/lpbf_rays_verification.py figure                            # figures/lpbf/rays_verification.png (Figure 33)
+
+# measured laser coupling per condition from the NIST record (doi:10.18434/mds2-3842, unpacked beside this repository)
+python3.11 scripts/lpbf_k1_coupling_targets.py                              # data/lpbf/in718/k1_laser_coupling.csv
+
+# decks: <tag> <model> <flat absorptivity> [cases=coupling] [element_um=5] [laser setting=value ...]
+python3.11 scripts/lpbf_k1_absorptivity.py decks const065 constant 0.65
+python3.11 scripts/lpbf_k1_absorptivity.py decks rays045 rays 0.45
+python3.11 scripts/lpbf_k1_absorptivity.py decks coupling_rays032 rays 0.32 cases=coupling
+python3.11 scripts/lpbf_k1_absorptivity.py decks coupling_rays032_h5 rays 0.32 cases=coupling element_um=5
+
+# runs (about 14 min per 10 um track on the Radeon host); lines after the tag select tracks
+python3.11 scripts/lpbf_k1_absorptivity.py run rays045 0 1.2
+python3.11 scripts/lpbf_k1_absorptivity.py run coupling_rays032
+python3.11 scripts/lpbf_k1_absorptivity.py run coupling_rays032_h5 1.1
+
+python3.11 scripts/lpbf_k1_absorptivity.py collect     # data/lpbf/in718/k1_absorptivity.csv, rms per tag
+python3 scripts/lpbf_k1_absorptivity.py figure         # figures/lpbf/k1_absorptivity.png (Figure 34)
+```
+
+A deck of one's own: `pinnacle lpbf deck track --absorptivity-model rays --absorptivity 0.32 ...`;
+example `examples/applications/lpbf_process_window/04_track_rays_3d.i` of PINNACLE.
+
+## 18. Hosts and revisions
 
 Every run with its deck, script, PINNACLE revision, host, precision and wall time is a
 row of `docs/run_ledger.md` (rows `lpbf-*`).

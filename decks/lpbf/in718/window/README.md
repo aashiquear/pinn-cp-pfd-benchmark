@@ -4,11 +4,12 @@ Written by `scripts/lpbf_window_decks.py` with PINNACLE's deck writer (branch
 `feat/multi-gpu-and-am-feature-update`). Three layers of three tracks of 310 um, 10 um,
 beam diameter 77 um, plate at 80 C. One card per deck.
 
-All twelve were run by a second user on H200 cards with the PINNACLE update of
-2026-12-02 (`docs/notes/pinnacle_development_note_2_2026-12-03.md`). The results are in
+All twelve were run as run set H200-B: eight NVIDIA H200 cards, one deck per card,
+float64, PINNACLE update of 2026-12-02 (ADR 0061 to 0064, commit not recorded; source
+`docs/notes/pinnacle_development_note_2_2026-12-03.md`). The results are in
 `data/lpbf/in718/window/acceptance_*.csv` and in section 6.16 of the Part V report.
 
-| deck | elements | case | outcome (second note) |
+| deck | elements | case | outcome (run set H200-B) |
 |---|---|---|---|
 | `c_power200.i` | 115,200 | 4.8 reference: conduction patch at the 200 W point | unmelted 0 %; pool 171 x 127 um; 8 min |
 | `f_power200_dense.i` | 133,200 | 4.8: powder laid as dense material, to compare with c_power200 | metal ratio 1.002; unmelted 0 %; 3.7 h |
@@ -69,7 +70,7 @@ of a free-surface track were counted as depth).
 - The metal ratio reads above 1 when the liquid cannot follow the compaction of the
   powder; see PINNACLE ADR 0061.
 - `enclosed_fraction`, `pool_reaches_mesh_bottom`, `pockets_at_boundary` and
-  `metal_ratio` exist since PINNACLE ADR 0065. The runs of the second note were made
+  `metal_ratio` exist since PINNACLE ADR 0065. The runs of run set H200-B were made
   before it; its enclosed count was made by hand from `process_state.npz`.
 - The keyhole test is repeated with the decks of `../window_next/` (plate sized to the
   pool).

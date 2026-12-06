@@ -1,4 +1,4 @@
-# patches_conduction.csv: table of docs/notes/pinnacle_development_note_2026-12-02.md (runs of another PINNACLE user on 8 x H200); provenance reported_table
+# patches_conduction.csv: table of docs/notes/pinnacle_development_note_2026-12-02.md (8 x H200, PINNACLE checkout with changelog to 2026-11-29, commit not recorded, float64: run set H200-A); provenance reported_table
 deck,power_W,speed_mm_s,d4sigma_um,hatch_um,layer_um,rotation_deg,Ke,pool_width_um,pool_depth_um,overlap_index,unmelted_pct,voids,largest_void_um,reported,relative_density_pct,wall_s
 D_C01,168,1475,77,100,30,67,8.7,131,70,0.77,0.741,5,31,LOF,93.09,505
 D_C02,330,1770,77,100,30,67,15.6,141,126,0.59,0.241,2,26,LOF,99.77,500

@@ -1,0 +1,6 @@
+{
+ "tag": "rays055",
+ "cases": "tracks",
+ "absorptivity_model": "rays",
+ "absorptivity": 0.55
+}

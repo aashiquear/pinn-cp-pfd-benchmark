@@ -1,0 +1,7 @@
+{
+ "tag": "coupling_rays032_h5",
+ "cases": "coupling",
+ "element_um": 5.0,
+ "absorptivity_model": "rays",
+ "absorptivity": 0.32
+}

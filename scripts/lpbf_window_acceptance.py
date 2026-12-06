@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Part V: the acceptance runs of the second development note (2026-12-03).
+"""Part V: the acceptance runs of run set H200-B (note of 2026-12-03).
 
 usage:
   scripts/lpbf_window_acceptance.py tables     # the tables of the note as CSV files
@@ -7,8 +7,9 @@ usage:
   scripts/lpbf_window_acceptance.py figures    # the figures of report section 6.16
   scripts/lpbf_window_acceptance.py reset      # the layer-reset pair run for this repository
 
-The note (`docs/notes/pinnacle_development_note_2_2026-12-03.md`) reports 56 decks run by
-another user of PINNACLE on eight H200 cards with the PINNACLE update of 2026-12-02. This
+The note (`docs/notes/pinnacle_development_note_2_2026-12-03.md`) reports run set H200-B:
+56 decks on eight H200 cards, one deck per card, PINNACLE update of 2026-12-02 (ADR 0061
+to 0064, commit not recorded), float64 (table of run sets in report section 6.15). This
 script reruns nothing. It turns the tables of the note into data files
 (`data/lpbf/in718/window/acceptance_*.csv`, provenance `reported_table` of the note),
 recomputes the numbers its text states from those tables, and draws the figures. Run with
@@ -60,9 +61,9 @@ def write(name: str, header: str, rows: list[list[str]]) -> None:
     path = OUT / name
     with open(path, "w", newline="", encoding="utf-8") as fh:
         fh.write(
-            f"# {name}: table of docs/notes/pinnacle_development_note_2_2026-12-03.md (runs of "
-            "another PINNACLE user on 8 x H200, PINNACLE update of 2026-12-02); provenance "
-            "reported_table\n"
+            f"# {name}: table of docs/notes/pinnacle_development_note_2_2026-12-03.md ("
+            "8 x H200, PINNACLE update of 2026-12-02 (ADR 0061 to 0064), commit not recorded, float64, one deck per card: run set H200-B); "
+            "provenance reported_table\n"
         )
         writer = csv.writer(fh)
         writer.writerow(columns)

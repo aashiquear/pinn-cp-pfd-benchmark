@@ -115,6 +115,15 @@ hold: the measurements, the comparison with them (`scripts/lpbf_window_study.py`
 study of report section 6.15, `scripts/lpbf_window_acceptance.py` for the acceptance
 runs of section 6.16) and the report.
 
+**Absorption of the beam** has three models in PINNACLE (`beam_heat_source
+absorptivity_model`): `constant` (the number is the absorbed share, fitted: 0.65 for the
+NIST tracks), `cavity` (the number is the flat surface, the gain a formula of the depth of
+the depression; experimental) and `rays` (ADR 0066: the number is the flat surface at
+normal incidence, the gain follows from the computed depression). The runs of the report
+use `constant`. `rays` is verified on fixed surfaces and does not reproduce the NIST
+tracks at 10 um (report section 6.18; `scripts/lpbf_rays_verification.py`,
+`scripts/lpbf_k1_coupling_targets.py`, `scripts/lpbf_k1_absorptivity.py`).
+
 **Before a patch result is accepted** (PINNACLE ADR 0065; learned from the acceptance
 runs of section 6.16):
 

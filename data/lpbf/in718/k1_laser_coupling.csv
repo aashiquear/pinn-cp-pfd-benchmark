@@ -1,0 +1,13 @@
+# k1_laser_coupling.csv: measured laser coupling (share of the applied power not reflected) of single
+# tracks on bare alloy 718, NIST AM Bench 2022 record mds2-3842 (integrating hemisphere, 100 kHz);
+# coupling: mean from 2 ms after the start to 1 ms before the end, over three tracks; sd_tracks: sample SD
+# of the three track means; sd_time: mean SD within a track; coupling_first_half_ms: mean of 0 to 0.5 ms.
+# provenance: derived by scripts/lpbf_k1_coupling_targets.py from the NIST record (not in this repository)
+line,power_W,speed_mm_s,d4sigma_um,tracks,duration_ms,coupling,sd_tracks,sd_time,coupling_first_half_ms
+0,285,960,110,3,10.35,0.6354,0.0015,0.0033,0.6241
+1.1,285,960,76,3,10.37,0.7303,0.0009,0.0036,0.7669
+1.2,285,960,131,3,10.34,0.5493,0.0044,0.0107,0.5323
+2.1,285,1200,110,3,8.26,0.6165,0.0005,0.0037,0.6096
+2.2,285,800,110,3,12.43,0.6457,0.0017,0.0078,0.6624
+3.1,325,960,110,3,10.35,0.6659,0.0018,0.0033,0.6584
+3.2,245,960,110,3,10.34,0.5983,0.0008,0.0037,0.5809
