@@ -1622,3 +1622,10 @@ Author asked for a full recheck. No campaign run; two checks on existing data.
 - **Rays at 5 um (coupling condition 1.1, 4.7 h on the host):** absorbed share 0.44
   against 0.33 at 10 um and 0.73 measured; depression 33 against 20 um. The rays result
   is not mesh-converged at 10 um; 2.5 um was not run.
+- **Enclosed lack of fusion before PINNACLE 1d1b385 can be too high (found in review of
+  PINNACLE pull request 29):** `defect_indicators` paired neighboring element columns
+  (rounding of half-integer centers), so cover above one column counted unmelted powder
+  of the next as enclosed. The enclosed fractions of report sections 6.16.2 and 6.17.4
+  (run set H200-B; Radeon host at 2962e03) were made with the defect and were not
+  recomputed: the stored record does not hold what the count needs. The error can only
+  lower them, and they are already 14 to 100 times below the measurements.
