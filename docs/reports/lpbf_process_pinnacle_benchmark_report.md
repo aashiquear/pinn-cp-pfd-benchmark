@@ -19,9 +19,10 @@ reports the acceptance runs of those changes on the same machine (run set H200-B
 reported from note B) and what they changed in turn. The run sets and the notes are
 defined in section 6.15. Section 6.17 derives the reference values of that comparison from the NIST
 records (grain statistics of the 3-D EBSD volume, porosity from the tomography), checks
-the published builds against their articles, and reports follow-up runs. PINNACLE revision: branch `feat/multi-gpu-and-am-process` for sections 6.1 to
-6.14, 7 and 8; branch `feat/multi-gpu-and-am-feature-update` for the changes of sections
-6.15.6 and 6.16.8.
+the published builds against their articles, and reports follow-up runs. PINNACLE revision: `master` at merge commit 0fcf179 holds everything this report uses.
+The runs were made on its ancestors: branch `feat/multi-gpu-and-am-process` for sections
+6.1 to 6.14, 7 and 8; branch `feat/multi-gpu-and-am-feature-update` for the changes of
+sections 6.15.6 and 6.16.8 and for sections 6.17 and 6.18 (commit per run set, section 6.15).
 
 ## Abstract
 
@@ -1901,8 +1902,8 @@ Right: days for the 12-layer box.
 
 #### 6.15.6 What the study changed in PINNACLE
 
-Note A lists nine needs. PINNACLE branch `feat/multi-gpu-and-am-feature-update`
-answers them as follows (decision records 0061 to 0064 there). The column "verified
+Note A lists nine needs. PINNACLE (`master` at 0fcf179; developed on branch
+`feat/multi-gpu-and-am-feature-update`) answers them as follows (decision records 0061 to 0064 there). The column "verified
 here" is the PINNACLE test suite and small runs made for this report on the workstation
 and the GPU host (run ledger, rows `lpbf-window-*`). The acceptance tests of note A
 are run set H200-B, in section 6.16 (Table 38).
@@ -2263,8 +2264,8 @@ jobs), run set H200-B.
 
 #### 6.16.8 What the acceptance runs changed in PINNACLE
 
-Note B lists five defects and the change it asks for each. They are fixed on
-PINNACLE branch `feat/multi-gpu-and-am-feature-update` (decision record 0065), with unit
+Note B lists five defects and the change it asks for each. They are fixed in
+PINNACLE (`master` at 0fcf179; decision record 0065), with unit
 tests of each change. Run set H200-B was not repeated with the fixes.
 
 **Table 45.** Defects found by the acceptance runs and the state of PINNACLE.

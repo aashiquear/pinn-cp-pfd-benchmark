@@ -240,7 +240,7 @@ python3 scripts/lpbf_window_study.py check     # against the NIST values and the
 python3 scripts/lpbf_window_study.py figures   # figures/lpbf/window_*.png (Figures 24 to 27)
 ```
 
-To repeat the runs, PINNACLE alone is enough (branch `feat/multi-gpu-and-am-feature-update`,
+To repeat the runs, PINNACLE alone is enough (`master` at 0fcf179,
 ADR 0064; `examples/applications/lpbf_process_window/README.md`). The decks of the note
 are those of these commands at 10 um:
 

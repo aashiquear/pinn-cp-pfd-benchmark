@@ -31,7 +31,7 @@ verified against Crossref; unverified entries are flagged as such in
 | Content | Location |
 |---|---|
 | Input decks, meshes, datasets, figures, results, reports, scripts | `/mnt/extended/projects/pinn-cp-pfd-benchmark/` |
-| New framework capability (components, tests, ADRs, docs) | `/mnt/extended/projects/pinnacle/`, on the branch of the part: **`feat/pinn_benchmark`** (Parts I to IV), **`feat/multi-gpu-and-am-feature-update`** (Part V) |
+| New framework capability (components, tests, ADRs, docs) | `/mnt/extended/projects/pinnacle/`, on a feature branch that is merged into `master` by pull request. Reference state: `master` at merge commit 0fcf179 (contains `feat/pinn_benchmark` of Parts I to IV and `feat/multi-gpu-and-am-process`, `feat/multi-gpu-and-am-feature-update` of Part V) |
 | Mesh generation tooling | `/mnt/extended/projects/hexaform/` |
 
 Nothing specific to this study — no orientation list, no calibrated parameter
@@ -40,7 +40,7 @@ PINNACLE component is justified only if it is general: a registered, documented,
 tested capability that any user could compose. Study conventions live in the
 study repository.
 
-All framework work goes on the branch of the part, never on `master`.
+New framework work goes on a feature branch, never directly on `master`.
 
 ## 4. Evidence and provenance
 
@@ -185,7 +185,9 @@ is brought to the latest state before it is committed:
    made with: the run sets of the reports. Results are not named by who ran them.
 4. **Reports state the latest result.** History of how a result changed belongs to the
    ledger, the findings and `archive/`, not to the report.
-5. **The README names the PINNACLE commit the status holds for**, and is checked against
+5. **The reference is a commit of `master` once a branch is merged.** Documents then
+   name the merge commit, not the branch; a run keeps the commit it was made with.
+6. **The README names the PINNACLE commit the status holds for**, and is checked against
    `docs/reports/` whenever a report is added, renamed or revised.
 
 ---

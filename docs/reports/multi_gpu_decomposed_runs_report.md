@@ -11,7 +11,7 @@ results are in `results/lpbf/hardware/` (not tracked). Framework decisions: PINN
 0050, 0051, 0053 (device pool), ADR 0057 with its addenda (decomposed runs, `gpumpi`),
 ADR 0062 (progress, checkpoints, restart, recovery), ADR 0064 (deck writer, card
 selection), ADR 0066 (the beam followed as rays, also on a cut mesh); library guide: PINNACLE `docs/gpumpi.md`. The capabilities are those of
-PINNACLE branch `feat/multi-gpu-and-am-feature-update`, commit c311d7d.
+PINNACLE `master` at merge commit 0fcf179; the commits named with the run sets are its ancestors.
 
 **Run sets.** A measurement is named by the machine and the state of PINNACLE it was
 made with:
@@ -61,7 +61,7 @@ linear solve of large stress runs.
 
 ## 1. What PINNACLE does with several GPUs
 
-**Table 1.** Capabilities at commit c311d7d and the state of their evidence in this
+**Table 1.** Capabilities of `master` at 0fcf179 and the state of their evidence in this
 report.
 
 | capability | how it is asked for | verified (section 3) | measured (sections 4 to 6) |
@@ -178,7 +178,7 @@ Tier 1 (regression) and tier 2 (independent numerical agreement: the cut run aga
 the single run of the same deck; the solvers against a direct solution). The agreement
 is implementation consistency, not physical validity: both runs are the same model.
 
-**Table 2.** Unit tests of PINNACLE at commit c311d7d (collected with
+**Table 2.** Unit tests of PINNACLE `master` at 0fcf179 (collected with
 `pytest --collect-only`; 69 tests in the five files, and two in component test files).
 
 | file | tests | what is checked |
@@ -191,10 +191,11 @@ is implementation consistency, not physical validity: both runs are the same mod
 | `tests/unit/components/test_additive_grain_statistics.py` | 1 of the file | `grain_statistics` reports the same on one part and on two |
 | `tests/unit/components/test_additive_lpbf_decks.py` | 2 of the file | the patch deck writer writes `ranks` and `partition = rcb`; `pinnacle run --rank-devices` and `--set` change the deck that runs |
 
-The whole PINNACLE suite at c311d7d collects 4,586 tests. The run of the suite on the
-workstation (CPU, in eight shards, on the working tree before the last four tests were
-added) gave 4,513 passed, 69 skipped, none failed; the four tests passed when run by
-themselves (run ledger `pinnacle-suite-c311d7d`).
+The whole PINNACLE suite of `master` at 0fcf179 collects 4,587 tests. The last run of
+the whole suite was made on the workstation (CPU, eight shards) before the last five
+tests were added: 4,513 passed, 69 skipped, none failed; the five tests passed when run
+by themselves (run ledger `pinnacle-suite-c311d7d`). The whole suite was not run again
+at 0fcf179.
 
 **Table 3.** The cut run against the single run of the same deck (run ledger rows
 `lpbf-hardware-decomposed-host`, `lpbf-hardware-decomposed`, `lpbf-decomposed-chain-checks`,

@@ -17,11 +17,14 @@ simulations and exact solutions:
   free surface, grains, stress, defects) on NIST AM Bench alloy 718 and a
   published 316L case, and runs on several GPUs.
 
-**Study files live here. Framework changes live in
-`/mnt/extended/projects/pinnacle`: branch `feat/pinn_benchmark` for Parts I to
-IV, branch `feat/multi-gpu-and-am-feature-update` for Part V (pull request 29
-of the PINNACLE repository). Meshing tooling lives in
-`/mnt/extended/projects/hexaform`.**
+**Study files live here. The framework lives in
+`/mnt/extended/projects/pinnacle`. Everything the study needed of it is merged:
+the reference state is PINNACLE `master` at merge commit 0fcf179 (pull request
+29), which contains the branches the parts were developed on
+(`feat/pinn_benchmark` for Parts I to IV, `feat/multi-gpu-and-am-process` and
+`feat/multi-gpu-and-am-feature-update` for Part V). Every run names the commit
+it was made with; all of them are ancestors of 0fcf179. Meshing tooling lives
+in `/mnt/extended/projects/hexaform`.**
 
 Read `PROJECT_GUIDELINES.md` first: it binds every conversation in this
 project. Its section 9 is the rule this file follows: every revision of the
@@ -93,7 +96,7 @@ reproduction documents give the commands that regenerate the output.
 
 ## Status (2026-12-06)
 
-### Part V: laser powder bed fusion (PINNACLE `feat/multi-gpu-and-am-feature-update` at 1d1b385)
+### Part V: laser powder bed fusion (PINNACLE `master` at 0fcf179)
 
 Results are named by run set, the machine and PINNACLE state they were made
 with (tables at the start of report section 6.15 and of the multi-GPU report).
@@ -124,7 +127,7 @@ with (tables at the start of report section 6.15 and of the multi-GPU report).
 All planned cases are run except the shell and coral growth forms, left out by
 the author's decision (report status 2026-11-18; limits in its §13).
 
-### Parts I to III (PINNACLE `feat/pinn_benchmark` at 9548123)
+### Parts I to III (runs at PINNACLE 9548123, contained in `master` at 0fcf179)
 
 Both reports are complete with Euler angles in Bunge's convention (ADR 0036),
 the total-Lagrangian balance (ADR 0035) and the implicit constitutive update
