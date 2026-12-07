@@ -1,6 +1,6 @@
 # Runs on several GPUs with PINNACLE: capabilities, verification, timing, memory and cost of decomposed runs and of the library `gpumpi`
 
-Status 2026-12-06. This report belongs to Part V of the study (laser powder bed fusion
+Status 2026-12-07. This report belongs to Part V of the study (laser powder bed fusion
 process chain, `docs/reports/lpbf_process_pinnacle_benchmark_report.md`), whose decks are
 the test cases here. It covers the hardware side only: how a PINNACLE run uses several
 GPUs, what is verified, what was measured on which machine, what it cost, and what is
@@ -11,7 +11,7 @@ results are in `results/lpbf/hardware/` (not tracked). Framework decisions: PINN
 0050, 0051, 0053 (device pool), ADR 0057 with its addenda (decomposed runs, `gpumpi`),
 ADR 0062 (progress, checkpoints, restart, recovery), ADR 0064 (deck writer, card
 selection), ADR 0066 (the beam followed as rays, also on a cut mesh); library guide: PINNACLE `docs/gpumpi.md`. The capabilities are those of
-PINNACLE `master` at merge commit 0fcf179; the commits named with the run sets are its ancestors.
+PINNACLE `master` at 4dfa958 (merge commit 0fcf179 of pull request 29 and one fix after it: a decomposed free-surface deck over powder layers failed at the first melt of an element, because the ranks did not agree that the state had changed); the commits named with the run sets are its ancestors.
 
 **Run sets.** A measurement is named by the machine and the state of PINNACLE it was
 made with:
@@ -61,7 +61,7 @@ linear solve of large stress runs.
 
 ## 1. What PINNACLE does with several GPUs
 
-**Table 1.** Capabilities of `master` at 0fcf179 and the state of their evidence in this
+**Table 1.** Capabilities of `master` at 4dfa958 and the state of their evidence in this
 report.
 
 | capability | how it is asked for | verified (section 3) | measured (sections 4 to 6) |
@@ -178,13 +178,13 @@ Tier 1 (regression) and tier 2 (independent numerical agreement: the cut run aga
 the single run of the same deck; the solvers against a direct solution). The agreement
 is implementation consistency, not physical validity: both runs are the same model.
 
-**Table 2.** Unit tests of PINNACLE `master` at 0fcf179 (collected with
-`pytest --collect-only`; 69 tests in the five files, and two in component test files).
+**Table 2.** Unit tests of PINNACLE `master` at 4dfa958 (collected with
+`pytest --collect-only`; 70 tests in the five files, and two in component test files).
 
 | file | tests | what is checked |
 |---|---|---|
 | `tests/unit/gpumpi/test_gpumpi.py` | 27 | the library imports nothing from PINNACLE; ranks get their number and device on threads and on processes; devices are dealt out and isolated; exchange of messages larger than a pipe buffer in rings of two and three ranks; tags and collectives; a failing rank stops the run with its traceback; balanced partitions cut between layers; local numbering, every node owned once, shared sets in a common order; the interface sum equals the assembly of the whole mesh (NumPy and PyTorch); `cg`, `bicgstab`, `gmres` with and without preconditioner against the direct solution |
-| `tests/unit/parallel/test_decomposed.py` | 20 | a rank placed on the CPU computes there; a restricted mesh keeps the sets of the whole mesh; conduction track on 2 and 3 slabs and 4 boxes; track with flow on 4 ranks; heat of layers on 3 ranks; processes give the same as threads; refusals; grains and nucleation do not depend on the cut; service reports and files equal those of the single run; stress stage on two ranks; lattice rotation of two ranks; a failed state commit returns every rank to the accepted state; a failed iterated pass cuts every rank back; ranks raise one class of error; frame filter on every rank; grain deck on processes; pore tracers do not depend on the cut; the beam followed as rays does not depend on the cut |
+| `tests/unit/parallel/test_decomposed.py` | 21 | a rank placed on the CPU computes there; a restricted mesh keeps the sets of the whole mesh; conduction track on 2 and 3 slabs and 4 boxes; track with flow on 4 ranks; heat of layers on 3 ranks; processes give the same as threads; refusals; grains and nucleation do not depend on the cut; service reports and files equal those of the single run; stress stage on two ranks; lattice rotation of two ranks; a failed state commit returns every rank to the accepted state; a failed iterated pass cuts every rank back; ranks raise one class of error; frame filter on every rank; grain deck on processes; pore tracers do not depend on the cut; the beam followed as rays does not depend on the cut; a free surface over powder on two ranks equals one rank (fields, melted state, melt count) |
 | `tests/unit/framework/test_device_pool.py` | 10 | devices resolved from the `[Global]` block; the first pool device leads and the runner builds there; partition and map of the pool; moving beam, grains under a track and existing explicit decks on a pool equal one device |
 | `tests/unit/framework/test_device_pool_mechanics.py` | 4 | pooled crystal plasticity equals the single device (two state updates); refusal inside a differentiation graph; replicas |
 | `tests/unit/framework/test_device_pool_networks.py` | 8 | pooled forward pass equals the single-device pass for three network classes; small batches stay on the first device; Adam training identical with and without the pool |
@@ -193,7 +193,9 @@ is implementation consistency, not physical validity: both runs are the same mod
 
 The whole PINNACLE suite of `master` at 0fcf179 collects 4,587 tests; on the
 workstation (CPU, eight shards) 4,519 passed, 68 were skipped and none failed (run
-ledger `pinnacle-suite-0fcf179`).
+ledger `pinnacle-suite-0fcf179`). At 4dfa958 the suite has one test more (a free-surface
+patch over powder on two ranks against one); `test_decomposed.py` was run there (21
+passed, ledger `pinnacle-decomposed-4dfa958`), the whole suite was not repeated.
 
 **Table 3.** The cut run against the single run of the same deck (run ledger rows
 `lpbf-hardware-decomposed-host`, `lpbf-hardware-decomposed`, `lpbf-decomposed-chain-checks`,
@@ -320,7 +322,8 @@ cards (Table 6). Right: days for the 12-layer box (Table 7). Drawn by
 | 3 keyhole patches, plate 400 um | 205,200 | H200-B | 12.1, 18.8, 16.2 h | |
 | 5 conduction patches | 115,200 | H200-B | 8 to 17 min each | |
 | free-surface patch at the Watring point, even bed (`f_watring_bc1.i`) | 122,400 | H200-B | 2.5 h | |
-| the same deck with `packing_spread = 0.1` (ledger `lpbf-followup-bc1-spread`) | 122,400 | Radeon host, 2962e03 | 29,899 s (8.3 h) | 1.1 s (first 1,000 steps: 1,095 s) |
+| the same deck, even bed (ledger `lpbf-followup-bc1-even-master`) | 122,400 | Radeon host, 0fcf179 | 30,015 s (8.3 h) | 1.1 s |
+| the same deck with `packing_spread = 0.1` (ledger `lpbf-followup-bc1-spread`, `lpbf-followup-bc1-spread-master`) | 122,400 | Radeon host, 2962e03 and 0fcf179 | 29,899 s and 29,896 s (8.3 h) | 1.1 s (first 1,000 steps: 1,095 s) |
 | free-surface patch at the reference point on a 470 um plate (`f_amb_deep.i`, ledger `lpbf-followup-amb-deep`) | 230,400 | Radeon host, 2962e03 | 74,639 s (20.7 h), 35,000 steps | 2.1 s |
 
 - **56 decks on eight cards in about 125 card-hours** (run set H200-B; the sum of the
@@ -328,7 +331,7 @@ cards (Table 6). Right: days for the 12-layer box (Table 7). Drawn by
   code 0. The progress lines were used to follow all of them;
   restart from a checkpoint and decomposed runs were not used.
 - **One H200 card against the Radeon card:** 2.5 h against 8.3 h for the Watring patch.
-  The two runs differ in the packing spread and in the state of PINNACLE, and the H200
+  The deck is the same (even bed); the state of PINNACLE differs and the H200
   cards were shared, so the factor of 3.3 is an indication, not a measurement of the
   cards.
 - For a study of many decks of 0.1 to 0.4 million elements, one deck per card is the

@@ -1,7 +1,7 @@
 # Decks of the acceptance runs (H200)
 
 Written by `scripts/lpbf_window_decks.py` with PINNACLE's deck writer (`master` at
-0fcf179; written on branch `feat/multi-gpu-and-am-feature-update`). Three layers of three tracks of 310 um, 10 um,
+4dfa958; written on branch `feat/multi-gpu-and-am-feature-update`). Three layers of three tracks of 310 um, 10 um,
 beam diameter 77 um, plate at 80 C. One card per deck.
 
 All twelve were run as run set H200-B: eight NVIDIA H200 cards, one deck per card,

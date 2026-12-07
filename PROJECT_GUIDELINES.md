@@ -31,7 +31,7 @@ verified against Crossref; unverified entries are flagged as such in
 | Content | Location |
 |---|---|
 | Input decks, meshes, datasets, figures, results, reports, scripts | `/mnt/extended/projects/pinn-cp-pfd-benchmark/` |
-| New framework capability (components, tests, ADRs, docs) | `/mnt/extended/projects/pinnacle/`, on a feature branch that is merged into `master` by pull request. Reference state: `master` at merge commit 0fcf179 (contains `feat/pinn_benchmark` of Parts I to IV and `feat/multi-gpu-and-am-process`, `feat/multi-gpu-and-am-feature-update` of Part V) |
+| New framework capability (components, tests, ADRs, docs) | `/mnt/extended/projects/pinnacle/`, on a feature branch that is merged into `master` by pull request. Reference state: `master` at 4dfa958 (merge commit 0fcf179 of pull request 29 and one fix after it; contains `feat/pinn_benchmark` of Parts I to IV and `feat/multi-gpu-and-am-process`, `feat/multi-gpu-and-am-feature-update` of Part V) |
 | Mesh generation tooling | `/mnt/extended/projects/hexaform/` |
 
 Nothing specific to this study — no orientation list, no calibrated parameter

@@ -19,11 +19,11 @@ simulations and exact solutions:
 
 **Study files live here. The framework lives in
 `/mnt/extended/projects/pinnacle`. Everything the study needed of it is merged:
-the reference state is PINNACLE `master` at merge commit 0fcf179 (pull request
-29), which contains the branches the parts were developed on
+the reference state is PINNACLE `master` at 4dfa958 (merge commit 0fcf179 of pull
+request 29 and one fix of decomposed runs after it), which contains the branches the parts were developed on
 (`feat/pinn_benchmark` for Parts I to IV, `feat/multi-gpu-and-am-process` and
 `feat/multi-gpu-and-am-feature-update` for Part V). Every run names the commit
-it was made with; all of them are ancestors of 0fcf179. Meshing tooling lives
+it was made with; all of them are ancestors of 4dfa958. Meshing tooling lives
 in `/mnt/extended/projects/hexaform`.**
 
 Read `PROJECT_GUIDELINES.md` first: it binds every conversation in this
@@ -42,8 +42,8 @@ done.
 | [`cp_pfd_pinnacle_benchmark_report.md`](docs/reports/cp_pfd_pinnacle_benchmark_report.md) (Parts I and II, complete) | Al2219 plate. Part I (§2 to §11): the crystal-plasticity model and its calibration against the tensile curve, mesh and parameter sensitivity, grain instances, the PINN+FEM and PINN routes, hardware and time benchmark, the parametric surrogate. Part II (§12 to §20): phase-field ductile fracture on J2 plasticity and on crystal plasticity for the plate with a hole, failure fields, stress-concentrator shape study, the neural routes inside the staggered loop, benchmark and surrogate of the coupled plate, what the part required of PINNACLE |
 | [`ni_single_crystal_pinnacle_benchmark_report.md`](docs/reports/ni_single_crystal_pinnacle_benchmark_report.md) (Part III, complete) | Single-crystal Ni: the total-Lagrangian method, crystal plasticity on specimen L.1, mesh check, one fracture energy for all specimens, the fifteen specimens against the experiment (§7), and the PINN+FEM, PINN and surrogate routes (§8) |
 | [`phase_field_crystallization_pinnacle_benchmark_report.md`](docs/reports/phase_field_crystallization_pinnacle_benchmark_report.md) (Part IV, all planned cases run except the shell and coral forms) | Eleven model families, each a section with standalone decks: single-field interface, front and critical nucleus; heterogeneous nucleation on a wall; thermal noise and transformation kinetics; binary-alloy growth forms; orientation-field polycrystalline growth in two dimensions and with quaternions in three; density-coupled nucleation of hard spheres; regular-solution and ternary eutectics; the phase-field crystal model. Limits (§13) and cost at larger sizes (§14) |
-| [`lpbf_process_pinnacle_benchmark_report.md`](docs/reports/lpbf_process_pinnacle_benchmark_report.md) (Part V, status 2026-12-06) | The process chain on alloy 718 and 316L. Verification of the components (§6.1); single tracks in conduction, with flow and with a free surface (§6.2, §6.5, §6.13); build column and grains (§6.4, §6.11); tensile calibration (§6.6); process stress (§6.9, §7); defect and cracking indicators and their validation (§6.8, §6.10, §6.12); gas pores (§6.14); the process-window study and the acceptance runs on eight H200 cards (§6.15, §6.16); reference values derived from the NIST records (§6.17); the beam followed as rays (§6.18); cost (§8); limits and what remains (§9) |
-| [`multi_gpu_decomposed_runs_report.md`](docs/reports/multi_gpu_decomposed_runs_report.md) (Part V, hardware side, status 2026-12-06) | What PINNACLE does with several GPUs at its current commit: capability table with the evidence for each item (§1), design of decomposed runs and of the library `gpumpi` (§2), verification of a cut run against the single run (§3), timing, memory and the linear solve on A10G, A100, H200 and Radeon cards (§4 to §6), cost of the cloud measurements (§7), practice for runs at size (§8), what is not tested (§9) |
+| [`lpbf_process_pinnacle_benchmark_report.md`](docs/reports/lpbf_process_pinnacle_benchmark_report.md) (Part V, status 2026-12-07) | The process chain on alloy 718 and 316L. Verification of the components (§6.1); single tracks in conduction, with flow and with a free surface (§6.2, §6.5, §6.13); build column and grains (§6.4, §6.11); tensile calibration (§6.6); process stress (§6.9, §7); defect and cracking indicators and their validation (§6.8, §6.10, §6.12); gas pores (§6.14); the process-window study and the acceptance runs on eight H200 cards (§6.15, §6.16); reference values derived from the NIST records (§6.17); the beam followed as rays (§6.18); cost (§8); limits and what remains (§9) |
+| [`multi_gpu_decomposed_runs_report.md`](docs/reports/multi_gpu_decomposed_runs_report.md) (Part V, hardware side, status 2026-12-07) | What PINNACLE does with several GPUs at its current commit: capability table with the evidence for each item (§1), design of decomposed runs and of the library `gpumpi` (§2), verification of a cut run against the single run (§3), timing, memory and the linear solve on A10G, A100, H200 and Radeon cards (§4 to §6), cost of the cloud measurements (§7), practice for runs at size (§8), what is not tested (§9) |
 
 Beside each report: the plan (`docs/14_*`, `docs/15_*`), the reproduction
 commands (`docs/reproduce_*.md`), how the pipeline works
@@ -94,9 +94,9 @@ reproduction documents give the commands that regenerate the output.
 | `docs/reconciliation.md`, `docs/digitization_uncertainty.md` | Source extraction and its error |
 | `docs/literature/` | Literature research kept as evidence (no published paper is shipped) |
 
-## Status (2026-12-06)
+## Status (2026-12-07)
 
-### Part V: laser powder bed fusion (PINNACLE `master` at 0fcf179)
+### Part V: laser powder bed fusion (PINNACLE `master` at 4dfa958)
 
 Results are named by run set, the machine and PINNACLE state they were made
 with (tables at the start of report section 6.15 and of the multi-GPU report).
@@ -111,11 +111,13 @@ with (tables at the start of report section 6.15 and of the multi-GPU report).
   reaches 0.44 at 5 um, against a measured laser coupling of 0.55 to 0.73. The
   constant absorptivity stays the model of the report.
 - **Lack of fusion** in free-surface patches over powder is 14 to 80 times
-  below three published builds. The enclosed counts were made before a fix of
-  the count in PINNACLE 1d1b385 and can only be too high.
+  below three published builds. The one build with an enclosed void was run
+  again with the corrected count of PINNACLE 1d1b385 and gives the same enclosed
+  share (0.056 %); an uneven bed without correlation does not raise it (0.028 %).
 - **Grains** at 10 um elements are 2.0 times coarser than the NIST 3-D EBSD
   volume at equal sampling; the plate thickness is not the cause.
-- **Several GPUs.** A decomposed run gives the fields of the single run; a
+- **Several GPUs.** A decomposed run gives the fields of the single run, since
+  4dfa958 also for a free surface over powder layers (it failed there before); a
   free-surface deck of 2.04 million elements advances 4.1 times faster on four
   H200 cards and 9.0 times on eight.
 - **Open.** Keyhole porosity (decks in `decks/lpbf/in718/window_next/`, not
@@ -127,7 +129,7 @@ with (tables at the start of report section 6.15 and of the multi-GPU report).
 All planned cases are run except the shell and coral growth forms, left out by
 the author's decision (report status 2026-11-18; limits in its §13).
 
-### Parts I to III (runs at PINNACLE 9548123, contained in `master` at 0fcf179)
+### Parts I to III (runs at PINNACLE 9548123, contained in `master` at 4dfa958)
 
 Both reports are complete with Euler angles in Bunge's convention (ADR 0036),
 the total-Lagrangian balance (ADR 0035) and the implicit constitutive update

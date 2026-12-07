@@ -1,6 +1,6 @@
 # Laser powder bed fusion process modeling with PINNACLE: heat transfer, grain structure and process stress, benchmarked on NIST AM Bench alloy 718 and on a published 316L case (Part V)
 
-Status 2026-12-06. This report covers the laser powder bed fusion process chain at the
+Status 2026-12-07. This report covers the laser powder bed fusion process chain at the
 resolution a single workstation GPU can run: heat transfer, melt-pool flow under a flat
 surface (reported separately from the conduction results) and under a free surface,
 grain structure, tensile response with a calibrated crystal-plasticity set, process
@@ -19,7 +19,7 @@ reports the acceptance runs of those changes on the same machine (run set H200-B
 reported from note B) and what they changed in turn. The run sets and the notes are
 defined in section 6.15. Section 6.17 derives the reference values of that comparison from the NIST
 records (grain statistics of the 3-D EBSD volume, porosity from the tomography), checks
-the published builds against their articles, and reports follow-up runs. PINNACLE revision: `master` at merge commit 0fcf179 holds everything this report uses.
+the published builds against their articles, and reports follow-up runs. PINNACLE revision: `master` at 4dfa958 (merge commit 0fcf179 of pull request 29 and one fix of decomposed runs after it) holds everything this report uses.
 The runs were made on its ancestors: branch `feat/multi-gpu-and-am-process` for sections
 6.1 to 6.14, 7 and 8; branch `feat/multi-gpu-and-am-feature-update` for the changes of
 sections 6.15.6 and 6.16.8 and for sections 6.17 and 6.18 (commit per run set, section 6.15).
@@ -1678,7 +1678,7 @@ is named by its run set:
 |---|---|---|---|---|---|
 | H200-A | 8 x NVIDIA H200 (143 GB per card), several cards shared with other jobs | checkout with changelog entries to 2026-11-29 (ADR 0060); commit not recorded in the source | float64, torch 2.15.0+cu132 | written from templates of this repository; settings in sections 2 and 6 of the source; not stored here | note A: `docs/notes/pinnacle_development_note_2026-12-02.md` |
 | H200-B | the same machine, one deck per card | branch `feat/multi-gpu-and-am-feature-update`, changelog to 2026-12-02 (ADR 0061 to 0064); commit not recorded in the source | float64, torch 2.15.0+cu132 | the twelve decks of `decks/lpbf/in718/window/` and 44 decks written by `pinnacle lpbf deck` (settings in the source) | note B: `docs/notes/pinnacle_development_note_2_2026-12-03.md` |
-| Radeon host | one AMD Radeon card (`rocm-server`) | commit 2962e03 of the same branch (ADR 0065) for section 6.17.4; the working tree committed as c311d7d (ADR 0066) for section 6.18 | float64 | named per run in `docs/run_ledger.md` (rows `lpbf-window-*`, `lpbf-followup-*`) | this report |
+| Radeon host | one AMD Radeon card (`rocm-server`) | commit 2962e03 of the same branch (ADR 0065) for section 6.17.4, and `master` at 0fcf179 for its two Watring patches; the working tree committed as c311d7d (ADR 0066) for section 6.18 | float64 | named per run in `docs/run_ledger.md` (rows `lpbf-window-*`, `lpbf-followup-*`) | this report |
 
 Run set H200-A is the process chain of this report used as a generator of process data
 over a window of alloy 718: 39 single tracks with a free surface, 42 conduction patches
@@ -1902,7 +1902,7 @@ Right: days for the 12-layer box.
 
 #### 6.15.6 What the study changed in PINNACLE
 
-Note A lists nine needs. PINNACLE (`master` at 0fcf179; developed on branch
+Note A lists nine needs. PINNACLE (`master` at 4dfa958; developed on branch
 `feat/multi-gpu-and-am-feature-update`) answers them as follows (decision records 0061 to 0064 there). The column "verified
 here" is the PINNACLE test suite and small runs made for this report on the workstation
 and the GPU host (run ledger, rows `lpbf-window-*`). The acceptance tests of note A
@@ -2027,13 +2027,16 @@ note B from the process record). Factor: measured over computed.
 - **PINNACLE now reports the three counts** (`unmelted_fraction` of elements that hold
   material at the end, `enclosed_fraction`, `emptied_fraction`; section 6.16.8).
 
-- **The enclosed counts carry a defect of the count, in one direction.** Up to PINNACLE
-  2962e03 the column of an element in the enclosed count came from rounding the element
+- **The enclosed counts were checked with the corrected count.** Up to PINNACLE 2962e03
+  the column of an element in the enclosed count came from rounding the element
   centers, which paired some neighboring columns: cover above one column could mark
-  unmelted powder of the next as enclosed. Fixed in PINNACLE 1d1b385. The enclosed values
-  of this section and of section 6.17.4 were made before the fix and were not
-  recomputed (the stored records do not hold what the count needs); they can only be too
-  high, so the true shortfall against the measurements is at least the one stated.
+  unmelted powder of the next as enclosed (fixed in 1d1b385). The Watring deck, the only
+  one of the three with an enclosed void, was run again with the corrected count
+  (Radeon host, PINNACLE `master` at 0fcf179, section 6.17.4): the enclosed share is
+  0.056 % again (2 elements of 3,600). The other two builds have no enclosed void, which
+  the defect could not produce. The enclosed column of the table stands. The repeat
+  leaves 2 elements unmelted where run set H200-B left 3 (0.056 against 0.083 %), a
+  difference of one element between the two machines.
 
 #### 6.16.3 Absorption in the depression: the cavity model on the seven NIST tracks (accuracy tier 4)
 
@@ -2265,7 +2268,7 @@ jobs), run set H200-B.
 #### 6.16.8 What the acceptance runs changed in PINNACLE
 
 Note B lists five defects and the change it asks for each. They are fixed in
-PINNACLE (`master` at 0fcf179; decision record 0065), with unit
+PINNACLE (`master` at 4dfa958; decision record 0065), with unit
 tests of each change. Run set H200-B was not repeated with the fixes.
 
 **Table 45.** Defects found by the acceptance runs and the state of PINNACLE.
@@ -2436,7 +2439,7 @@ they are open; the reading level of every entry is in `bib/citation_keys.md`).
 
 #### 6.17.4 Follow-up runs on the GPU host
 
-Two free-surface patches were made for this report on the GPU host (one Radeon card,
+Three free-surface patches were made for this report on the GPU host (one Radeon card,
 float64, about 1.1 s per step at 122,400 elements; run ledger `lpbf-followup-*`).
 
 **Uneven powder bed at the Watring point.** The deck of condition 1 of
@@ -2444,28 +2447,32 @@ float64, about 1.1 s per step at 122,400 elements; run ledger `lpbf-followup-*`)
 hatch 100 um, layer 30 um, packing 0.6) was run with `packing_spread = 0.1`: the packing
 of every powder element is drawn around 0.6 with a standard deviation of 0.1, without
 correlation between neighboring 10 um elements (ASSUMED; no measured value of the spread
-was found). The run ended by itself when all was solid, after 8.3 h.
+was found). The same deck was run with the even bed on the same machine. Both are of
+PINNACLE `master` at 0fcf179, with the corrected count of enclosed voids (section
+6.16.2), and each ended by itself when all was solid, after 8.3 h (run ledger
+`lpbf-followup-bc1-even-master`, `lpbf-followup-bc1-spread-master`).
 
-| quantity | even bed (run set H200-B) | spread 0.1 (Radeon host, 2962e03) | measured |
+| quantity | even bed (Radeon host, 0fcf179) | spread 0.1 (Radeon host, 0fcf179) | measured |
 |---|---|---|---|
-| unmelted share of the built volume (%) | 0.083 | 0.028 | |
+| unmelted share of the built volume (%) | 0.056 | 0.028 | |
 | of it enclosed (%) | 0.056 | 0.028 | 6.62 |
-| unmelted elements of 3,600 | 3 (2 enclosed) | 1 (enclosed) | |
+| unmelted elements of 3,600 | 2 (both enclosed) | 1 (enclosed) | |
 | metal ratio | 1.012 | 1.012 | |
 | clearance of the deepest pool from the mesh bottom (um) | 160 | 160 | |
 | gas porosity with 1 % gas in the powder (%) | 0.78 | 0.72 | 0.29 |
 
 - **An uneven bed of this kind does not raise the lack of fusion.** One enclosed element
-  against two: the two runs cannot be told apart at counts of one to three elements, and
+  against two: the two runs cannot be told apart at counts of one and two elements, and
   both are more than 100 times below the measured 6.62 %.
 - **The reason is the scale of the unevenness.** A spread without correlation over 10 um
   averages out over the pool (140 um wide, 72 um deep). The measured gaps come from
   missing powder over several particle diameters and from spatter, which this input
   does not describe. A correlated spread or a bed from a spreading simulation was not
   tried.
-- The even-bed run is of run set H200-B (another machine and PINNACLE state); the difference
-  between the two includes the difference of the machines, which was not measured for
-  this deck.
+- **The two columns differ only in the spread.** Same machine, same source, same deck.
+  The spread run repeats the one made at 2962e03 with the earlier count, which gave the
+  same numbers in every row of the table. The even bed of run set H200-B gave 3 unmelted
+  elements (2 enclosed) and a gas porosity of 0.78 %.
 
 **Reference point on the plate sized to the pool** (`decks/lpbf/in718/window_next/f_amb_deep.i`,
 285 W, 960 mm/s, hatch 110 um, layer 40 um, plate 470 um, 230,400 elements). The
@@ -2996,7 +3003,7 @@ separate, later study.
 | item | state |
 |---|---|
 | free surface (keyhole depression) | built and run on the seven single tracks (section 6.13) and, on eight H200 cards, on 39 tracks of the window (run set H200-A, section 6.15) and on 23 patches over powder layers (run set H200-B, section 6.16). No evaporated mass. Beam reflections: an experimental absorptivity that rises with the depth of the depression; five of seven NIST tracks within 10 % in depth, all too wide (section 6.16.3). The beam followed as rays (section 6.18) is verified on fixed surfaces and fails on the tracks: the depression computed at 10 um stays too shallow to return light at the flat absorptivity of the liquid (absorbed share 0.33; 0.44 at 5 um; measured 0.73: not converged in the mesh), and at a raised flat value the pool is too shallow and too wide. No vapor plume, no diffuse reflection, no beam divergence |
-| amount of lack of fusion | 8 to 26 times too low at four of five published points in conduction patches (section 6.15.3); 14 to 80 times too low with a free surface at a packing of 0.6, and less when only enclosed voids count (section 6.16.2; the enclosed values predate a fix of the count in PINNACLE 1d1b385 and can only be too high). The packing fraction is assumed. No powder-scale model (particles, gaps, spatter) |
+| amount of lack of fusion | 8 to 26 times too low at four of five published points in conduction patches (section 6.15.3); 14 to 80 times too low with a free surface at a packing of 0.6, and less when only enclosed voids count (section 6.16.2). The packing fraction is assumed. No powder-scale model (particles, gaps, spatter) |
 | keyhole porosity | not tested: the pools of the three keyhole patches reached the bottom of the plate (section 6.16.4). Decks with a plate sized to the pool are shipped and not run (`decks/lpbf/in718/window_next/`) |
 | grain size against the NIST 3-D EBSD map | computed grains are 26 to 45 um at 10 um elements against 12.8 um in the map (20.3 um when the map is sampled at 10 um), and elongated in the layer plane where the measured ones are equiaxed (section 6.17.1). Nucleation density, plate grain size and boundary width are assumed and were not varied; no patch at 5 um |
 | dwells of seconds, meshes of 2 um | out of reach of the explicit step (section 6.15.5); no implicit thermal step, no adaptive mesh. The layer reset stands in for a long dwell in the conduction model only (section 6.16.6) |

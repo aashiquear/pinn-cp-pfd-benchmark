@@ -240,7 +240,7 @@ python3 scripts/lpbf_window_study.py check     # against the NIST values and the
 python3 scripts/lpbf_window_study.py figures   # figures/lpbf/window_*.png (Figures 24 to 27)
 ```
 
-To repeat the runs, PINNACLE alone is enough (`master` at 0fcf179,
+To repeat the runs, PINNACLE alone is enough (`master` at 4dfa958,
 ADR 0064; `examples/applications/lpbf_process_window/README.md`). The decks of the note
 are those of these commands at 10 um:
 
@@ -328,7 +328,8 @@ Follow-up runs on the GPU host (section 6.17.4; on a machine without this reposi
 the output paths inside the deck are rewritten to a local folder first):
 
 ```bash
-pinnacle run decks/lpbf/in718/window/f_watring_bc1.i --set utilities.state.packing_spread=0.1
+pinnacle run decks/lpbf/in718/window/f_watring_bc1.i                                          # even bed, 8.3 h on one Radeon card
+pinnacle run decks/lpbf/in718/window/f_watring_bc1.i --set utilities.state.packing_spread=0.1   # uneven bed, 8.3 h
 pinnacle run decks/lpbf/in718/window_next/f_amb_deep.i
 ```
 

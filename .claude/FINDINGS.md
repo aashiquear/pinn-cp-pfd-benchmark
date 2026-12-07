@@ -1622,10 +1622,16 @@ Author asked for a full recheck. No campaign run; two checks on existing data.
 - **Rays at 5 um (coupling condition 1.1, 4.7 h on the host):** absorbed share 0.44
   against 0.33 at 10 um and 0.73 measured; depression 33 against 20 um. The rays result
   is not mesh-converged at 10 um; 2.5 um was not run.
-- **Enclosed lack of fusion before PINNACLE 1d1b385 can be too high (found in review of
-  PINNACLE pull request 29):** `defect_indicators` paired neighboring element columns
-  (rounding of half-integer centers), so cover above one column counted unmelted powder
-  of the next as enclosed. The enclosed fractions of report sections 6.16.2 and 6.17.4
-  (run set H200-B; Radeon host at 2962e03) were made with the defect and were not
-  recomputed: the stored record does not hold what the count needs. The error can only
-  lower them, and they are already 14 to 100 times below the measurements.
+- **Enclosed lack of fusion and the count fixed in PINNACLE 1d1b385 (found in review of
+  pull request 29):** `defect_indicators` paired neighboring element columns (rounding
+  of half-integer centers), so cover above one column could count unmelted powder of
+  the next as enclosed. Checked by rerunning the Watring deck on the host at `master`
+  0fcf179 (2026-12-06/07, 8.3 h each): even bed 2 unmelted elements of 3,600, both
+  enclosed (0.056 %, as reported from run set H200-B, which had 3 unmelted); spread 0.1
+  gives 1 (0.028 %), identical to the run at 2962e03. The reported enclosed values
+  stand; the other builds had none.
+- **Decomposed free surface over powder failed at 0fcf179 (reported from downstream,
+  fixed in 4dfa958):** `process_state.on_step_end` decided the first melt per rank, so
+  only one rank rebuilt the mobility mask and the exchanges fell out of step
+  (`ValueError` in `gpumpi/decomposition.add`). Single-device runs are not affected.
+  Two ranks against one now agree (fields 1e-9, melted state and melt count equal).
