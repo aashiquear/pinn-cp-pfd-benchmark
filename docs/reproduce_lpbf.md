@@ -333,6 +333,14 @@ pinnacle run decks/lpbf/in718/window/f_watring_bc1.i --set utilities.state.packi
 pinnacle run decks/lpbf/in718/window_next/f_amb_deep.i
 ```
 
+Float32 against float64 on cut free-surface decks at 5 um (multi-GPU report section 4.7;
+PINNACLE branch `bugfix/multi-gpu-resolution` at 39a265b; four A10G cards on Modal, about
+25 minutes and 2 US dollars; fixed step counts, no case runs to its end):
+
+```bash
+.venv-modal/bin/modal run scripts/modal_float32_smoke.py
+```
+
 ## 17. The beam followed as rays (section 6.18)
 
 PINNACLE with ADR 0066 (`absorptivity_model = rays`). The decks are written by

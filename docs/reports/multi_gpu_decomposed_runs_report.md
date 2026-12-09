@@ -1,6 +1,6 @@
 # Runs on several GPUs with PINNACLE: capabilities, verification, timing, memory and cost of decomposed runs and of the library `gpumpi`
 
-Status 2026-12-07. This report belongs to Part V of the study (laser powder bed fusion
+Status 2026-12-08. This report belongs to Part V of the study (laser powder bed fusion
 process chain, `docs/reports/lpbf_process_pinnacle_benchmark_report.md`), whose decks are
 the test cases here. It covers the hardware side only: how a PINNACLE run uses several
 GPUs, what is verified, what was measured on which machine, what it cost, and what is
@@ -11,7 +11,7 @@ results are in `results/lpbf/hardware/` (not tracked). Framework decisions: PINN
 0050, 0051, 0053 (device pool), ADR 0057 with its addenda (decomposed runs, `gpumpi`),
 ADR 0062 (progress, checkpoints, restart, recovery), ADR 0064 (deck writer, card
 selection), ADR 0066 (the beam followed as rays, also on a cut mesh); library guide: PINNACLE `docs/gpumpi.md`. The capabilities are those of
-PINNACLE `master` at 4dfa958 (merge commit 0fcf179 of pull request 29 and one fix after it: a decomposed free-surface deck over powder layers failed at the first melt of an element, because the ranks did not agree that the state had changed); the commits named with the run sets are its ancestors.
+PINNACLE `master` at 4dfa958 (merge commit 0fcf179 of pull request 29 and one fix after it: a decomposed free-surface deck over powder layers failed at the first melt of an element, because the ranks did not agree that the state had changed); the commits named with the run sets are its ancestors. Section 4.7 (float32) is of branch `bugfix/multi-gpu-resolution` at 39a265b, which is not merged yet.
 
 **Run sets.** A measurement is named by the machine and the state of PINNACLE it was
 made with:
@@ -23,6 +23,8 @@ made with:
 | H200-A | 8 x NVIDIA H200 (143 GB per card), several cards shared with other jobs | checkout with changelog entries to 2026-11-29 (ADR 0060); commit not recorded in the source | float64, torch 2.15.0+cu132 | 12-layer reference box at 5 um and 2 um, written from templates of this repository; not stored here | `docs/notes/pinnacle_development_note_2026-12-02.md`, section 3; `data/lpbf/in718/window/full_build_cost.csv` (provenance `reported_table`) |
 | H200-B | the same machine, one deck per card | branch `feat/multi-gpu-and-am-feature-update`, changelog to 2026-12-02 (ADR 0061 to 0064); commit not recorded in the source | float64, torch 2.15.0+cu132 | the twelve decks of `decks/lpbf/in718/window/` and 44 decks written by `pinnacle lpbf deck` | `docs/notes/pinnacle_development_note_2_2026-12-03.md`, sections 4 and 5.7; `data/lpbf/in718/window/acceptance_*.csv` (provenance `reported_table`) |
 | Radeon host | one AMD Radeon 8060S (`rocm-server`, ROCm 7.2, 16 cores) | 2026-11-26 rows: e05b7c2 and the working tree after 49c5ad7; 2026-12-02 rows: 29558a4; 2026-12-04 and 2026-12-05: 2962e03; 2026-12-06 (rows `lpbf-rays-*`): the working tree committed as c311d7d | float64 | named per row of `docs/run_ledger.md` | this report |
+| A10G (float32) | one cloud container, 4 x NVIDIA A10G (24 GB), 8 CPU cores | branch `bugfix/multi-gpu-resolution`, the working tree committed as 39a265b (ledger `lpbf-hardware-float32`) | float32 and float64, torch 2.15.0+cu132 | decks written in the container by PINNACLE's deck writer (`scripts/modal_float32_smoke.py`) | this report |
+| H200-C | the H200 machine, four of its cards | checkout of 2026-12-06 with changelog to ADR 0066; commit not recorded in the source | float32 and float64, torch 2.15.0 with CUDA 13.2 | writer decks and a 12-layer box at 5 um; not stored here | development note of 2026-12-07 (not shipped); only its report of the float32 failure is used here |
 | workstation | CPU, NumPy or PyTorch | working tree after 301a38c (ledger `lpbf-decomposed-chain-checks`); 29558a4 (ledger `lpbf-window-float32`) | float64 (float32 where stated) | PINNACLE example decks | this report |
 
 The run sets H200-A and H200-B were not made or repeated for this report; their numbers
@@ -53,11 +55,15 @@ several cards, one deck per card, costs nothing in efficiency: 56 decks of 0.08 
 million elements ran on the eight H200 cards in about 125 card-hours. One Python process
 that drives several cards (the device pool) gives the same fields and a factor of at
 most 1.15 on four cards; it is not the route for a large mesh. The cloud measurements
-cost 19.66 US dollars of a limit of 30. Not tested: the MPI transport, the CuPy and JAX
+cost 22.98 US dollars of a limit of 30. Not tested: the MPI transport, the CuPy and JAX
 array paths, a mesh that exceeds one card (a 2 um deck of 29.7 million elements did not
 fit on eight H200 cards), restart of a cut run from its checkpoints, the three-direction
-partition timed against slabs, float32 on the GPU, and a coarse-space correction for the
-linear solve of large stress runs.
+partition timed against slabs, a whole run in float32, and a coarse-space correction for
+the linear solve of large stress runs. Float32 failed on every deck with grain order
+parameters up to PINNACLE 4dfa958 (a division guard that is zero in float32); after the
+fix in 39a265b a 5 um patch of 1.27 million elements with 30 order parameters takes the
+steps of float64 on four A10G cards with half the memory and two thirds of the time
+(150 steps; no whole run).
 
 ## 1. What PINNACLE does with several GPUs
 
@@ -75,7 +81,7 @@ report.
 | checkpoints and restart | `checkpoint_every`, `checkpoint_file` (one file per part, `.rankN`), `restart_file` (same deck, mesh, number of ranks and partition) | single run (`test_restart_from_a_checkpoint_gives_the_uninterrupted_run`); no test restarts a cut run | not measured |
 | recovery from a non-finite state | `recover_nonfinite`, `recover_every`, `recover_limits`, `max_recoveries` | single run (`test_an_unstable_step_is_halved_from_a_kept_state`) | 0, 1 and 1 recoveries in the three keyhole patches of run set H200-B (single card each) |
 | frames reduced on the rank that made them | `snapshot_filter` | unit test | wide column on 4 x A100 |
-| float32 for the explicit process decks | `[Global] precision = float32` | pool depth and width equal to $10^{-5}$ against float64 on a 20 um track (workstation, ledger `lpbf-window-float32`) | 112 s against 188 s on the workstation CPU; device memory and GPU timing not measured |
+| float32 for the explicit process decks (with grains since PINNACLE 39a265b, branch `bugfix/multi-gpu-resolution`) | `[Global] precision = float32` | pool depth and width equal to $10^{-5}$ against float64 on a 20 um track (workstation, ledger `lpbf-window-float32`); a cut patch with grains on two ranks against float64 (unit test); 150 steps of a 5 um patch with 30 order parameters on four cards (section 4.7) | 112 s against 188 s on the workstation CPU; on four A10G cards 1.26 against 1.89 s per step and 8.5 against 16.6 GB per card (section 4.7). No whole run on a GPU |
 | device pool: one process, several cards | `[Global] devices = 'cuda:0 cuda:1 ...'` or `num_gpus = N` | pooled against single device for the explicit element loop, three network classes, crystal plasticity | 4 x A10G (Table 10): no gain |
 | one deck per card | separate `pinnacle run --device cuda:N` processes | not applicable | 4 x A10G (Table 11), 8 x H200 (run set H200-B) |
 | several nodes | transport `mpi` of `gpumpi` | not tested | not measured |
@@ -180,6 +186,10 @@ is implementation consistency, not physical validity: both runs are the same mod
 
 **Table 2.** Unit tests of PINNACLE `master` at 4dfa958 (collected with
 `pytest --collect-only`; 70 tests in the five files, and two in component test files).
+Branch `bugfix/multi-gpu-resolution` at 39a265b adds two tests to `test_decomposed.py`
+(a free-surface patch with grains in float32 against float64 on two ranks; the warning
+for ranks on a GPU without named cards) and two to component test files (the division
+guard in float32; grain statistics of a region without grains).
 
 | file | tests | what is checked |
 |---|---|---|
@@ -407,9 +417,60 @@ elements on one card alone, and four such quarters at the same time.
 The H200 rate holds from 0.26 to 2.0 million elements per card. The rates of different
 rows are of different decks.
 
+### 4.7 Float32 on cut free-surface decks (four A10G cards)
+
+Up to PINNACLE 4dfa958 a deck with grain order parameters failed in float32 within its
+first two steps, on one card and on several, at every element size (reported for run
+set H200-C below: the 5 um patch with 30 order parameters non-finite after four
+recoveries at 41 ns, the 12-layer box at its first step). The cause was not the
+precision of the arithmetic: divisions by a norm were guarded by adding $10^{-300}$,
+which is zero in float32, so the selection factor of the grains was 0/0 wherever the
+temperature gradient is exactly zero, which is everywhere at the start of a run. Fixed
+in PINNACLE 39a265b (branch `bugfix/multi-gpu-resolution`); float64 results do not
+change. The decks below were then run for a fixed number of steps on four A10G cards,
+one part of the mesh per card (`scripts/modal_float32_smoke.py`; ledger
+`lpbf-hardware-float32`; `data/lpbf/hardware/float32_a10g.csv`). No case was run to
+its end.
+
+**Table 12.** Float32 against float64 after the fix, decks of PINNACLE's deck writer at
+285 W and 960 mm/s. Memory: the largest value of `nvidia-smi` per card.
+
+| deck | elements | cards | precision | steps | recoveries | s per step | memory per card (GB) | peak temperature (K) | liquid elements |
+|---|---|---|---|---|---|---|---|---|---|
+| free-surface patch at 5 um, 30 order parameters, powder of packing 0.6 (one layer, two tracks of 200 um) | 1,267,200 | 4 | float32 | 150 | 0 | 1.26 | 8.5 | 3931.01 | 2,686 |
+| the same | 1,267,200 | 4 | float64 | 150 | 0 | 1.89 | 16.6 | 3930.82 | 2,686 |
+| 12-layer box at 5 um, 30 order parameters (600 x 600 um, plate 180 um, five tracks of 440 um per layer) | 2,044,800 | 4 | float32 | 40 | 0 | 2.05 | 13.5 | 3866.43 | 808 |
+| free-surface track at 10 um, no grains | 84,000 | 1 | float32 | 1,500 | 0 | 0.18 | 0.8 | 2200.29 | 2,782 |
+
+- **Float32 takes the steps of float64.** No step was halved in any run; pool volume
+  and pool depth of the patch are equal in the two precisions and the peak temperature
+  differs by 0.19 K. The grain count of the end report is 22 against 23 and the Taylor
+  factor 2.973 against 2.979 after 150 steps (33 us; almost nothing has frozen).
+- **Float32 halves the device memory and takes two thirds of the time** on these cards:
+  27 against 52 kB per element and 4.0 against 6.0 us per element, step and card.
+- **The 12-layer box starts in float32** on four cards of 24 GB (26 kB per element).
+  In float64 it would need about 26 GB per card and was not tried. Only its first 40
+  steps were run: this is a check that the deck starts, not a result of the build.
+- **The track without grains** took 1,500 steps (0.79 ms) without a recovery. For the
+  same writer deck run set H200-C reports two halvings before the fix. The run before
+  the fix was not repeated here, so the fix is the likely, not the shown, reason.
+- **What float32 still does differently.** In material the pool never heats, a rise of
+  the temperature of $10^{-6}$ K on 353 K is below the resolution of float32. The
+  selection factor of the grains then sees no direction of the gradient where float64
+  sees one, and the order parameters of the cold plate differ (up to 0.07 after 35
+  steps of a 20 um patch, against 0.002 in heated material; PINNACLE unit test). The
+  effect on a grain structure after a whole build was not measured.
+- **Not done:** a run to the end in float32, pool sizes and grain statistics of a
+  finished patch against float64, the H200 cards, and the 2 um box. Its memory in
+  float32 is half of the 1.08 TB the source gives for float64 (derived, not run), and
+  its number of steps does not change with the precision.
+- **A trap found on the way.** `ranks = 4` in a deck without `rank_devices` puts every
+  part on the one card the deck names; the first attempt here ran out of memory on
+  card 0 for that reason. PINNACLE 39a265b warns in this case.
+
 ## 5. Memory
 
-**Table 12.** Device and host memory, float64.
+**Table 13.** Device and host memory, float64.
 
 | quantity | value | run set |
 |---|---|---|
@@ -430,15 +491,16 @@ rows are of different decks.
   per card). At 37 to 40 kB per element a card of 143 GB holds 3.6 to 3.9 million
   elements of such a deck (derived; not run); the 2 um conduction deck, 3.7 million
   elements per card on eight cards, did not fit.
-- `precision = float32` halves the size of the field arrays. Its device memory and its
-  time on a GPU were not measured.
+- `precision = float32` halves the device memory: 27 against 52 kB per element on a
+  5 um free-surface patch with 30 order parameters and powder (four A10G cards,
+  Table 12).
 
 ## 6. The linear solve of the stress stage
 
 Each Newton step of a cut stress run is a GMRES solve over the parts (restart 80,
 relative tolerance $10^{-8}$) preconditioned by `InteriorSolve`.
 
-**Table 13.** Iterations.
+**Table 14.** Iterations.
 
 | system | unknowns | parts | iterations |
 |---|---|---|---|
@@ -465,7 +527,7 @@ usefulness. All amounts are metered cost covered by account credits; nothing was
 Prices at the time: A10G 1.10, L4 0.80, A100 (40 GB) 2.10 US dollars per card and hour,
 CPU about 0.047 per core and hour.
 
-**Table 14.** Cloud runs and their cost (account summary before and after).
+**Table 15.** Cloud runs and their cost (account summary before and after).
 
 | measurement | node | account summary (USD) | cost (USD) | of which lost |
 |---|---|---|---|---|
@@ -473,7 +535,8 @@ CPU about 0.047 per core and hour.
 | one process per card (Table 11) | 4 x A10G | 4.28 to 5.41 | 1.13 | none |
 | decomposed flow track (Table 4) | 4 x A100 | 5.41 to 15.63 | 10.2 | about 6.8: one run killed for memory in the comparison step of the test script and restarted by the platform; one run stopped at the same step after five of its six runs; the third run is the result |
 | grain field and stress stage (Table 5) | 4 x A100 | 15.63 to 19.66 | 4.0 | about 2: one attempt with a memory-hungry grain set-up was stopped |
-| **total** | | | **19.66** | **about 8.8** |
+| float32 on cut free-surface decks (Table 12; two runs) | 4 x A10G | 19.66 to 22.98 | 3.32 | about 1.2: in the first run the three cut decks ran out of memory on one card, because the cards of the ranks were not named |
+| **total** | | | **22.98** | **about 10** |
 
 - A complete measurement of six runs on four A100 cards takes 7 to 19 minutes and costs
   1.5 to 2 US dollars.
@@ -508,7 +571,7 @@ has a test or a guard in PINNACLE and in the scripts of this repository.
 | `partition = rcb` | gives the single-run fields (4 boxes, unit test); not timed against slabs on a large deck |
 | restart of a cut run from its checkpoints | documented (ADR 0062); no test and no run here |
 | progress lines and recovery on a cut run | written from rank 0; exercised here only on single-card runs (run set H200-B) |
-| `precision = float32` | results equal to $10^{-5}$ on one track on the CPU; device memory and GPU time not measured |
+| `precision = float32` | results equal to $10^{-5}$ on one track on the CPU; with grains it runs since PINNACLE 39a265b and was checked over 150 steps at 5 um on four cards (section 4.7). No whole run on a GPU; the grains of the cold plate differ from float64 (section 4.7); the H200 cards and the 2 um box not run |
 | `pinnacle lpbf gpus` | no named test; not measured |
 | coarse space for the linear solve of large stress runs | not built |
 | periodic boundaries, `pinned_fraction`, noise terms of the explicit executioner | refused or drawn per process on a cut mesh |
@@ -542,6 +605,8 @@ python3 scripts/memory_guard.py <min available GB> <max seconds> <command ...>
 .venv-modal/bin/modal run scripts/modal_multigpu.py --gpu A10G --counts 1,2,4 --steps 200 --mesh 5
 .venv-modal/bin/modal run scripts/modal_multigpu.py::check
 .venv-modal/bin/modal run scripts/modal_multigpu.py::split
+# float32 against float64 on cut free-surface decks (Table 12)
+.venv-modal/bin/modal run scripts/modal_float32_smoke.py
 # decomposed flow track (Table 4); grain field and stress stage (Table 5)
 .venv-modal/bin/modal run scripts/modal_multigpu.py::cut --gpu A100 --steps 20,60
 .venv-modal/bin/modal run scripts/modal_multigpu.py::chain
@@ -572,5 +637,5 @@ The H200 run sets are reproduced with the commands of `docs/reproduce_lpbf.md`, 
   and would take years. Memory per element and time per element, not the exchange,
   set that limit.
 - Open on the hardware side: a cut run with checkpoints and restart on the target
-  machine, `rcb` against slabs, float32 on the GPU, the MPI transport, and a coarse
+  machine, `rcb` against slabs, a whole run in float32, the MPI transport, and a coarse
   space for large stress runs.

@@ -1630,6 +1630,22 @@ Author asked for a full recheck. No campaign run; two checks on existing data.
   enclosed (0.056 %, as reported from run set H200-B, which had 3 unmelted); spread 0.1
   gives 1 (0.028 %), identical to the run at 2962e03. The reported enclosed values
   stand; the other builds had none.
+- **Float32 with grains failed up to PINNACLE 4dfa958 (reported from the H200 machine,
+  fixed in 39a265b on branch `bugfix/multi-gpu-resolution`, 2026-12-08):** divisions by
+  a norm were guarded with 1e-300, which is zero in float32; the grain selection factor
+  was 0/0 at a uniform temperature and the fallback `0 * factor + 1` kept the NaN. Not
+  an instability: after the fix a 5 um patch with 30 order parameters takes the steps
+  of float64 (4 x A10G, 150 steps: 1.26 against 1.89 s per step, 8.5 against 16.6 GB
+  per card, peak temperature within 0.19 K). Left: in cold material float32 does not
+  resolve temperature rises of 1e-6 K, so the selection factor sees no gradient
+  direction there and the order parameters of the cold plate differ from float64 (up to
+  0.07 after 35 steps at 20 um). No whole float32 run was made.
+- **`ranks = N` without `rank_devices` puts every part on the deck's one card** (the
+  first Modal run of 2026-12-08 ran out of memory that way). Name the cards with
+  `--rank-devices`; PINNACLE 39a265b warns.
+- **Modal:** 22.98 of 30 USD metered after 2026-12-08 (`modal billing summary` gives the
+  month; 3.32 in December). 4 x A10G hold a 2.04 million element free-surface deck with
+  30 order parameters in float32 (13.5 GB per card), not in float64.
 - **Decomposed free surface over powder failed at 0fcf179 (reported from downstream,
   fixed in 4dfa958):** `process_state.on_step_end` decided the first melt per rank, so
   only one rank rebuilt the mobility mask and the exchanges fell out of step
