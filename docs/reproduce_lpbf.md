@@ -341,6 +341,19 @@ PINNACLE branch `bugfix/multi-gpu-resolution` at 39a265b; four A10G cards on Mod
 .venv-modal/bin/modal run scripts/modal_float32_smoke.py
 ```
 
+The idle step in the dwells against the standard run (multi-GPU report section 4.8;
+PINNACLE branch `bugfix/multi-gpu-resolution` at 30a2805; workstation CPU, NumPy; 27 and 13
+minutes for the two-layer pair, 4 and 2.5 minutes for a one-layer run; one process at a
+time or `OMP_NUM_THREADS` set):
+
+```bash
+python3.11 scripts/idle_step_check.py base 2 0            # two layers to the end
+python3.11 scripts/idle_step_check.py idle 2 0
+python3.11 scripts/idle_step_check.py base 1 1.12e-3      # end of the first dwell
+python3.11 scripts/idle_step_check.py idle 1 1.12e-3 0.8  # also 0.4 and 0.2
+python3.11 scripts/idle_step_check.py --compare results/lpbf/hardware/idle_step/base_1_0.00112_0.8 results/lpbf/hardware/idle_step/idle_1_0.00112_0.8
+```
+
 ## 17. The beam followed as rays (section 6.18)
 
 PINNACLE with ADR 0066 (`absorptivity_model = rays`). The decks are written by

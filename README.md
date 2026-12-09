@@ -43,7 +43,7 @@ done.
 | [`ni_single_crystal_pinnacle_benchmark_report.md`](docs/reports/ni_single_crystal_pinnacle_benchmark_report.md) (Part III, complete) | Single-crystal Ni: the total-Lagrangian method, crystal plasticity on specimen L.1, mesh check, one fracture energy for all specimens, the fifteen specimens against the experiment (§7), and the PINN+FEM, PINN and surrogate routes (§8) |
 | [`phase_field_crystallization_pinnacle_benchmark_report.md`](docs/reports/phase_field_crystallization_pinnacle_benchmark_report.md) (Part IV, all planned cases run except the shell and coral forms) | Eleven model families, each a section with standalone decks: single-field interface, front and critical nucleus; heterogeneous nucleation on a wall; thermal noise and transformation kinetics; binary-alloy growth forms; orientation-field polycrystalline growth in two dimensions and with quaternions in three; density-coupled nucleation of hard spheres; regular-solution and ternary eutectics; the phase-field crystal model. Limits (§13) and cost at larger sizes (§14) |
 | [`lpbf_process_pinnacle_benchmark_report.md`](docs/reports/lpbf_process_pinnacle_benchmark_report.md) (Part V, status 2026-12-07) | The process chain on alloy 718 and 316L. Verification of the components (§6.1); single tracks in conduction, with flow and with a free surface (§6.2, §6.5, §6.13); build column and grains (§6.4, §6.11); tensile calibration (§6.6); process stress (§6.9, §7); defect and cracking indicators and their validation (§6.8, §6.10, §6.12); gas pores (§6.14); the process-window study and the acceptance runs on eight H200 cards (§6.15, §6.16); reference values derived from the NIST records (§6.17); the beam followed as rays (§6.18); cost (§8); limits and what remains (§9) |
-| [`multi_gpu_decomposed_runs_report.md`](docs/reports/multi_gpu_decomposed_runs_report.md) (Part V, hardware side, status 2026-12-08) | What PINNACLE does with several GPUs at its current commit: capability table with the evidence for each item (§1), design of decomposed runs and of the library `gpumpi` (§2), verification of a cut run against the single run (§3), timing, memory and the linear solve on A10G, A100, H200 and Radeon cards (§4 to §6), cost of the cloud measurements (§7), practice for runs at size (§8), what is not tested (§9) |
+| [`multi_gpu_decomposed_runs_report.md`](docs/reports/multi_gpu_decomposed_runs_report.md) (Part V, hardware side, status 2026-12-09) | What PINNACLE does with several GPUs at its current commit: capability table with the evidence for each item (§1), design of decomposed runs and of the library `gpumpi` (§2), verification of a cut run against the single run (§3), timing, memory and the linear solve on A10G, A100, H200 and Radeon cards (§4 to §6), cost of the cloud measurements (§7), practice for runs at size (§8), what is not tested (§9) |
 
 Beside each report: the plan (`docs/14_*`, `docs/15_*`), the reproduction
 commands (`docs/reproduce_*.md`), how the pipeline works
@@ -94,7 +94,7 @@ reproduction documents give the commands that regenerate the output.
 | `docs/reconciliation.md`, `docs/digitization_uncertainty.md` | Source extraction and its error |
 | `docs/literature/` | Literature research kept as evidence (no published paper is shipped) |
 
-## Status (2026-12-08)
+## Status (2026-12-09)
 
 ### Part V: laser powder bed fusion (PINNACLE `master` at 4dfa958)
 
@@ -126,6 +126,12 @@ with (tables at the start of report section 6.15 and of the multi-GPU report).
   yet: a 5 um patch of 1.27 million elements with 30 order parameters then takes
   the steps of float64 on four A10G cards with half the memory and two thirds of
   the time (150 steps; no whole run in float32; multi-GPU report section 4.7).
+- **Dwells of a layer build.** The explicit executioner had one step for the whole
+  run. The same branch at 30a2805 adds an idle step a deck can ask for (ADR 0067;
+  `pinnacle lpbf deck patch --idle-step`): 2.1 times faster on a two-layer patch
+  at 20 um on the CPU. It does not give the same result under a free surface (the
+  surface of solid material is held; up to 83 K after the first dwell), so it is
+  off by default and no result here uses it (multi-GPU report section 4.8).
 - **Open.** Keyhole porosity (decks in `decks/lpbf/in718/window_next/`, not
   run), a correlated powder bed, the grain inputs, the rays below 5 um or
   started from a deep depression, the full-resolution decks.
