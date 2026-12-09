@@ -1640,24 +1640,26 @@ Author asked for a full recheck. No campaign run; two checks on existing data.
   resolve temperature rises of 1e-6 K, so the selection factor sees no gradient
   direction there and the order parameters of the cold plate differ from float64 (up to
   0.07 after 35 steps at 20 um). No whole float32 run was made.
-- **Idle step in the dwells (PINNACLE 30a2805, ADR 0067, branch
-  `bugfix/multi-gpu-resolution`, 2026-12-08/09; opt-in, `idle_step`):** before it a deck
-  had one step for the whole run, so the dwell cost was a limit of PINNACLE, not of the
-  input. CPU, 20 um patch, two layers: 5,206 to 2,537 steps, 1,620 to 767 s. **It does
-  not reproduce the standard run under a free surface:** after the first dwell phi
-  differs up to 0.22 (285 of 1,859 nodes) and T up to 83 K, and not less with a smaller
-  idle step (97 K at 0.4, 104 K at 0.2 of the conduction step). Cause: in the standard
-  run the phase field of SOLID material keeps moving in a dwell (profile-keeping term of
-  the phase advection); the idle step holds it. Whether phi should be held in solid
-  material in every step is a model question for the author; it would change validated
-  results. Do not use the idle step for a result compared with earlier runs.
+- **Idle step in the dwells (PINNACLE eae61e3, ADR 0067, branch
+  `bugfix/multi-gpu-resolution`, pull request 30, 2026-12-09; opt-in, `idle_step`):**
+  before it a deck had one step for the whole run, so the dwell cost was a limit of
+  PINNACLE, not of the input. Idle = beam off and no element at or above the SOLIDUS;
+  velocity at zero, pressure and phi not advanced. CPU, 20 um patch, two layers: 5,206
+  to 3,405 steps; after the first dwell T within 7.0 / 1.7 / 1.0 K at 0.8 / 0.4 / 0.2 of
+  the conduction step, phi within 0.02. With grains the writer caps the step at 5 us.
+- **Trap (corrected 2026-12-09):** the first version (30a2805) used the liquidus count
+  of the melt pool as the idle criterion. It held the surface over the mushy zone and
+  gave 83 K / 0.22 in phi after a dwell, which was first read as "the surface of solid
+  material moves in the standard run". That reading was wrong for most of the effect:
+  with the solidus the difference is 7 K and 0.02. The melt-pool count (`liquid_elements`,
+  `hold_scan_until_solid`, `stop_when_solid`) still uses the liquidus.
 - **Other points of the H200 note of 2026-12-08, classified:** recovery keys missing in
   a generated build deck are an input matter (`recover_nonfinite`, `recover_limits`
   exist and PINNACLE's writers set them); `pinnacle lpbf reduce --surface` is in
   micrometres (0.0003 gives "no element lies below the surface"; without `--surface` the
   example works), and overriding only `global.output_dir` leaves `record_file` at the
   deck's path; the track writer refused 20 um because its default sizes were not whole
-  elements (fixed in 30a2805; 5 and 10 um decks unchanged).
+  elements (fixed in 30a2805, on the branch of pull request 30; 5 and 10 um decks unchanged).
 - **`ranks = N` without `rank_devices` puts every part on the deck's one card** (the
   first Modal run of 2026-12-08 ran out of memory that way). Name the cards with
   `--rank-devices`; PINNACLE 39a265b warns.

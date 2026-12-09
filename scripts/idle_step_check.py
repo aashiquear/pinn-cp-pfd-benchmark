@@ -54,6 +54,7 @@ def run(mode: str, layers: int, end_time: float, safety: float, out: Path) -> No
         )
         ex["idle_service"] = "state"
         ex["idle_variables"] = ["velocity", "pressure", "phi"]
+        ex["idle_rest_variables"] = ["velocity"]
     start = time.time()
     runner = Runner(copy.deepcopy(cfg))
     runner.build()

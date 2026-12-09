@@ -127,11 +127,12 @@ with (tables at the start of report section 6.15 and of the multi-GPU report).
   the steps of float64 on four A10G cards with half the memory and two thirds of
   the time (150 steps; no whole run in float32; multi-GPU report section 4.7).
 - **Dwells of a layer build.** The explicit executioner had one step for the whole
-  run. The same branch at 30a2805 adds an idle step a deck can ask for (ADR 0067;
-  `pinnacle lpbf deck patch --idle-step`): 2.1 times faster on a two-layer patch
-  at 20 um on the CPU. It does not give the same result under a free surface (the
-  surface of solid material is held; up to 83 K after the first dwell), so it is
-  off by default and no result here uses it (multi-GPU report section 4.8).
+  run. The same branch at eae61e3 (pull request 30) adds an idle step a deck can ask
+  for (ADR 0067; `pinnacle lpbf deck patch --idle-step`): while the beam is off and
+  nothing is above the solidus the run takes the conduction step. A two-layer
+  patch at 20 um on the CPU takes 3,405 steps in place of 5,206 and is within 7 K
+  of the standard run after a dwell; off by default, not measured on a card
+  (multi-GPU report section 4.8).
 - **Open.** Keyhole porosity (decks in `decks/lpbf/in718/window_next/`, not
   run), a correlated powder bed, the grain inputs, the rays below 5 um or
   started from a deep depression, the full-resolution decks.

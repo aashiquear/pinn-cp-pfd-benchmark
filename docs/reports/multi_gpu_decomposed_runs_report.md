@@ -11,7 +11,7 @@ results are in `results/lpbf/hardware/` (not tracked). Framework decisions: PINN
 0050, 0051, 0053 (device pool), ADR 0057 with its addenda (decomposed runs, `gpumpi`),
 ADR 0062 (progress, checkpoints, restart, recovery), ADR 0064 (deck writer, card
 selection), ADR 0066 (the beam followed as rays, also on a cut mesh); library guide: PINNACLE `docs/gpumpi.md`. The capabilities are those of
-PINNACLE `master` at 4dfa958 (merge commit 0fcf179 of pull request 29 and one fix after it: a decomposed free-surface deck over powder layers failed at the first melt of an element, because the ranks did not agree that the state had changed); the commits named with the run sets are its ancestors. Section 4.7 (float32) is of branch `bugfix/multi-gpu-resolution` at 39a265b and section 4.8 (idle step in the dwells) of the same branch at 30a2805; the branch is not merged yet.
+PINNACLE `master` at 4dfa958 (merge commit 0fcf179 of pull request 29 and one fix after it: a decomposed free-surface deck over powder layers failed at the first melt of an element, because the ranks did not agree that the state had changed); the commits named with the run sets are its ancestors. Section 4.7 (float32) is of branch `bugfix/multi-gpu-resolution` at 39a265b and section 4.8 (idle step in the dwells) of the same branch at eae61e3; the branch is not merged yet.
 
 **Run sets.** A measurement is named by the machine and the state of PINNACLE it was
 made with:
@@ -64,9 +64,8 @@ parameters up to PINNACLE 4dfa958 (a division guard that is zero in float32); af
 fix in 39a265b a 5 um patch of 1.27 million elements with 30 order parameters takes the
 steps of float64 on four A10G cards with half the memory and two thirds of the time
 (150 steps; no whole run). An idle step for the dwells of a layer build (PINNACLE
-30a2805, off by default) halves the time of a two-layer patch at 20 um on the CPU, but
-holds the surface of solid material and so does not give the result of the standard run
-(section 4.8).
+eae61e3, off by default) takes a two-layer patch at 20 um on the CPU in 3,405 steps in
+place of 5,206 and agrees with the standard run to 7 K after a dwell (section 4.8).
 
 ## 1. What PINNACLE does with several GPUs
 
@@ -85,7 +84,7 @@ report.
 | recovery from a non-finite state | `recover_nonfinite`, `recover_every`, `recover_limits`, `max_recoveries` | single run (`test_an_unstable_step_is_halved_from_a_kept_state`) | 0, 1 and 1 recoveries in the three keyhole patches of run set H200-B (single card each) |
 | frames reduced on the rank that made them | `snapshot_filter` | unit test | wide column on 4 x A100 |
 | float32 for the explicit process decks (with grains since PINNACLE 39a265b, branch `bugfix/multi-gpu-resolution`) | `[Global] precision = float32` | pool depth and width equal to $10^{-5}$ against float64 on a 20 um track (workstation, ledger `lpbf-window-float32`); a cut patch with grains on two ranks against float64 (unit test); 150 steps of a 5 um patch with 30 order parameters on four cards (section 4.7) | 112 s against 188 s on the workstation CPU; on four A10G cards 1.26 against 1.89 s per step and 8.5 against 16.6 GB per card (section 4.7). No whole run on a GPU |
-| an idle step in the dwells of a layer build (ADR 0067; PINNACLE 30a2805, branch `bugfix/multi-gpu-resolution`; off unless asked for) | `idle_step`, `idle_variables`, `idle_service` of `pf_fem_explicit`; `pinnacle lpbf deck patch --idle-step` | one and two ranks take the same steps and give the same fields (`test_idle_steps_after_the_track_on_one_and_two_ranks`); refused with a device pool | CPU only (section 4.8); no card |
+| an idle step in the dwells of a layer build (ADR 0067; PINNACLE eae61e3, branch `bugfix/multi-gpu-resolution`, pull request 30; off unless asked for) | `idle_step`, `idle_variables`, `idle_rest_variables`, `idle_service` of `pf_fem_explicit`; `pinnacle lpbf deck patch --idle-step` | one and two ranks take the same steps and give the same fields (`test_idle_steps_after_the_track_on_one_and_two_ranks`); refused with a device pool | CPU only (section 4.8); no card |
 | device pool: one process, several cards | `[Global] devices = 'cuda:0 cuda:1 ...'` or `num_gpus = N` | pooled against single device for the explicit element loop, three network classes, crystal plasticity | 4 x A10G (Table 10): no gain |
 | one deck per card | separate `pinnacle run --device cuda:N` processes | not applicable | 4 x A10G (Table 11), 8 x H200 (run set H200-B) |
 | several nodes | transport `mpi` of `gpumpi` | not tested | not measured |
@@ -193,12 +192,10 @@ is implementation consistency, not physical validity: both runs are the same mod
 Branch `bugfix/multi-gpu-resolution` at 39a265b adds two tests to `test_decomposed.py`
 (a free-surface patch with grains in float32 against float64 on two ranks; the warning
 for ranks on a GPU without named cards) and two to component test files (the division
-guard in float32; grain statistics of a region without grains). At 30a2805 it adds one
+guard in float32; grain statistics of a region without grains). At eae61e3 it adds one
 more to `test_decomposed.py` (the idle step on one and two ranks) and one to the tests
 of the deck writer (sizes fitted to a coarse element; the idle step written on
-request). At 30a2805 the unit tests that touch the changed files were run (351 passed, 3
-skipped) and the integration and parity tests selected by `lpbf or additive or explicit
-or example` (78 passed); the whole suite was not repeated.
+request, with its bound for grains). The whole suite at eae61e3: 4,526 passed, 69 skipped, 0 failed.
 
 | file | tests | what is checked |
 |---|---|---|
@@ -482,39 +479,46 @@ its end.
 A layer build spends most of its simulated time between tracks and layers, where the
 beam is off and nothing is liquid. Up to PINNACLE efd987a the explicit executioner had
 one step for the whole run, which the free surface sets (0.219 us at 5 um), so a deck
-could not take the dwell faster. PINNACLE 30a2805 (ADR 0067, branch
-`bugfix/multi-gpu-resolution`) adds an idle step that a deck asks for: while the beam
-is off and the liquid count of the whole mesh is at most `hold_liquid_elements`, the
-run takes `idle_step` and holds the variables named in `idle_variables` (the writer
-names velocity, pressure and the phase field of the surface, and sets the conduction
-step, 0.639 us at 5 um). The step returns to the deck's `dt` so that the next track
+could not take the dwell faster. PINNACLE eae61e3 (ADR 0067, branch
+`bugfix/multi-gpu-resolution`, pull request 30) adds an idle step that a deck asks for.
+While the beam is off and no element of the whole mesh is at or above the solidus, the
+run takes `idle_step`, does not advance the variables named in `idle_variables` and
+holds those of `idle_rest_variables` at zero. The writer names velocity, pressure and
+the phase field of the surface, puts the velocity at rest, and sets the conduction
+step (0.639 us at 5 um; with grains at most 5 us, the limit of the order parameters,
+which binds above 14 um). The step returns to the deck's `dt` so that the next track
 starts at its time. It is off by default; `pinnacle lpbf deck patch --idle-step` writes
-it. It runs on a cut mesh (the liquid count is the sum over the parts) and is refused
-with a device pool.
+it. It runs on a cut mesh (the count is the sum over the parts) and is refused with a
+device pool.
 
 Measured on the workstation CPU with the NumPy backend in float64, a free-surface patch
 at 20 um (IN718, 200 W, 960 mm/s, powder of packing 0.6, two tracks of 120 um per
 layer, no grains; `scripts/idle_step_check.py`; ledger `lpbf-idle-step-check`):
 
-- **Two layers to the end (until the last layer is solid):** 5,206 steps and 1,620 s
-  without the idle step, 2,537 steps (347 of them idle) and 767 s with it: 2.1 times
-  faster. The run ends at 6.129 against 6.140 ms; 1,444 against 1,446 elements were
-  deposited and the metal volume differs by 0.4 %.
-- **The result is not the same.** At the end of the first dwell (one layer, 1.12 ms)
-  the phase field of the surface differs by up to 0.22 (above 0.01 at 285 of 1,859
-  nodes) and the temperature by up to 83 K. The difference does not fall with the idle
-  step: 83, 97 and 104 K at 0.8, 0.4 and 0.2 of the stable conduction step. It is
-  therefore not an error of the larger step. In the standard run the surface of solid
-  material still moves during a dwell (the term of the phase advection that keeps the
-  profile of the interface acts everywhere), and the idle step holds it. Which of the
-  two is the better model of a dwell is not decided; no validated result of Part V was
-  made with the idle step.
+- **Two layers to the end (until the last layer is solid):** 5,206 steps without the
+  idle step, 3,405 (234 of them idle) with it: 1.5 times fewer. The wall times, 1,620
+  and 978 s, were taken with other runs on the machine and are a rough guide only. The
+  run ends at 6.131 against 6.140 ms; 1,445 against 1,446 elements were deposited and
+  the metal volume differs by 0.2 %.
+- **The result agrees to the error of the longer step.** At the end of the first dwell
+  (one layer, 1.12 ms) the temperature differs from the standard run by up to 7.0, 1.7
+  and 1.0 K at 0.8, 0.4 and 0.2 of the stable conduction step, and the phase field of
+  the surface by up to 0.02 at 7 to 9 of 1,859 nodes. The rest in the phase field is
+  the surface of solid material, which still moves a little in the standard run and
+  rests in an idle step.
+- **The gain is bounded by the time material is above the solidus.** The first dwell of
+  1 ms of this patch has only 4 idle steps at 0.8: the pool needs most of it to freeze
+  through. Nearly all of the gain comes from the dwell of 3 ms after the layer.
+- **A correction.** The first version of the idle step (30a2805, reported in this
+  section until 2026-12-09) called the run idle below the liquidus. It then held the
+  surface over the mushy zone: 2,537 steps, but up to 83 K and 0.22 in the phase field
+  apart after the first dwell, not falling with the idle step. The review of pull
+  request 30 found the criterion; the numbers above are with the solidus.
 - **What it can give at size (estimate, not run).** In a dwell the step grows by 0.639
   / 0.219 = 2.9 at 5 um and the five flow sub-steps are not taken; while a track is
-  scanned or metal is liquid nothing changes. The gain is bounded by the share of the
-  simulated time in which nothing is liquid. It was not measured on a GPU, in float32,
-  with grains at size, or on a build of more than two layers. An implicit thermal step
-  for the dwells, which would lift the conduction limit as well, was not built.
+  scanned or metal is above the solidus nothing changes. It was not measured on a GPU,
+  in float32, with grains, or on a build of more than two layers. An implicit thermal
+  step for the dwells, which would lift the conduction limit as well, was not built.
 
 The same commit fits the default sizes of the single-track deck writer to whole
 elements, so `pinnacle lpbf deck track --element 20e-6` writes a deck (35 x 16 x 21
@@ -625,7 +629,7 @@ has a test or a guard in PINNACLE and in the scripts of this repository.
 | restart of a cut run from its checkpoints | documented (ADR 0062); no test and no run here |
 | progress lines and recovery on a cut run | written from rank 0; exercised here only on single-card runs (run set H200-B) |
 | `precision = float32` | results equal to $10^{-5}$ on one track on the CPU; with grains it runs since PINNACLE 39a265b and was checked over 150 steps at 5 um on four cards (section 4.7). No whole run on a GPU; the grains of the cold plate differ from float64 (section 4.7); the H200 cards and the 2 um box not run |
-| idle step in the dwells (`idle_step`) | changes the result under a free surface (section 4.8: the surface of solid material is held); measured on the CPU at 20 um only; not with a device pool |
+| idle step in the dwells (`idle_step`) | agrees with the standard run to 7 K after a dwell at 20 um on the CPU (section 4.8); not measured on a card, in float32, with grains, or on more than two layers; not with a device pool |
 | `pinnacle lpbf gpus` | no named test; not measured |
 | coarse space for the linear solve of large stress runs | not built |
 | periodic boundaries, `pinned_fraction`, noise terms of the explicit executioner | refused or drawn per process on a cut mesh |
@@ -696,7 +700,7 @@ The H200 run sets are reproduced with the commands of `docs/reproduce_lpbf.md`, 
 - Open on the hardware side: a cut run with checkpoints and restart on the target
   machine, `rcb` against slabs, a whole run in float32, the MPI transport, and a coarse
   space for large stress runs.
-- The dwells of a layer build can be taken with a larger step since PINNACLE 30a2805
-  (2.1 times faster on a two-layer patch at 20 um on the CPU). Under a free surface the
-  result differs from the standard run, because the surface of solid material no longer
-  moves in the dwell; which of the two is right is open, and the step is off by default.
+- The dwells of a layer build can be taken with a larger step since PINNACLE eae61e3
+  (3,405 steps in place of 5,206 on a two-layer patch at 20 um on the CPU, 7 K apart
+  after a dwell). The gain is bounded by the time the metal needs to freeze through;
+  the step is off by default and was not measured on a card.

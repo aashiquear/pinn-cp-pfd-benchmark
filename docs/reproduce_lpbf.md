@@ -342,8 +342,8 @@ PINNACLE branch `bugfix/multi-gpu-resolution` at 39a265b; four A10G cards on Mod
 ```
 
 The idle step in the dwells against the standard run (multi-GPU report section 4.8;
-PINNACLE branch `bugfix/multi-gpu-resolution` at 30a2805; workstation CPU, NumPy; 27 and 13
-minutes for the two-layer pair, 4 and 2.5 minutes for a one-layer run; one process at a
+PINNACLE branch `bugfix/multi-gpu-resolution` at eae61e3; workstation CPU, NumPy; 27 and 16
+minutes for the two-layer pair, 4 and 4.5 minutes for a one-layer run; one process at a
 time or `OMP_NUM_THREADS` set):
 
 ```bash
