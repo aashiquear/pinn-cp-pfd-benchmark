@@ -1671,3 +1671,37 @@ Author asked for a full recheck. No campaign run; two checks on existing data.
   only one rank rebuilt the mobility mask and the exchanges fell out of step
   (`ValueError` in `gpumpi/decomposition.add`). Single-device runs are not affected.
   Two ranks against one now agree (fields 1e-9, melted state and melt count equal).
+
+## Twin boundaries and twin-boundary fracture: research stage (2026-12-12)
+
+- **Author's decisions (2026-12-12):** two separate studies with separate reports, twin
+  boundaries (A) and twin-boundary fracture (B). Phase field is the first choice for both; a
+  cheaper model is taken if it fits PINNACLE's modular structure. PINNACLE order of preference:
+  reuse, then revise, then a new general component; no block that only one deck can use. A
+  multi-scale route (resolved small domain inside a coarse mechanics domain, or a multi-app
+  as in MOOSE) is wanted. Benchmarks need published measurements and a practical use
+  (additive manufacturing, extreme environments, medical). Research is presented before
+  anything is implemented; the author then chooses routes and extent. PINNACLE branch:
+  `feat/twin-boundary-fracture`.
+- **State:** `docs/17_twin_boundary_fracture_research_plan.md`. No deck, no run, no ledger row.
+- **PINNACLE at 3aafe4f has no twinning at all**, no mechanical driving force on an order
+  parameter (no elastic-energy closure, no transformation strain), a scalar `Gc` only, no
+  interface element, no traction-separation law, no sub-application or mesh-to-mesh
+  transfer, linear elements only. Present and reusable: HCP and FCC slip, finite-strain CP,
+  the Allen-Cahn kernels with nucleation, `pfd_*` with the Lorentz degradation,
+  `restrict_mesh`, the `[./generator]` sub-block of `parametric_surrogate`.
+- **Trap, literature:** the 91 bibliography entries of this stage are index metadata
+  (Undermind), not Crossref-verified and not read in full; numbers quoted from them in the
+  plan are relayed by the index summary. Extract from the primary source before any value
+  enters a deck. The index gave a wrong description for one hit (a Ti alloy fatigue paper
+  summarized as a hydrogen-charged TWIP steel study); it is not cited.
+- **Trap, physics:** a twin boundary is not a weak plane in general (toughening in CrCoNi
+  at 77 K and 20 K and in nanotwinned Cu); the interface fracture property must be an input
+  per interface type, not a global reduction.
+- **Trap, benchmarks:** most published "twin damage" evidence is a stress or dislocation
+  concentration measured after unloading, not a crack. The one direct twin-boundary
+  separation test found is (ueki 2019 separation).
+- **Trap, multi-scale:** FE2 and FE-FFT do not place a twin or crack in space; the scheme
+  that matches the author's aim is global-local coupling. The non-intrusive variant was
+  slower than the resolved run in its own paper (gerasimov 2018 nonintrusive).
+

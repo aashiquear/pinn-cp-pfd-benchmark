@@ -1,6 +1,6 @@
 # Citation key map -- PINNACLE benchmark study
 
-Central bibliography: `references.bib` (264 entries, 262 carrying a DOI).
+Central bibliography: `references.bib` (442 entries, 429 carrying a DOI; counted 2026-12-12).
 
 **Prose citation form used throughout this project:** `(author year significant_word)`, e.g.
 (rezwan 2025 intragranular). The BibTeX key is the same three fields joined by hyphens, all
@@ -466,3 +466,125 @@ The two Gránásy et al. sources the Part IV benchmark reproduces (`granasy-2005
 | `ye-2019-coupling` | (ye 2019 coupling) | J. Ye, S. A. Khairallah, A. M. Rubenchik, M. F. Crumb, G. Guss, J. Belak, M. J. Matthews, "Energy Coupling Mechanisms and Scaling Behavior Associated with Laser Powder Bed Fusion Additive Manufacturing", Advanced Engineering Materials, 21 (2019) 1900185. doi:10.1002/adem.201900185 (ACCEPTED MANUSCRIPT read by a literature agent) |
 | `krishnan-1990-liquid` | (krishnan 1990 liquid) | S. Krishnan, R. H. Hauge, J. L. Margrave, "Spectral Emissivities and Optical Constants of Electromagnetically Levitated Liquid Metals as Functions of Temperature and Wavelength", NASA technical report N90-17907 (1990) (full text read; no DOI) |
 | `cho-2006-fresnel` | (cho 2006 fresnel) | J.-H. Cho, S.-J. Na, "Implementation of real-time multiple reflection and Fresnel absorption of laser beam in keyhole", Journal of Physics D: Applied Physics, 39 (2006) 5372-5378. doi:10.1088/0022-3727/39/24/039 (METADATA ONLY) |
+
+## twin boundaries and twin-boundary fracture, research plan of 2026-12-12 (91 entries)
+
+Added for `docs/17_twin_boundary_fracture_research_plan.md`. **Every entry of this section is
+flagged:** the record comes from the Undermind index (title, first author, journal, year, DOI),
+read as metadata and index summary only. Crossref was not queried (the host was not reachable from
+the session that added them), author lists beyond the first author, volumes and pages are not
+recorded, and no number of these works has entered a deck. Verify an entry against Crossref and
+the full text before a value is taken from it. `lee-2025-threedimensional`: the index gives 2024,
+the DOI suffix indicates 2025. `liu-2023-internal`: the index gives 2022 (preprint), the DOI is
+of 2023. `moritomo-2024-twip` is a conference proceeding.
+
+### deformation-twin models
+
+| key | prose form | first author, title, journal, year, DOI |
+|---|---|---|
+| `liu-2018-integrated` | (liu 2018 integrated) | Liu, Chuan-Lai et al., *An integrated crystal plasticity--phase field model for spatially resolved twin nucleation, propagation, and growth in hexagonal materials*, International Journal of Plasticity (2018), doi:10.1016/j.ijplas.2018.03.009 |
+| `rezaeehajidehi-2022-displacive` | (rezaeehajidehi 2022 displacive) | Rezaee-Hajidehi, M. et al., *Deformation twinning as a displacive transformation: Finite-strain phase-field model of coupled twinning and crystal plasticity*, Journal of the Mechanics and Physics of Solids (2022), doi:10.1016/j.jmps.2022.104855 |
+| `liu-2022-interaction` | (liu 2022 interaction) | Liu, Chuan-Lai et al., *Finite strain crystal plasticity-phase field modeling of twin, dislocation, and grain boundary interaction in hexagonal materials*, Acta Materialia (2022), doi:10.1016/j.actamat.2022.118444 |
+| `cheng-2022-comparison` | (cheng 2022 comparison) | Cheng, Jiahao et al., *Comparison of three state-of-the-art crystal plasticity based deformation twinning models for magnesium alloys*, Computational Materials Science (2022), doi:10.1016/j.commatsci.2022.111480 |
+| `grilli-2020-thickness` | (grilli 2020 thickness) | Grilli, N. et al., *A phase field model for the growth and characteristic thickness of deformation-induced twins*, Journal of the Mechanics and Physics of Solids (2020), doi:10.1016/j.jmps.2020.104061 |
+| `liu-2021-kinetics` | (liu 2021 kinetics) | Liu, Guisen et al., *Coupled crystal plasticity finite element-phase field model with kinetics-controlled twinning mechanism for hexagonal metals*, Acta Materialia (2021), doi:10.1016/j.actamat.2020.11.002 |
+| `clayton-2011-twinning` | (clayton 2011 twinning) | Clayton, J. D. et al., *A phase field model of deformation twinning: Nonlinear theory and numerical simulations*, Physica D: Nonlinear Phenomena (2011), doi:10.1016/j.physd.2010.12.012 |
+| `sadowski-2024-computational` | (sadowski 2024 computational) | Sadowski, P. et al., *Deformation twinning as a displacive transformation: computational aspects of the phase-field model coupled with crystal plasticity*, Computational Mechanics (2024), doi:10.1007/s00466-024-02533-w |
+| `hu-2021-spectral` | (hu 2021 spectral) | Hu, Xin et al., *Spectral phase-field model of deformation twinning and plastic deformation*, International Journal of Plasticity (2021), doi:10.1016/j.ijplas.2021.103019 |
+| `cheng-2021-localization` | (cheng 2021 localization) | Cheng, Jiahao et al., *A finite element formulation for deformation twinning induced strain localization in polycrystal magnesium alloys*, Computational Materials Science (2021), doi:10.1016/j.commatsci.2021.110323 |
+| `ardeljan-2015-explicit` | (ardeljan 2015 explicit) | Ardeljan, M. et al., *Explicit incorporation of deformation twins into crystal plasticity finite element models*, Computer Methods in Applied Mechanics and Engineering (2015), doi:10.1016/j.cma.2015.07.003 |
+| `kalidindi-1998-twinning` | (kalidindi 1998 twinning) | Kalidindi, S. R., *Incorporation of deformation twinning in crystal plasticity models*, Journal of the Mechanics and Physics of Solids (1998), doi:10.1016/S0022-5096(97)00051-3 |
+| `ma-2020-splitting` | (ma 2020 splitting) | Ma, R. et al., *Phase field modeling of coupled crystal plasticity and deformation twinning in polycrystals with monolithic and splitting solvers*, International Journal for Numerical Methods in Engineering (2020), doi:10.1002/nme.6577 |
+| `kondo-2014-detwinning` | (kondo 2014 detwinning) | Kondo, R. et al., *A phase-field model of twinning and detwinning coupled with dislocation-based crystal plasticity for HCP metals*, Computational Materials Science (2014), doi:10.1016/j.commatsci.2014.08.034 |
+| `jin-2019-embedded` | (jin 2019 embedded) | Jin, T. et al., *A single crystal plasticity finite element formulation with embedded deformation twins*, Journal of the Mechanics and Physics of Solids (2019), doi:10.1016/j.jmps.2019.103723 |
+| `cheng-2017-discrete` | (cheng 2017 discrete) | Cheng, Jiahao et al., *Crystal plasticity finite element modeling of discrete twin evolution in polycrystalline magnesium*, Journal of the Mechanics and Physics of Solids (2017), doi:10.1016/j.jmps.2016.12.008 |
+| `cheng-2015-nucleation` | (cheng 2015 nucleation) | Cheng, Jiahao et al., *A crystal plasticity FE model for deformation with twin nucleation in magnesium alloys*, International Journal of Plasticity (2015), doi:10.1016/j.ijplas.2014.10.005 |
+| `ardeljan-2018-double` | (ardeljan 2018 double) | Ardeljan, M. et al., *Explicit modeling of double twinning in AZ31 using crystal plasticity finite elements for predicting the mechanical fields for twin variant selection and fracture analyses*, Acta Materialia (2018), doi:10.1016/j.actamat.2018.07.045 |
+| `mo-2022-dual` | (mo 2022 dual) | Mo, Hanxuan et al., *Dual-interface model for twinning in the coupled crystal plasticity finite element--phase field method*, International Journal of Plasticity (2022), doi:10.1016/j.ijplas.2022.103441 |
+| `heo-2011-twinning` | (heo 2011 twinning) | Heo, T. W. et al., *A phase-field model for deformation twinning*, Philosophical Magazine Letters (2011), doi:10.1080/09500839.2010.537284 |
+| `qiao-2016-propagation` | (qiao 2016 propagation) | Qiao, H. et al., *Modeling of twin formation, propagation and growth in a Mg single crystal based on crystal plasticity finite element method*, International Journal of Plasticity (2016), doi:10.1016/j.ijplas.2016.08.002 |
+| `wang-2013-detwinning` | (wang 2013 detwinning) | Wang, H. et al., *A crystal plasticity model for hexagonal close packed (HCP) crystals including twinning and de-twinning mechanisms*, International Journal of Plasticity (2013), doi:10.1016/j.ijplas.2013.02.016 |
+| `zhao-2020-microelasticity` | (zhao 2020 microelasticity) | Zhao, Pengyang et al., *Finite strain phase-field microelasticity theory for modeling microstructural evolution*, Acta Materialia (2020), doi:10.1016/j.actamat.2020.03.033 |
+| `moritomo-2024-twip` | (moritomo 2024 twip) | Moritomo, Kenshin et al., *Phase-field and dislocation-based crystal plasticity FE analysis on mechanical responses of TWIP steel considering nucleation conditions of deformation twin*, The Proceedings of The Computational Mechanics Conference (2024), doi:10.1299/jsmecmd.2024.37.os-1815 |
+
+### twin- and interface-fracture models
+
+| key | prose form | first author, title, journal, year, DOI |
+|---|---|---|
+| `hu-2026-microcrack` | (hu 2026 microcrack) | Hu, Jiachen et al., *Crystal plasticity-twinning-fracture coupled phase field modeling of plastic deformation and microcrack initiation and propagation in Mg alloys*, Journal of the Mechanics and Physics of Solids (2026), doi:10.1016/j.jmps.2026.106823 |
+| `grilli-2021-boundaries` | (grilli 2021 boundaries) | Grilli, N. et al., *Modelling the nucleation and propagation of cracks at twin boundaries*, International Journal of Fracture (2021), doi:10.1007/s10704-021-00606-y |
+| `grilli-2021-cohesive` | (grilli 2021 cohesive) | Grilli, N. et al., *Coupling a discrete twin model with cohesive elements to understand twin-induced fracture*, International Journal of Fracture (2021), doi:10.1007/s10704-020-00504-9 |
+| `clayton-2016-coupled` | (clayton 2016 coupled) | Clayton, J. D. et al., *Phase field modeling and simulation of coupled fracture and twinning in single crystals and polycrystals*, Computer Methods in Applied Mechanics and Engineering (2016), doi:10.1016/j.cma.2016.01.023 |
+| `amirian-2022-thermodynamically` | (amirian 2022 thermodynamically) | Amirian, B. et al., *Thermodynamically-consistent derivation and computation of twinning and fracture in brittle materials by means of phase-field approaches in the finite element method*, International Journal of Solids and Structures (2022), doi:10.1016/j.ijsolstr.2022.111789 |
+| `clayton-2015-shear` | (clayton 2015 shear) | Clayton, J. D. et al., *Nonlinear phase field theory for fracture and twinning with analysis of simple shear*, Philosophical Magazine (2015), doi:10.1080/14786435.2015.1076176 |
+| `lai-2023-bicrystals` | (lai 2023 bicrystals) | Lai, Xin et al., *Plastic deformation response during crack propagation in Mg bicrystals with twin boundaries*, Journal of Materials Research and Technology (2023), doi:10.1016/j.jmrt.2023.06.145 |
+| `nguyen-2017-polycrystalline` | (nguyen 2017 polycrystalline) | Nguyen, T. T. et al., *Multi-phase-field modeling of anisotropic crack propagation for polycrystalline materials*, Computational Mechanics (2017), doi:10.1007/s00466-017-1409-0 |
+| `salvini-2023-misorientation` | (salvini 2023 misorientation) | Salvini, M. et al., *Effect of grain boundary misorientation and carbide precipitation on damage initiation: A coupled crystal plasticity and phase field damage study*, International Journal of Plasticity (2023), doi:10.1016/j.ijplas.2023.103854 |
+| `paggi-2017-impinging` | (paggi 2017 impinging) | Paggi, M. et al., *Revisiting the problem of a crack impinging on an interface: A modeling framework for the interaction between the phase field approach for brittle fracture and the interface cohesive zone model*, Computer Methods in Applied Mechanics and Engineering (2017), doi:10.1016/j.cma.2017.04.004 |
+| `riad-2021-unified` | (riad 2021 unified) | Riad, Soukaina et al., *Unified phase field model to simulate both intergranular and transgranular failure in polycrystalline aggregates*, Finite Elements in Analysis and Design (2021), doi:10.1016/j.finel.2021.103555 |
+| `chen-2019-deflection` | (chen 2019 deflection) | Chen, Hu et al., *A two-set order parameters phase-field modeling of crack deflection/penetration in a heterogeneous microstructure*, Computer Methods in Applied Mechanics and Engineering (2019), doi:10.1016/j.cma.2019.01.014 |
+| `hansendorr-2019-interface` | (hansendorr 2019 interface) | Hansen-Dörr, A. C. et al., *Phase-field modelling of interface failure in brittle materials*, Computer Methods in Applied Mechanics and Engineering (2019), doi:10.1016/j.cma.2018.11.020 |
+| `zhang-2023-coherent` | (zhang 2023 coherent) | Zhang, Xiaoxian et al., *Short crack propagation near coherent twin boundaries in nickel-based superalloy*, International Journal of Fatigue (2023), doi:10.1016/j.ijfatigue.2023.107586 |
+| `rezaei-2021-direction` | (rezaei 2021 direction) | Rezaei, S. et al., *Direction-dependent fracture in solids: Atomistically calibrated phase-field and cohesive zone model*, Journal of the Mechanics and Physics of Solids (2021), doi:10.1016/j.jmps.2020.104253 |
+
+### multiscale and global-local coupling
+
+| key | prose form | first author, title, journal, year, DOI |
+|---|---|---|
+| `aldakheel-2021-multilevel` | (aldakheel 2021 multilevel) | Aldakheel, F. et al., *Multilevel global-local techniques for adaptive ductile phase-field fracture*, Computer Methods in Applied Mechanics and Engineering (2021), doi:10.1016/j.cma.2021.114175 |
+| `noii-2019-globallocal` | (noii 2019 globallocal) | Noii, N. et al., *An adaptive global-local approach for phase-field modeling of anisotropic brittle fracture*, Computer Methods in Applied Mechanics and Engineering (2019), doi:10.1016/j.cma.2019.112744 |
+| `gerasimov-2018-nonintrusive` | (gerasimov 2018 nonintrusive) | Gerasimov, T. et al., *A non-intrusive global/local approach applied to phase-field modeling of brittle fracture*, Advanced Modeling and Simulation in Engineering Sciences (2018), doi:10.1186/s40323-018-0105-8 |
+| `wang-2025-marching` | (wang 2025 marching) | Wang, Wei et al., *Time-marching neural operator--FE coupling: AI-accelerated physics modeling*, Computer Methods in Applied Mechanics and Engineering (2025), doi:10.1016/j.cma.2025.118319 |
+| `geelen-2020-enrichment` | (geelen 2020 enrichment) | Geelen, R. et al., *An extended/generalized phase-field finite element method for crack growth with global-local enrichment*, International Journal for Numerical Methods in Engineering (2020), doi:10.1002/nme.6318 |
+| `yin-2022-interfacing` | (yin 2022 interfacing) | Yin, Minglang et al., *Interfacing finite elements with deep neural operators for fast multiscale modeling of mechanics problems*, Computer Methods in Applied Mechanics and Engineering (2022), doi:10.1016/j.cma.2022.115027 |
+| `liu-2023-internal` | (liu 2023 internal) | Liu, Burigede et al., *Learning macroscopic internal variables and history dependence from microscopic models*, Journal of the Mechanics and Physics of Solids (2023), doi:10.1016/j.jmps.2023.105329 |
+| `gierden-2022-fefft` | (gierden 2022 fefft) | Gierden, C. et al., *A review of FE-FFT-based two-scale methods for computational modeling of microstructure evolution and macroscopic material behavior*, Archives of Computational Methods in Engineering (2022), doi:10.1007/s11831-022-09735-6 |
+| `mota-2022-schwarz` | (mota 2022 schwarz) | Mota, A. et al., *The Schwarz alternating method for transient solid dynamics*, International Journal for Numerical Methods in Engineering (2022), doi:10.1002/nme.6982 |
+| `han-2020-spectral` | (han 2020 spectral) | Han, Fengbo et al., *Microstructure-based multiscale modeling of large strain plastic deformation by coupling a full-field crystal plasticity-spectral solver with an implicit finite element solver*, International Journal of Plasticity (2020), doi:10.1016/j.ijplas.2019.09.004 |
+| `permann-2020-moose` | (permann 2020 moose) | Permann, C. J. et al., *MOOSE: Enabling massively parallel multiphysics simulation*, SoftwareX (2020), doi:10.1016/j.softx.2020.100430 |
+| `goswami-2019-dual` | (goswami 2019 dual) | Goswami, S. et al., *Adaptive phase field analysis with dual hierarchical meshes for brittle fracture*, Engineering Fracture Mechanics (2019), doi:10.1016/j.engfracmech.2019.106608 |
+| `cheng-2020-wavelet` | (cheng 2020 wavelet) | Cheng, Jiahao et al., *Wavelet-enriched adaptive hierarchical FE model for coupled crystal plasticity-phase field modeling of crack propagation in polycrystalline microstructures*, Computer Methods in Applied Mechanics and Engineering (2020), doi:10.1016/j.cma.2019.112757 |
+| `hutter-2026-bridging` | (hutter 2026 bridging) | Hütter, G. et al., *Scale-bridging phase-field modeling of microstructure evolution by FE2 computational homogenization*, Journal of the Mechanics and Physics of Solids (2026), doi:10.1016/j.jmps.2026.106908 |
+| `hollenweger-2026-operator` | (hollenweger 2026 operator) | Hollenweger, Y. et al., *Temperature-aware recurrent neural operator for temperature-dependent anisotropic plasticity in HCP materials*, Journal of the Mechanics and Physics of Solids (2026), doi:10.1016/j.jmps.2026.106553 |
+| `ammendolea-2025-twoscale` | (ammendolea 2025 twoscale) | Ammendolea, Domenico et al., *An adaptive two-scale model for phase-field fracture simulation in microstructured materials*, Composite Structures (2025), doi:10.1016/j.compstruct.2025.119434 |
+
+### experiments on twins and twin-boundary fracture
+
+| key | prose form | first author, title, journal, year, DOI |
+|---|---|---|
+| `lee-2025-threedimensional` | (lee 2025 threedimensional) | Lee, Sangwon et al., *Three-dimensional nucleation and growth of deformation twins in magnesium*, Science (2025), doi:10.1126/science.adv3460 |
+| `abdolvand-2015-az31b` | (abdolvand 2015 az31b) | Abdolvand, H. et al., *On the deformation twinning of Mg AZ31B: A three-dimensional synchrotron X-ray diffraction experiment and crystal plasticity finite element model*, International Journal of Plasticity (2015), doi:10.1016/j.ijplas.2015.03.001 |
+| `kumar-2018-partitioning` | (kumar 2018 partitioning) | Kumar, M. Arul et al., *Deformation twinning and grain partitioning in a hexagonal close-packed magnesium alloy*, Nature Communications (2018), doi:10.1038/s41467-018-07028-w |
+| `mccabe-2021-local` | (mccabe 2021 local) | McCabe, R. J. et al., *Revealing the effect of local stresses on twin growth mechanisms in titanium using synchrotron X-ray diffraction*, Acta Materialia (2021), doi:10.1016/j.actamat.2021.117359 |
+| `yaghoobi-2022-detwinning` | (yaghoobi 2022 detwinning) | Yaghoobi, M. et al., *Deformation twinning and detwinning in extruded Mg-4Al: in-situ experiment and crystal plasticity simulation*, International Journal of Plasticity (2022), doi:10.1016/j.ijplas.2022.103345 |
+| `abdolvand-2020-early` | (abdolvand 2020 early) | Abdolvand, H. et al., *On the nucleation of deformation twins at the early stages of plasticity*, Acta Materialia (2020), doi:10.1016/j.actamat.2020.07.010 |
+| `zhang-2019-az31b` | (zhang 2019 az31b) | Zhang, Hongjia et al., *Multi-scale mechanisms of twinning-detwinning in magnesium alloy AZ31B simulated by crystal plasticity modeling and validated via in situ synchrotron XRD and in situ SEM-EBSD*, International Journal of Plasticity (2019), doi:10.1016/j.ijplas.2019.02.018 |
+| `guo-2017-growth` | (guo 2017 growth) | Guo, Yi et al., *Growth of {11-22} twins in titanium: A combined experimental and modelling investigation of the local state of deformation*, Acta Materialia (2017), doi:10.1016/j.actamat.2016.12.066 |
+| `abdolvand-2016-reorientation` | (abdolvand 2016 reorientation) | Abdolvand, H. et al., *On the effects of reorientation and shear transfer during twin formation: Comparison between high resolution electron backscatter diffraction experiments and a crystal plasticity finite element model*, International Journal of Plasticity (2016), doi:10.1016/j.ijplas.2016.05.006 |
+| `louca-2021-annihilation` | (louca 2021 annihilation) | Louca, Karim et al., *Formation and annihilation of stressed deformation twins in magnesium*, Communications Materials (2021), doi:10.1038/s43246-020-00105-y |
+| `paramatmuni-2021-drivers` | (paramatmuni 2021 drivers) | Paramatmuni, Chaitanya et al., *A three-dimensional mechanistic study of the drivers of classical twin nucleation and variant selection in Mg alloys: A mesoscale modelling and experimental study*, International Journal of Plasticity (2021), doi:10.1016/j.ijplas.2021.103027 |
+| `abdolvand-2016-tips` | (abdolvand 2016 tips) | Abdolvand, H. et al., *Assessment of residual stress fields at deformation twin tips and the surrounding environments*, Acta Materialia (2016), doi:10.1016/j.actamat.2015.11.036 |
+| `nervo-2016-tomography` | (nervo 2016 tomography) | Nervo, Laura et al., *A study of deformation twinning in a titanium alloy by X-ray diffraction contrast tomography*, Acta Materialia (2016), doi:10.1016/j.actamat.2015.12.032 |
+| `aydiner-2009-stress` | (aydiner 2009 stress) | Aydıner, C. C. et al., *Evolution of stress in individual grains and twins in a magnesium alloy aggregate*, Physical Review B (2009), doi:10.1103/PhysRevB.80.024113 |
+| `basu-2017-local` | (basu 2017 local) | Basu, I. et al., *Local stress states and microstructural damage response associated with deformation twins in hexagonal close packed metals*, Crystals (2017), doi:10.3390/cryst8010001 |
+| `liu-2019-cyclic` | (liu 2019 cyclic) | Liu, Bo-Yu et al., *In-situ quantitative TEM investigation on the dynamic evolution of individual twin boundary in magnesium under cyclic loading*, Acta Materialia (2019), doi:10.1016/j.actamat.2019.08.043 |
+| `laplanche-2016-critical` | (laplanche 2016 critical) | Laplanche, G. et al., *Microstructure evolution and critical stress for twinning in the CrMnFeCoNi high-entropy alloy*, Acta Materialia (2016), doi:10.1016/j.actamat.2016.07.038 |
+| `laplanche-2017-superior` | (laplanche 2017 superior) | Laplanche, G. et al., *Reasons for the superior mechanical properties of medium-entropy CrCoNi compared to high-entropy CrMnFeCoNi*, Acta Materialia (2017), doi:10.1016/j.actamat.2017.02.036 |
+| `kawamura-2021-single` | (kawamura 2021 single) | Kawamura, Marino et al., *Plastic deformation of single crystals of the equiatomic Cr-Mn-Fe-Co-Ni high-entropy alloy in tension and compression from 10 K to 1273 K*, Acta Materialia (2021), doi:10.1016/j.actamat.2020.10.073 |
+| `ueki-2019-separation` | (ueki 2019 separation) | Ueki, Shohei et al., *Crystallographic characterisation of hydrogen-induced twin boundary separation in type 304 stainless steel using micro-tensile testing*, ISIJ International (2019), doi:10.2355/isijinternational.ISIJINT-2018-608 |
+| `zeng-2023-grainscale` | (zeng 2023 grainscale) | Zeng, Xun et al., *Three-dimensional study of grain scale tensile twinning activity in magnesium: A combination of microstructure characterization and mechanical modeling*, Acta Materialia (2023), doi:10.1016/j.actamat.2023.119043 |
+| `slone-2018-nanoscale` | (slone 2018 nanoscale) | Slone, C. E. et al., *Influence of deformation induced nanoscale twinning and FCC-HCP transformation on hardening and texture development in medium-entropy CrCoNi alloy*, Acta Materialia (2018), doi:10.1016/j.actamat.2018.07.028 |
+| `stein-2014-initiation` | (stein 2014 initiation) | Stein, Clayton A. et al., *Fatigue crack initiation, slip localization and twin boundaries in a nickel-based superalloy*, Current Opinion in Solid State and Materials Science (2014), doi:10.1016/j.cossms.2014.06.001 |
+| `zhang-2021-nucleation` | (zhang 2021 nucleation) | Zhang, Xiaoxian et al., *Crystallography and elastic anisotropy in fatigue crack nucleation at nickel alloy twin boundaries*, Journal of the Mechanics and Physics of Solids (2021), doi:10.1016/j.jmps.2021.104538 |
+| `pham-2017-316l` | (pham 2017 316l) | Pham, M. S. et al., *Twinning induced plasticity in austenitic stainless steel 316L made by additive manufacturing*, Materials Science and Engineering: A (2017), doi:10.1016/j.msea.2017.07.082 |
+| `wang-2019-orientation` | (wang 2019 orientation) | Wang, Xianglong et al., *Crystallographic-orientation-dependent tensile behaviours of stainless steel 316L fabricated by laser powder bed fusion*, Materials Science and Engineering: A (2019), doi:10.1016/j.msea.2019.138395 |
+| `russell-2020-contraction` | (russell 2020 contraction) | Russell, W. D. et al., *In situ characterization of the effect of twin-microstructure interactions on {10-12} tension and {10-11} contraction twin nucleation, growth and damage in magnesium*, Metals (2020), doi:10.3390/met10111403 |
+| `singh-2011-nanotwinned` | (singh 2011 nanotwinned) | Singh, Aparna et al., *Fracture toughness and fatigue crack growth characteristics of nanotwinned copper*, Acta Materialia (2011), doi:10.1016/j.actamat.2010.12.043 |
+| `liu-2022-kelvin` | (liu 2022 kelvin) | Liu, Dong et al., *Exceptional fracture toughness of CrCoNi-based medium- and high-entropy alloys at 20 kelvin*, Science (2022), doi:10.1126/science.abp8070 |
+| `gludovatz-2016-cryogenic` | (gludovatz 2016 cryogenic) | Gludovatz, B. et al., *Exceptional damage-tolerance of a medium-entropy alloy CrCoNi at cryogenic temperatures*, Nature Communications (2016), doi:10.1038/ncomms10602 |
+| `bosh-2019-cpti` | (bosh 2019 cpti) | Bosh, N. et al., *Deformation twinning in cp-Ti and its effect on fatigue cracking*, Materials Characterization (2019), doi:10.1016/j.matchar.2019.109810 |
+| `lavogiez-2020-dwell` | (lavogiez 2020 dwell) | Lavogiez, C. et al., *On the mechanism of fatigue and dwell-fatigue crack initiation in Ti-6Al-4V*, Scripta Materialia (2020), doi:10.1016/j.scriptamat.2020.03.031 |
+| `liu-2017-micropillars` | (liu 2017 micropillars) | Liu, Yue et al., *Experimentally quantifying critical stresses associated with basal slip and twinning in magnesium using micropillars*, Acta Materialia (2017), doi:10.1016/j.actamat.2017.06.008 |
+| `prasad-2014-micropillar` | (prasad 2014 micropillar) | Prasad, K. Eswar et al., *Micropillar and macropillar compression responses of magnesium single crystals oriented for single slip or extension twinning*, Acta Materialia (2014), doi:10.1016/j.actamat.2013.10.073 |
+| `vasilev-2021-oligocrystalline` | (vasilev 2021 oligocrystalline) | Vasilev, E. et al., *Role of microstructural heterogeneities in damage formation and fracture of oligocrystalline Mg under tensile loading*, Materials Science and Engineering: A (2021), doi:10.1016/j.msea.2021.142096 |
+| `shute-2011-detwinning` | (shute 2011 detwinning) | Shute, C. J. et al., *Detwinning, damage and crack initiation during cyclic loading of Cu samples containing aligned nanotwins*, Acta Materialia (2011), doi:10.1016/j.actamat.2011.04.002 |
