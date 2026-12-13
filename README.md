@@ -36,10 +36,15 @@ simulations and exact solutions:
   magnesium lamella that thickens against a fixed face and breaks the plate
   there, with a control and a stated limit of the mesh (tier 2, no slip):
   [`docs/21_twin_damage_check.md`](docs/21_twin_damage_check.md).
+  Route 4, first step (one-way sub-model: a fine patch that follows the
+  stored displacement of a coarse run): the middle of that plate against a
+  fine run of the whole plate (tier 2):
+  [`docs/22_twin_submodel_check.md`](docs/22_twin_submodel_check.md).
   No campaign has been run and nothing is compared with a measurement yet.
-  Framework branch: PINNACLE `feat/twin-boundary-fracture` at cdc25f7
-  (Phases 48, 49, 51, 52, 54, 55). Open: slip with the twin field, the
-  global-local pipeline, cohesive interfaces.
+  Framework branch: PINNACLE `feat/twin-boundary-fracture` at 0158554
+  (Phases 48, 49, 51, 52, 54, 55, 56). Open: slip with the twin field, the
+  two-way global-local iteration and its verification on the Al 2219 plate,
+  cohesive interfaces.
 
 **Study files live here. The framework lives in
 `/mnt/extended/projects/pinnacle`. Everything the study needed of it is merged:
@@ -117,6 +122,7 @@ reproduction documents give the commands that regenerate the output.
 | `docs/19_twin_boundary_fracture_check.md` | First check of fracture at a twin boundary: magnesium plate with one prescribed lamella, weak boundaries, basal cleavage, against the closed form of the damage model (one run) |
 | `docs/20_twin_phase_field_check.md` | First check of the twin phase field: planar boundary under shear against the closed-form relaxation, seeded magnesium lamella against the lever rule, nucleation at a boundary band (three runs) |
 | `docs/21_twin_damage_check.md` | First check of the twin field with damage: a magnesium lamella thickens against a fixed face and the plate breaks there; control with a uniform fracture energy; limit of the mesh resolution on the boundary (two runs) |
+| `docs/22_twin_submodel_check.md` | First check of the one-way sub-model: the middle of the magnesium lamella plate as a fine patch driven by the coarse run, against a fine run of the whole plate (three runs) |
 | `data/reference/mg4al_yaghoobi2022_dataset_inventory.md` | Inventory of the Mg-4Al data set of case A7 (held by the author, not in the repository) |
 | `docs/02_backend_envelope.md`, `docs/03_material_point_verification.md` | Backend timing envelope and the material-point verification of the crystal-plasticity law |
 | `docs/05_orientation_notation.md` | Orientation notation of the source paper |

@@ -116,7 +116,26 @@ B2 of `docs/17`).
 7. Outputs: `d_max`, `d_mean`, `d_min`, `eta_mean` per step in `solver_history.csv`;
    `field_d`, `field_eta` in `fields.vtk`.
 
-## 7. Checks before a campaign
+## 7. A fine patch in a coarse run: one-way sub-model (PINNACLE Phase 56)
+
+1. Global deck: the whole body on the coarse mesh. Add
+   `[Utilities] kind = field_series_recorder`, `variable = u`, `file = <series>.npz`.
+   Works with `cp_quasi_static`, `staggered` and `pf_fem_transient`.
+2. Local deck: the same blocks on a mesh of the patch region. Replace the boundary
+   conditions on u by one `dirichlet` per patch face with `components = [0, 1]` and
+   `value_functions = 'ux uy'`, where `ux`, `uy` are `[Functions] kind = field_series`
+   with `file = <series>.npz` and `component = 0`, `1`. Faces of the patch that are real
+   surfaces of the body keep their real conditions.
+3. Same time axis in both decks. Initial conditions of the other fields by formula, so
+   that the patch seeds them on its own mesh. Nothing but the displacement is passed.
+4. Keep the patch faces several coarse elements away from the feature and from the loaded
+   faces. Leave the strip next to the patch faces out of any result.
+5. Run the global deck, then the local deck (paths in a deck are relative to the working
+   directory).
+6. Valid while the patch does not soften the body (`docs/22` §4). Check one case against
+   a fine run of the whole body before relying on it.
+
+## 8. Checks before a campaign
 
 One case first (CLAUDE.md, rule 5): run it, compare it with its closed form or reference,
 add its ledger row, and ask the author before the campaign.

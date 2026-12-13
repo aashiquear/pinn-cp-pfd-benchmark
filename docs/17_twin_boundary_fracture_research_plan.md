@@ -10,7 +10,7 @@ fracture energy as a field), and one case is checked, A3 with magnesium
 (PINNACLE Phase 51: interface function, prescribed twin lamellae, cleavage tensor; case B1,
 `docs/19_twin_boundary_fracture_check.md`) and the first part of Route 2 is built (Phase 52,
 4d9df0f: twin order parameter with a transformation strain, solved with the displacement,
-and its nucleation from the stress; cases A2 and A4, `docs/20_twin_phase_field_check.md`), and Route 3b is built without slip (Phase 55, cdc25f7: the twin field with damage; case B7a, `docs/21_twin_damage_check.md`). No campaign was run. §2 and §6
+and its nucleation from the stress; cases A2 and A4, `docs/20_twin_phase_field_check.md`), and Route 3b is built without slip (Phase 55, cdc25f7: the twin field with damage; case B7a, `docs/21_twin_damage_check.md`), and the first step of Route 4 (Phase 56, 0158554: one-way sub-model; case C1a, `docs/22_twin_submodel_check.md`). No campaign was run. §2 and §6
 describe PINNACLE before that work.
 
 Two studies are planned and reported separately:
@@ -426,6 +426,16 @@ The questions as they were asked:
     an inclined twin boundary is a mesh effect, so cases B6 and B7 need six or more
     elements per boundary half-width. Case B7 itself stays open until slip acts with the
     twin field (T4). Next: Route 4.
+
+11. Route 4, item M1 built (PINNACLE Phase 56; `docs/22`): a one-way sub-model as two
+    decks, the coarse run stores its displacement and a fine patch follows it on its
+    faces. It was built from existing parts (the stored field series of the process chain,
+    a Dirichlet condition with a value per node) and not as the executioner proposed in
+    §5; that executioner comes with the two-way iteration M2, where there is a loop to
+    own. Case C1a: the middle of the B7a plate at six elements per boundary half-width
+    agrees with the fine whole plate to 4.7 % in damage (coarse run 36 %) at a sixth of
+    the cost. Not yet done: the verification on the Al 2219 plate of Part II (decision 3
+    of §9), which needs the compute host.
 
 ## 10. Limits of this document
 

@@ -1872,3 +1872,27 @@ Author asked for a full recheck. No campaign run; two checks on existing data.
 - **Open, for the author:** B7 proper needs slip with the twin field (T4, needs an ADR);
   whether to build T4 before Route 4; the case A7 campaign.
 
+## Twin studies: one-way sub-model (Route 4, item M1) (2026-12-13, after Route 3b)
+
+- **PINNACLE `feat/twin-boundary-fracture` at 0158554** (Phase 56, ADR 0074): utility
+  `field_series_recorder`, function `field_series` with `component` and element
+  interpolation, `dirichlet value_functions`. No new executioner: a one-way sub-model is
+  two decks run in order. Senders and receivers: `cp_quasi_static`, `staggered`,
+  `pf_fem_transient`; other executioners refuse a deck with `value_functions`.
+- **Measured fact (`docs/22`):** case C1a, the middle of the B7a plate at h = 1/3 µm driven
+  by the run at h = 1 µm, against the whole plate at h = 1/3 µm, at 0.7 s: damage 4.7 %
+  (coarse run 36 %), damage on the twin boundary 0.0653 against 0.0652; 134 s against 835 s.
+- **Consequence for B6 and B7:** the six elements per boundary half-width of `docs/21` are
+  affordable as a patch. The coarse displacement is good boundary data even where the
+  coarse damage is a poor result.
+- **Limit:** one-way. Valid while the patch does not soften the body (largest damage 0.07
+  in C1a). Only the displacement is passed, so the patch runs the whole history from its
+  own initial state; a patch with plastic history that starts late needs M3.
+- **Trap:** paths in a deck are relative to the working directory; the series file of the
+  local deck must resolve from where `pinnacle run` is started. The script runs each deck
+  in its own folder.
+- **Trap:** in the load-stepping route the recorder rewrites the archive at every step
+  (no end-of-run hook there); use `interval` on a large mesh.
+- **Not done, needs the author:** verification of Route 4 on the Al 2219 plate (Part II):
+  three runs of hours on the compute host and a patch mesh from the workstation.
+- **Tests:** row `pinnacle-tests-0158554`.
