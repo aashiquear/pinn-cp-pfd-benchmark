@@ -135,6 +135,26 @@ B2 of `docs/17`).
 6. Valid while the patch does not soften the body (`docs/22` §4). Check one case against
    a fine run of the whole body before relying on it.
 
+### Two-way (PINNACLE Phase 57)
+
+Use it when the patch holds something the coarse mesh cannot represent in its stiffness
+(a void, a crack, heavy damage). Where the coarse run only lacks resolution of a field
+inside the patch, the one-way sub-model gives the same result (`docs/22` §6).
+
+1. Local deck: add a `field_series_recorder` on u.
+2. Global deck: `[Mesh] node_set_boxes = 'inner x_min y_min x_max y_max'`, a box inside
+   the patch that contains the feature and leaves an overlap of two or more coarse
+   elements to the patch faces; two `field_series` functions reading the local archive; a
+   `dirichlet` on `inner` with `value_functions`.
+3. Global deck: `[Executioner] type = schwarz_alternating`, `local_deck`,
+   `feedback_bcs = 'inner'`, `tolerance`, `acceleration = aitken`, and the former
+   executioner block as the sub-block `[./global]`.
+4. One command (`pinnacle run <global deck>`) runs both decks until the exchange stops
+   changing. The passes and their changes are in the log of the global run. A pass costs
+   one global and one local run.
+5. The result of interest is the output of the local deck. In the inner box the coarse
+   displacement is the patch's; other coarse fields there are not results.
+
 ## 8. Checks before a campaign
 
 One case first (CLAUDE.md, rule 5): run it, compare it with its closed form or reference,

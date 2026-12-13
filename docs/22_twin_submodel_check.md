@@ -1,9 +1,9 @@
-# 22. One-way sub-model, first check: the middle of the magnesium lamella plate as a fine patch (case C1a)
+# 22. Global-local pipeline, first checks: the middle of the magnesium lamella plate as a fine patch, one-way (case C1a) and two-way (case C1b)
 
 Made 2026-12-13 with PINNACLE branch `feat/twin-boundary-fracture` at 0158554 (Phase 56,
-ADR 0074). This is the case checked before any use of Route 4
+ADR 0074; §1 to §5) and at 3f48ba3 (Phase 57, ADR 0075; §6). This is the case checked before any use of Route 4
 (`docs/17_twin_boundary_fracture_research_plan.md`, §5 item M1, §8 and §9). Three runs, row
-`twin-C1a` of `docs/run_ledger.md`; command in `docs/reproduce_twin.md` §5; how the case is
+`twin-C1a` of `docs/run_ledger.md`, and one iteration, row `twin-C1b`; command in `docs/reproduce_twin.md` §5; how the case is
 set up in `docs/workflow_twin.md` §7.
 
 **Tier (PROJECT_GUIDELINES §5): 2**, a consistency check against a fine run of the whole
@@ -104,3 +104,48 @@ damage on a hexahedral mesh) is covered in PINNACLE by a small test only. The ve
 needs three runs on the compute host (the coarse plate with a recorder, a patch around the
 void, and the existing fine run as reference) and a patch mesh from the mesh generator on
 the workstation. It is a multi-run job on the author's machines and has not been started.
+
+## 6. Two-way iteration (case C1b, PINNACLE Phase 57)
+
+**Method.** The alternating Schwarz method. In addition to §1, the coarse nodes inside an
+inner box of the patch follow the displacement of the patch; the global run and the local
+run are repeated, each over the whole history, until the displacement the patch hands
+back changes by less than a tolerance. The first pass is the one-way sub-model.
+
+**Set-up.** Plate, patch and reference of §2. Inner box 14 < x < 26, 22 < y < 38 µm (221
+coarse nodes); the overlap between it and the patch faces is 6 µm wide in x and 8 µm in y.
+Tolerance 1e-3 on the relative change, Aitken acceleration. Both decks are derived by
+`scripts/twin_two_way_check.py` and written to `results/twin/`.
+
+**Result.** Two passes, 292 s. The change of the fed-back displacement in the second pass
+is 9.5e-4: the coarse run already had the displacement of the patch to a part in a
+thousand.
+
+| quantity (patch interior, 0.7 s) | one-way (C1a) | two-way (C1b) | reference |
+|---|---|---|---|
+| damage: relative L2 difference from the reference | 4.7 % | 4.2 % | |
+| damage: largest difference | 0.0063 | 0.0059 | |
+| twin order parameter: relative L2 difference | 1.07 % | 0.94 % | |
+| damage on the twin boundary | 0.0653 | 0.0654 | 0.0652 |
+| damage in the middle of the twin | 0.0347 | 0.0350 | 0.0374 |
+| boundary over matrix | 1.95 | 1.95 | 1.99 |
+
+![C1b](../figures/twin/C1b_mg_twin_lamella_two_way.png)
+
+*Difference of the damage from the reference for the one-way and the two-way patch (same
+color scale), and the change of the fed-back displacement per pass.*
+
+**Reading.** The feedback changes little here, and that is the finding. The two-way
+iteration corrects the stiffness the coarse run assigns to the patch region. In this case
+the coarse mesh resolves the lamella in the displacement (8 elements across it) and the
+damage is below 0.1, so that stiffness is already right; the remaining 4 % is not carried
+by the boundary displacement. It sits in the middle of the twin (§4) and is the same in
+both columns. For comparison, in the PINNACLE example of a plate whose hole the coarse
+mesh barely resolves, the same iteration takes the patch from 7.6 % to 0.5 % of the fine
+plate in 4 passes (`examples/fem/solid_mechanics/submodel/`; not a run of this study).
+
+Consequence for the cases of `docs/17`: the two-way iteration is needed where the patch
+holds what the coarse run cannot represent in its stiffness (a void, a crack, a strongly
+damaged zone), and the one-way sub-model is enough where the coarse run only lacks
+resolution of a field inside the patch (the damage on a twin boundary). A case with a
+crack in the patch has not been run.

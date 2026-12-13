@@ -2,11 +2,11 @@
 
 Commands that rebuild the results of `docs/18_twin_material_point_check.md`,
 `docs/19_twin_boundary_fracture_check.md`, `docs/20_twin_phase_field_check.md`, `docs/21_twin_damage_check.md` and `docs/22_twin_submodel_check.md`. Run from the study root with PINNACLE branch
-`feat/twin-boundary-fracture` (case A3: b91fd9b or later; case B1: 29e244e or later; cases A2 and A4: 4d9df0f or later; case B7a: cdc25f7 or later; case C1a: 0158554 or later),
+`feat/twin-boundary-fracture` (case A3: b91fd9b or later; case B1: 29e244e or later; cases A2 and A4: 4d9df0f or later; case B7a: cdc25f7 or later; case C1a: 0158554 or later; case C1b: 3f48ba3 or later),
 installed with PyTorch (the A3 decks use the consistent tangent). Units are mm, MPa, s in
 case A3, µm, MPa in case B1, dimensionless in case A2 and µm, MPa, s in cases A4, B7a and C1a. Solver output is
 written under `results/twin/` and is not shipped; the figures under `figures/twin/` are. The
-runs are the rows `twin-A3-mg`, `twin-B1-mg`, `twin-A2-A4`, `twin-A4-nucleation`, `twin-B7a` and `twin-C1a` of `docs/run_ledger.md`.
+runs are the rows `twin-A3-mg`, `twin-B1-mg`, `twin-A2-A4`, `twin-A4-nucleation`, `twin-B7a`, `twin-C1a` and `twin-C1b` of `docs/run_ledger.md`.
 
 ## 1. Case A3, magnesium along the c axis (`docs/18`)
 
@@ -64,3 +64,12 @@ elements, 14 steps) and runs, in this order, the global run (30 s), the patch
 `pinnacle run` on 4 cores (NumPy). The patch reads
 `results/twin/C1a_global/displacement_series.npz`. Writes `results/twin/C1a_summary.csv`
 and `figures/twin/C1a_mg_twin_lamella_patch.png`. `--no-run` evaluates existing results.
+
+## 6. Case C1b, two-way global-local iteration (`docs/22` §6)
+
+    python3 scripts/twin_two_way_check.py
+
+Needs the reference of §5 (`results/twin/C1a_reference/`). Writes `results/twin/C1b_global.i`
+and `results/twin/C1b_patch.i` and runs the first with `pinnacle run`, which runs both decks
+in every pass (2 passes, about 5 min on 4 cores). Writes `results/twin/C1b_summary.csv` and
+`figures/twin/C1b_mg_twin_lamella_two_way.png`. `--no-run` evaluates existing results.

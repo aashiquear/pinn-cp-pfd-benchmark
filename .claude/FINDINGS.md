@@ -1896,3 +1896,24 @@ Author asked for a full recheck. No campaign run; two checks on existing data.
 - **Not done, needs the author:** verification of Route 4 on the Al 2219 plate (Part II):
   three runs of hours on the compute host and a patch mesh from the workstation.
 - **Tests:** row `pinnacle-tests-0158554`.
+
+## Twin studies: two-way global-local iteration (Route 4, item M2) (2026-12-13, after M1)
+
+- **PINNACLE `feat/twin-boundary-fracture` at 3f48ba3** (Phase 57, ADR 0075): executioner
+  `schwarz_alternating` (sub-block `[./global]`, `local_deck`, `feedback_bcs`, `tolerance`,
+  `acceleration`), `[Mesh] node_set_boxes`. Alternating Schwarz, displacement in both
+  directions, an overlap is required, a pass is the whole history of both decks. No
+  force is exchanged (a departure from `docs/17` §5, recorded there as addition 12).
+- **Measured fact (`docs/22` §6):** case C1b converges in 2 passes (change 9.5e-4), 292 s;
+  damage 4.2 % against 4.7 % one-way. The feedback changes little on this plate.
+- **Rule drawn from it:** two-way where the coarse mesh cannot represent the stiffness of
+  the patch region (void, crack, heavy damage); one-way where the coarse run only lacks
+  resolution of a field in the patch. The PINNACLE example with a barely resolved hole
+  goes from 7.6 % to 0.5 % in 4 passes.
+- **Trap:** `local_deck` and all archive paths are relative to the working directory;
+  the script writes both decks to `results/twin/` and runs there.
+- **Trap:** when the relaxation factor is not 1 (always with Aitken after the second
+  pass) the local archive holds the relaxed displacement, not the last local solution.
+  The fields of the local run are the last solution.
+- **Not run:** a patch with a crack (the regime the method is for); the Al 2219 plate.
+- **Tests:** row `pinnacle-tests-3f48ba3`.

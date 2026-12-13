@@ -10,7 +10,7 @@ fracture energy as a field), and one case is checked, A3 with magnesium
 (PINNACLE Phase 51: interface function, prescribed twin lamellae, cleavage tensor; case B1,
 `docs/19_twin_boundary_fracture_check.md`) and the first part of Route 2 is built (Phase 52,
 4d9df0f: twin order parameter with a transformation strain, solved with the displacement,
-and its nucleation from the stress; cases A2 and A4, `docs/20_twin_phase_field_check.md`), and Route 3b is built without slip (Phase 55, cdc25f7: the twin field with damage; case B7a, `docs/21_twin_damage_check.md`), and the first step of Route 4 (Phase 56, 0158554: one-way sub-model; case C1a, `docs/22_twin_submodel_check.md`). No campaign was run. §2 and §6
+and its nucleation from the stress; cases A2 and A4, `docs/20_twin_phase_field_check.md`), and Route 3b is built without slip (Phase 55, cdc25f7: the twin field with damage; case B7a, `docs/21_twin_damage_check.md`), and the first step of Route 4 (Phase 56, 0158554: one-way sub-model; cases C1a and C1b, `docs/22_twin_submodel_check.md`; Phase 57, 3f48ba3: two-way iteration). No campaign was run. §2 and §6
 describe PINNACLE before that work.
 
 Two studies are planned and reported separately:
@@ -436,6 +436,16 @@ The questions as they were asked:
     agrees with the fine whole plate to 4.7 % in damage (coarse run 36 %) at a sixth of
     the cost. Not yet done: the verification on the Al 2219 plate of Part II (decision 3
     of §9), which needs the compute host.
+
+12. Route 4, item M2 built (PINNACLE Phase 57; `docs/22` §6): the two-way iteration as an
+    alternating Schwarz method with displacement exchanged in an overlap, over whole
+    histories. It departs from §5 in one point: no traction or stiffness is passed back,
+    so the meshes need not match on an interface. Case C1b: on the lamella plate it
+    converges in two passes and changes the patch by half a percent of damage, because
+    the coarse run already has the stiffness of the patch region; on a plate whose hole
+    the coarse mesh barely resolves (PINNACLE example) it takes the patch from 7.6 % to
+    0.5 %. Open in Route 4: the verification on the Al 2219 plate, M3 (a patch that is
+    switched on and grows), M4 (a neural patch).
 
 ## 10. Limits of this document
 
