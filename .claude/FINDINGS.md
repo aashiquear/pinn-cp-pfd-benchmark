@@ -1705,3 +1705,56 @@ Author asked for a full recheck. No campaign run; two checks on existing data.
   that matches the author's aim is global-local coupling. The non-intrusive variant was
   slower than the resolved run in its own paper (gerasimov 2018 nonintrusive).
 
+
+## Twin studies: author's decisions, first PINNACLE part, first check (2026-12-12, later)
+
+- **Author's decisions (2026-12-12):** Routes 1 (twinning in the constitutive law) and 3
+  (interface-weakened phase-field fracture) together first; then Route 2 (twin phase field),
+  3b (twin and fracture coupled) and 4 (global-local pipeline); Route 5 (cohesive elements)
+  once all of these are done. Magnesium for the first case; the materials the other cases
+  need for those. The global-local pipeline is verified first on Part II (Al 2219 plate).
+- **Papers provided by the author:** (liu 2018 integrated), (kawamura 2021 single),
+  (yaghoobi 2022 detwinning). The fourth file is NOT (hu 2026 microcrack): it is Hu, Li, Yue,
+  Mannan, pure Sn under electro-vibration loading, Materialia 48 (2026) 102804. Case B7 still
+  waits for the right paper. Only the Yaghoobi paper is read in full and extracted
+  (`data/extracted/mg4al_yaghoobi2022_tables.csv`).
+- **PINNACLE `feat/twin-boundary-fracture` at edad965** (Phases 48, 49; ADR 0068, 0069;
+  the A3 runs were made at b91fd9b, which differs only in how a uniform `Gc` calls the
+  damage assembly):
+  `twin_families` on `fcc` / `hcp`; `dislocation_density_cp` with `twin_tau_c0`,
+  `twin_detwin_tau_c0`, `twin_nucleation_tau_c0`, `twin_nucleation_fraction`,
+  `twin_hardening`, `twin_slip_hardening`, `twin_fraction_max`, `C13`, `C33`,
+  `family_tau_c0`, `family_k1`, `family_k2`; `pfd_fracture.Gc_scale_function`. Not built:
+  lattice reorientation, twins in the network-only routes (`cp_constitutive` refuses them),
+  the interface indicator, the cleavage tensor of the twinned lattice, Routes 2 to 5.
+- **Measured fact:** case A3 with Mg (`docs/18`): plateau 30.48 MPa (closed form 30.46),
+  twin fraction 0.1454 at 1 % (0.1453), compression flow stress 160.7 MPa, 3 Newton
+  iterations per step, about 40 s per cycle deck on one CPU.
+- **Trap:** `output_dir` of a deck is relative to the working directory of `pinnacle run`,
+  not to the deck. `scripts/twin_a3_check.py` runs in the deck folder.
+- **Trap:** the nucleation resistance is a softening. Its stress peak depends on the load
+  step (37.4 MPa with steps of 5e-4, 39.0 with 6.25e-5, bound 39.8), and in a field solve it
+  localizes twinning into bands. Do not use it in a polycrystal run without a step study.
+- **Trap:** the hardening values of (yaghoobi 2022 detwinning) Table 3 (h0, s_s, a) are a
+  Voce law and cannot be put into `dislocation_density_cp`; only the initial resistances
+  carry over. Case A7 needs a calibration of `family_k1` / `family_k2`, a campaign: ask.
+- **Trap:** PINNACLE's `cp_constitutive` restates the Taylor term without `alpha0`
+  (seen while adding the guard for twin systems; not changed).
+- **Tests of PINNACLE at edad965, cloud container (Python 3.13, 4 cores):** the whole
+  suite was not completed there (it includes network-training benchmarks; stopped after
+  27 min). Run instead: the packages the change touches, 3,065 tests with a limit of 150 s
+  per test: 2,975 passed, 59 skipped, 27 over the time limit, 4 failed. The 4 were caused
+  by the change (a wrapper around the damage assembly in a test did not accept the new
+  argument) and pass after edad965. Of the 27 over the limit, four were run on the commit
+  before the change (f796183) as well and behave the same there (three slow; one,
+  `test_load_program_reaches_its_prescribed_load`, fails there too with a load factor of
+  0.95); the other 23 were not compared. `ruff check`, `ruff format --check`,
+  `pinnacle syntax check`, `schema_gen --check` and the four guard tests pass; `mypy`
+  reports the same 17 errors before and after. **The whole suite has to be run on the
+  workstation before the branch is merged.**
+- **Trap, this container:** crossref.org and doi.org are not reachable, so no DOI of the
+  twin stage is Crossref-verified; the Materials Commons data set of the Yaghoobi paper
+  (doi:10.13011/m3-9qka-t722) was not retrieved.
+- **Open, for the author:** whether case A7 (extruded Mg-4Al polycrystal, measured curve and
+  twin fraction) is run next, which needs the data set or a digitization of Figs. 4 and 5,
+  a texture, and a calibration campaign.

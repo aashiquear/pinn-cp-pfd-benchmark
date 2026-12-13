@@ -16,12 +16,16 @@ simulations and exact solutions:
 - **Part V.** The laser powder bed fusion process chain (heat, melt-pool flow,
   free surface, grains, stress, defects) on NIST AM Bench alloy 718 and a
   published 316L case, and runs on several GPUs.
-- **Planned (research only, 2026-12-12).** Twin boundaries in FCC and HCP metals
-  (Study A) and fracture at twin boundaries (Study B): literature research,
-  capability survey of PINNACLE, proposed components, benchmark cases and routes
-  in [`docs/17_twin_boundary_fracture_research_plan.md`](docs/17_twin_boundary_fracture_research_plan.md).
-  Nothing is implemented or run. Framework branch: PINNACLE
-  `feat/twin-boundary-fracture`, opened at `master` 3aafe4f.
+- **Started (2026-12-12).** Twin boundaries in FCC and HCP metals (Study A) and
+  fracture at twin boundaries (Study B). Literature research, capability survey,
+  benchmark cases, routes and the author's decisions:
+  [`docs/17_twin_boundary_fracture_research_plan.md`](docs/17_twin_boundary_fracture_research_plan.md).
+  First check, a magnesium crystal along the c axis against the closed form of
+  the twin law (tier 2, no measurement yet):
+  [`docs/18_twin_material_point_check.md`](docs/18_twin_material_point_check.md).
+  No campaign has been run. Framework branch: PINNACLE
+  `feat/twin-boundary-fracture` at edad965 (twinning in the crystal-plasticity
+  law, hexagonal elasticity, fracture energy as a field).
 
 **Study files live here. The framework lives in
 `/mnt/extended/projects/pinnacle`. Everything the study needed of it is merged:
@@ -91,10 +95,11 @@ reproduction documents give the commands that regenerate the output.
 |---|---|
 | `PROJECT_GUIDELINES.md` | Project-wide rules; section 9: the repository follows the state of its PINNACLE branch |
 | `docs/run_ledger.md` | One row per run: deck, scripts, revision, host, cores, outcome |
-| `docs/reproduce_al2219_plate.md`, `docs/reproduce_ni_specimen.md`, `docs/reproduce_crystallization.md`, `docs/reproduce_lpbf.md` | The commands that rebuild each report |
-| `docs/workflow_polycrystal_plate.md`, `docs/workflow_pfd_plate.md`, `docs/workflow_lpbf.md` | How the pipelines work and why |
+| `docs/reproduce_al2219_plate.md`, `docs/reproduce_ni_specimen.md`, `docs/reproduce_crystallization.md`, `docs/reproduce_lpbf.md`, `docs/reproduce_twin.md` | The commands that rebuild each report |
+| `docs/workflow_polycrystal_plate.md`, `docs/workflow_pfd_plate.md`, `docs/workflow_lpbf.md`, `docs/workflow_twin.md` | How the pipelines work and why |
 | `docs/14_phase_field_crystallization_plan.md`, `docs/15_lpbf_process_modeling_plan.md`, `docs/16_lpbf_notebook.md` | Plans of Parts IV and V; notebook of Part V with provenance tables |
-| `docs/17_twin_boundary_fracture_research_plan.md` | Research plan of the two planned studies, twin boundaries and twin-boundary fracture: literature, what PINNACLE lacks, components to add, benchmark cases, routes, decisions asked of the author (no runs) |
+| `docs/17_twin_boundary_fracture_research_plan.md` | Research plan of the two planned studies, twin boundaries and twin-boundary fracture: literature, what PINNACLE lacks, components to add, benchmark cases, routes, the author's decisions of 2026-12-12 |
+| `docs/18_twin_material_point_check.md` | First check of the twin law: magnesium crystal along the c axis, tension and return, compression, nucleation resistance, against the closed form (three runs) |
 | `docs/02_backend_envelope.md`, `docs/03_material_point_verification.md` | Backend timing envelope and the material-point verification of the crystal-plasticity law |
 | `docs/05_orientation_notation.md` | Orientation notation of the source paper |
 | `docs/13_history_aware_pinn_review.md` | Review of history-aware network routes and what PINNACLE implements of it |

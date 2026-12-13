@@ -1,0 +1,31 @@
+# Source: (yaghoobi 2022 detwinning), Int. J. Plast. 155 (2022) 103345, read in full (author's copy, 2026-12-12).
+# Extruded Mg-4Al, in-situ compression-tension along the extrusion direction; CPFE with PRISMS-Plasticity.
+# Columns: quantity,value,unit,provenance,location,note
+C11,59400,MPa,reported_table,Table 1,pure Mg at room temperature
+C12,25610,MPa,reported_table,Table 1,pure Mg at room temperature
+C13,21440,MPa,reported_table,Table 1,pure Mg at room temperature
+C33,61600,MPa,reported_table,Table 1,pure Mg at room temperature
+C44,16400,MPa,reported_table,Table 1,pure Mg at room temperature
+basal_s0,5,MPa,reported_table,Table 3,calibrated in the source
+basal_h0,7000,MPa,reported_table,Table 3,calibrated in the source
+basal_ss,20,MPa,reported_table,Table 3,calibrated in the source
+basal_a,1,-,reported_table,Table 3,calibrated in the source
+prismatic_s0,45,MPa,reported_table,Table 3,calibrated in the source
+prismatic_h0,12000,MPa,reported_table,Table 3,calibrated in the source
+prismatic_ss,97,MPa,reported_table,Table 3,calibrated in the source
+prismatic_a,1,-,reported_table,Table 3,calibrated in the source
+pyramidal_ca_s0,70,MPa,reported_table,Table 3,calibrated in the source
+pyramidal_ca_h0,10000,MPa,reported_table,Table 3,calibrated in the source
+pyramidal_ca_ss,150,MPa,reported_table,Table 3,calibrated in the source
+pyramidal_ca_a,2,-,reported_table,Table 3,calibrated in the source
+twin_operation_A_crss,21,MPa,reported_table,Table 3,twin nucleation; calibrated in the source
+twin_operations_BCD_crss,16,MPa,reported_table,Table 3,twin growth and detwinning; calibrated in the source
+latent_hardening_q,1,-,reported_text,calibration section,all modes
+twin_f0,0.005,-,reported_text,calibration section,twinning parameter of the source model
+twin_shear,0.129,-,reported_text,text,extension twin of Mg
+max_compressive_strain,-0.0186,-,reported_text,text,global strain at the end of the compression leg
+stress_at_zero_strain_after_reload,107,MPa,reported_text,text,tensile stress reached at about zero strain
+twin_area_fraction_at_-0.0117,0.14,-,reported_text,section on twin evolution,approximate (written as about 14 %); SEM-DIC area fraction
+twin_area_fraction_at_-0.0186,0.22,-,reported_text,section on twin evolution,approximate; maximum; the curve itself is Fig. 5 (not digitized)
+twin_area_fraction_unloaded_to_-0.0124,0.18,-,reported_text,section on twin evolution,approximate; after detwinning
+stress_strain_curve,,MPa,unavailable,Fig. 4,not digitized; data set at Materials Commons doi:10.13011/m3-9qka-t722 (not retrieved)

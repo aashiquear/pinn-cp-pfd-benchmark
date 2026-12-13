@@ -1,8 +1,13 @@
 # 17. Research plan: twin boundaries (Study A) and twin-boundary fracture (Study B)
 
-Started 2026-12-12. Status: **literature research and capability survey only. Nothing is
-implemented and no simulation was run.** This document is the basis on which the author decides
-what is implemented in PINNACLE and which benchmarks are run here.
+Started 2026-12-12. This document is the literature research and the capability survey on
+which the author decided what is implemented in PINNACLE and which benchmarks are run here.
+**State after the author's decisions of 2026-12-12 (§9):** the first part of Routes 1 and 3 is
+implemented in PINNACLE (`feat/twin-boundary-fracture` at edad965: twin systems and twin
+fraction in the constitutive law, hexagonal elasticity, per-family slip strengths; the
+fracture energy as a field), and one case is checked, A3 with magnesium
+(`docs/18_twin_material_point_check.md`). No campaign was run. §2 and §6 describe PINNACLE
+before that work.
 
 Two studies are planned and reported separately:
 
@@ -360,7 +365,22 @@ Proposed order: Routes 1 and 3 first (independent of each other, each gives a re
 tier 4 cases: A6, A7, B5), then Route 2, then 3b, then Route 4 on the cases that proved too
 costly. Route 5 only if the comparison B10 is wanted.
 
-Decisions asked of the author:
+Decisions of the author (2026-12-12):
+
+1. Routes 1 and 3 together first, then Route 2, Route 3b and Route 4; Route 5 once all of
+   these are done.
+2. Magnesium for the first case, as the best measured; the materials the other cases need for
+   those cases.
+3. The global-local pipeline is verified first on Part II (the Al 2219 plate), which is
+   documented extensively.
+4. Four papers were provided. Three are the ones asked for: (liu 2018 integrated),
+   (kawamura 2021 single), (yaghoobi 2022 detwinning). The fourth file is a different paper
+   (Hu, Li, Yue, Mannan, microcrack initiation in pure Sn under electro-vibration loading,
+   Materialia 48 (2026) 102804), not (hu 2026 microcrack); case B7 stays "once read".
+   (yaghoobi 2022 detwinning) is read in full and its tables are in
+   `data/extracted/mg4al_yaghoobi2022_tables.csv`; the other two are held and not yet extracted.
+
+The questions as they were asked:
 
 1. Which routes, and in which order.
 2. Material focus of the first cases: Mg (best measured), CrMnFeCoNi and CrCoNi (FCC,
