@@ -33,7 +33,54 @@ boundaries, or use a smooth step a few elements wide. The band should be of the 
 damage length `l0` wide; the apparent toughness of a thinner band depends on the ratio (case
 B2 of `docs/17`).
 
-## 3. Checks before a campaign
+## 3. A prescribed twin lamella and its boundaries (PINNACLE Phase 51)
+
+1. Lattice: `[OrientationField]` with the parent `euler_angles` and a `[./twins]` sub-block,
+   one entry per lamella: `structure`, `c_over_a`, `family`, `variant`, `point` (any point of
+   the mid-plane) and `thickness`. Elements whose centroid lies within half the thickness of
+   the twin plane get the twinned orientation. The log line "twin '<name>': N elements
+   reoriented" gives the plane normal in the sample frame: check it against the intended
+   trace.
+2. Boundaries: `[Functions]`, `kind = interface_band` with the same lamella (`twin_family`,
+   `twin_variant`, `twin_c_over_a`, `twin_parent_euler_angles`, `twin_point`,
+   `twin_thickness`), `value_bulk`, `value_interface`, `width`, `profile` (`smooth` or
+   `sharp`). The same function takes `planes` or Voronoi `seeds` for other interfaces. The
+   lamella is stated twice, in the orientation field and in the function: keep the two equal.
+3. Cleavage: `pfd_fracture` with `anisotropy = cleavage`, `cleavage_planes` (crystal frame)
+   and `anisotropy_weight`; the tensor follows the orientation field element by element.
+   FE routes only: the network route refuses a tensor that varies in space.
+4. Output: an `[AuxKernels]` entry `type = function_field` writes the multiplier next to the
+   damage field. In a coupled run this reaches `fields.vtk` from PINNACLE 29e244e on.
+5. `stress_divergence` is plane stress in 2-D unless `planar_formulation = plane_strain`;
+   the closed form of the bulk damage has to use the same.
+
+## 4. A twin that grows: order parameter with a transformation strain (PINNACLE Phase 52)
+
+1. Variables: the displacement `u` (2 components) and the order parameter `eta`, both
+   `family = fem`. Executioner `pf_fem_transient`: both are solved in one Newton iteration.
+2. Twin strain: `[Materials]`, `kind = transformation_strain`, `variable = eta`, and either
+   `strains` (typed) or `twin_structure`, `twin_family`, `twin_variants`, `twin_c_over_a`,
+   `euler_angles`. In 2-D the parent orientation has to put the twin shear in the plane
+   (Mg {10-12} variant 1: Bunge angles 180, 90, 90); an out-of-plane part is refused.
+3. Kernels: `stress_divergence` with `eigenstrain = <material>` on `u`; `time_derivative`,
+   `ac_bulk` (material `double_well`), `ac_interface`, `ac_transformation_driving` on `eta`,
+   all with the same mobility.
+4. Double well: `barrier_height` b means f = 16 b η²(1 − η)², so W = 16 b. Half-width
+   δ = √(κ / 2W); choose κ so that δ is at least 1.5 elements. The boundary energy
+   √(2κW)/6 follows; it cannot be chosen independently.
+5. Seed: `[ICs]`, `kind = tanh_interface` with `normal`, `point`, `thickness` and
+   `width = 4 δ`. The thickness has to be at least twice the width, or the lamella dissolves.
+6. `equilibrate_initial_state = true`: solves `u` for the seeded twin before the first
+   step. Without it the first step starts from a stress of the order of C ε0.
+7. Load: Dirichlet conditions (a `function` scales them in time; the parsed expression may
+   not contain a comma). No vector traction condition in this executioner. Start the
+   displacement at the value that fits the seeded twin, or the twin shrinks at once.
+8. Tolerances: the default `newton_tol` is absolute (1e-10); in MPa and µm set
+   `newton_tol = 1e-7` and `newton_rtol = 1e-9`.
+9. Output: `solver_history.csv` has `eta_mean` (the twin fraction) per step; `fields.vtk`
+   has the last state (`field_eta`, `field_u`).
+
+## 5. Checks before a campaign
 
 One case first (CLAUDE.md, rule 5): run it, compare it with its closed form or reference,
 add its ledger row, and ask the author before the campaign.

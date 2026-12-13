@@ -1,10 +1,12 @@
 # Reproduce: twin studies (A and B)
 
-Commands that rebuild the results of `docs/18_twin_material_point_check.md`. Run from the
-study root with PINNACLE branch `feat/twin-boundary-fracture` at b91fd9b or later, installed
-with PyTorch (the decks use the consistent tangent). Units are mm, MPa, s. Solver output is
-written under `results/twin/` and is not shipped; the figure under `figures/twin/` is. The
-runs are the rows `twin-A3-mg` of `docs/run_ledger.md`.
+Commands that rebuild the results of `docs/18_twin_material_point_check.md`,
+`docs/19_twin_boundary_fracture_check.md` and `docs/20_twin_phase_field_check.md`. Run from the study root with PINNACLE branch
+`feat/twin-boundary-fracture` (case A3: b91fd9b or later; case B1: 29e244e or later; cases A2 and A4: 30eb904 or later),
+installed with PyTorch (the A3 decks use the consistent tangent). Units are mm, MPa, s in
+case A3, µm, MPa in case B1, dimensionless in case A2 and µm, MPa, s in case A4. Solver output is
+written under `results/twin/` and is not shipped; the figures under `figures/twin/` are. The
+runs are the rows `twin-A3-mg`, `twin-B1-mg` and `twin-A2-A4` of `docs/run_ledger.md`.
 
 ## 1. Case A3, magnesium along the c axis (`docs/18`)
 
@@ -17,3 +19,23 @@ CPU), writes `results/twin/A3_summary.csv` (PINNACLE against the closed form) an
 
 The peak stress with small load steps (last row of the table in `docs/18` §3) is the same
 deck with `n_steps = 32`, `t_end = 2.0` in `[Executioner]`.
+
+## 2. Case B1, magnesium plate with a twin lamella (`docs/19`)
+
+    python3 scripts/twin_b1_check.py
+
+Runs `decks/twin/B1_mg_twin_lamella_plate.i` with `pinnacle run` (about 3 s on one CPU, NumPy),
+reads `results/twin/B1_mg_twin_lamella_plate/fields.vtk`, writes `results/twin/B1_summary.csv`
+(PINNACLE against the closed form) and `figures/twin/B1_mg_twin_lamella_plate.png`. `--no-run`
+evaluates existing results.
+
+## 3. Cases A2 and A4, twin phase field (`docs/20`)
+
+    python3 scripts/twin_phase_field_check.py
+
+Runs `decks/twin/A2_twin_boundary_shear_strip.i` (about 5 s) and
+`decks/twin/A4_mg_twin_lamella_thickening.i` (about 75 s) with `pinnacle run` on one CPU
+(NumPy), reads `solver_history.csv` of both and `fields.vtk` of the second, writes
+`results/twin/A2_A4_summary.csv` (PINNACLE against the closed form and the lever rule) and
+`figures/twin/A2_twin_boundary_shear_strip.png`, `figures/twin/A4_mg_twin_lamella_thickening.png`.
+`--no-run` evaluates existing results.

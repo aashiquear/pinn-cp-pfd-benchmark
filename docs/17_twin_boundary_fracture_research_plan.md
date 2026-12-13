@@ -6,8 +6,12 @@ which the author decided what is implemented in PINNACLE and which benchmarks ar
 implemented in PINNACLE (`feat/twin-boundary-fracture` at edad965: twin systems and twin
 fraction in the constitutive law, hexagonal elasticity, per-family slip strengths; the
 fracture energy as a field), and one case is checked, A3 with magnesium
-(`docs/18_twin_material_point_check.md`). No campaign was run. §2 and §6 describe PINNACLE
-before that work.
+(`docs/18_twin_material_point_check.md`). **State of 2026-12-13:** Route 3 is finished
+(PINNACLE Phase 51: interface function, prescribed twin lamellae, cleavage tensor; case B1,
+`docs/19_twin_boundary_fracture_check.md`) and the first part of Route 2 is built (Phase 52,
+30eb904: twin order parameter with a transformation strain, solved with the displacement;
+cases A2 and A4, `docs/20_twin_phase_field_check.md`). No campaign was run. §2 and §6
+describe PINNACLE before that work.
 
 Two studies are planned and reported separately:
 
@@ -321,7 +325,7 @@ microstructure). Zirconium (abdolvand 2020 early), (abdolvand 2016 reorientation
 | B4 | incident twin on a barrier twin: crack nucleation and staircase path; interface strength as the parameter | twin (prescribed or class P), F1, F2 | (grilli 2021 boundaries) | 3 |
 | B5 | twinned 304 bicrystal in micro-tension: uncharged (deforms across the boundary, necks) against hydrogen-charged (separates at the boundary); hydrogen enters as a reduced interface energy, not as a transport model | prescribed annealing twin, F1 to F3 | (ueki 2019 separation) | 4 |
 | B6 | Mg grain with a contraction or double twin: location of the first damage at the twin-parent boundary | T2 or prescribed twin, F1 to F3 | (ardeljan 2018 double) (simulation); (russell 2020 contraction), (vasilev 2021 oligocrystalline) (observation) | 3; 4 (location only) |
-| B7 | Mg with crystal plasticity, twin and crack phase fields | T3 to T5, F1 to F4 | (hu 2026 microcrack), once read | 3 |
+| B7 | Mg with crystal plasticity, twin and crack phase fields | T3 to T5, F1 to F4 | (hu 2026 microcrack), read 2026-12-13 | 3 |
 | B8 | annealing twin in a Ni-base alloy under monotonic load: stress and slip localization parallel to the boundary, effect of elastic anisotropy and of the twist | prescribed twin; no fracture piece for the stress part | (zhang 2021 nucleation), (zhang 2023 coherent), (stein 2014 initiation) | 3 |
 | B9 | 316H notch: void sites against grain-boundary misorientation | F1, F2 with a misorientation law | (salvini 2023 misorientation) | 3, 4 |
 | B10 | interface-weakened phase field against the cohesive element on B1 and B4 (cost and path) | Route 5 | own comparison | 2 |
@@ -379,6 +383,24 @@ Decisions of the author (2026-12-12):
    Materialia 48 (2026) 102804), not (hu 2026 microcrack); case B7 stays "once read".
    (yaghoobi 2022 detwinning) is read in full and its tables are in
    `data/extracted/mg4al_yaghoobi2022_tables.csv`; the other two are held and not yet extracted.
+
+Additions of 2026-12-13:
+
+5. The author provided the right paper for case B7: Hu, Xu, Xiong, Yu, Kang, J. Mech. Phys.
+   Solids 217 (2026) 106823, (hu 2026 microcrack), and the accepted manuscript of
+   (yaghoobi 2022 detwinning). The first is read (model equations and Table 1); a small-strain
+   model with a twin order parameter per variant, twin strain f(η) γ_tw S with
+   f = 3η² − 2η³, and a fracture energy reduced at grain boundaries by a diffuse multiplier.
+   Its authors state that the comparison with experiments is qualitative, so case B7 is a
+   model-to-model case (tier 3 at most).
+6. The author downloaded the data set of case A7 (extruded Mg-4Al, SEM-DIC experiment and
+   PRISMS-Plasticity inputs). It is in the author's Google Drive (62 files, 16.7 GB) and on the
+   author's desktop; the inventory is `data/reference/mg4al_yaghoobi2022_dataset_inventory.md`.
+   The data files are not in this repository.
+7. Order confirmed: Route 3 finished first, then Routes 2, 3b and 4 in sequence.
+8. Built since: Route 3 complete (`docs/19`); of Route 2 the component T3 and the lamella
+   initial condition of T6 (`docs/20`). Open in Route 2: T4 (slip and finite strain with the
+   twin), T5 (nucleation), the twin postprocessors. Then Routes 3b and 4.
 
 The questions as they were asked:
 

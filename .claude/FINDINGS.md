@@ -1758,3 +1758,60 @@ Author asked for a full recheck. No campaign run; two checks on existing data.
 - **Open, for the author:** whether case A7 (extruded Mg-4Al polycrystal, measured curve and
   twin fraction) is run next, which needs the data set or a digitization of Figs. 4 and 5,
   a texture, and a calibration campaign.
+
+## Twin studies: Route 3 finished, first part of Route 2, papers and data set (2026-12-13)
+
+- **Author's instruction (2026-12-13):** finish Route 3, then Routes 2, 3b and 4 in
+  sequence.
+- **Papers:** the author provided the right (hu 2026 microcrack): Hu, Xu, Xiong, Yu, Kang,
+  J. Mech. Phys. Solids 217 (2026) 106823, and the accepted manuscript of (yaghoobi 2022
+  detwinning). Hu is read: model equations and Table 1 (C11 63.5, C12 25.9 GPa, twin shear
+  0.129, twin mobility 0.56 /(MPa s), barrier 8.85 MJ/m³, l 5 µm, Gc 0.05 J/m², minimum
+  toughness coefficient 0.25). Its authors call the comparison with experiments qualitative.
+- **Data set of case A7:** downloaded by the author; in the author's Google Drive root,
+  folder `deformation-twinning-and-detwinning-in-extruded-mg-4al` (62 files, 16.7 GB), and
+  on the author's desktop under `~/projects/`. Inventory:
+  `data/reference/mg4al_yaghoobi2022_dataset_inventory.md`. Only small text files were read
+  from the cloud session; `.mat`, `.osc`, tiff and the large text files were not. The folder
+  has no README, license or DOI file. The desktop was not reachable from the cloud session.
+- **PINNACLE `feat/twin-boundary-fracture` at 30eb904.** Phase 51 (7ed90fa, ADR 0070):
+  function `interface_band`, `[OrientationField] [./twins]`, `pfd_fracture anisotropy =
+  cleavage`, aux kernel `function_field`. 29e244e: aux fields of a coupled run are written
+  to `fields.vtk` (before, `gc_scale` was missing there). Phase 52 (30eb904, ADR 0071):
+  material `transformation_strain`, `stress_divergence eigenstrain`, kernel
+  `ac_transformation_driving`, `tanh_interface` with `normal` / `point` / `thickness`,
+  `pf_fem_transient equilibrate_initial_state`. Not built: slip and finite strain with the
+  twin field (T4), nucleation (T5), twin postprocessors, anisotropic stiffness of the twin,
+  network routes of a transformation strain (refused with a message), Routes 3b, 4, 5.
+- **Measured facts:** B1 (`docs/19`): bulk damage 0.158919 against 0.158882. A2 (`docs/20`):
+  twin thickness within 0.31 % of the closed-form relaxation. A4, first step: twin fraction
+  0.355 against the lever rule 0.363; 72 s.
+- **Trap:** `stress_divergence` is plane stress in 2-D by default. The first closed form of
+  B1 assumed plane strain and was 12 % off; the driving energy is also the tensile part of
+  the spectral split, not the whole energy.
+- **Trap:** a seeded twin with `u = 0` is out of balance. Without
+  `equilibrate_initial_state` the first step of the lamella deck converges only after the
+  step is halved five times, and the twin fraction jumps.
+- **Trap:** the default `newton_tol` of `pf_fem_transient` is absolute (1e-10) and cannot be
+  reached with a stiffness in MPa; set `newton_tol` and `newton_rtol`.
+- **Trap:** a parsed `[Functions]` expression with a comma (`min(a, 1)`) is read as a list.
+  Write `0.5*(a+1-fabs(a-1))`.
+- **Trap:** a lamella thinner than twice the interface width dissolves; a top face held at
+  zero elongation makes the seeded twin shrink (detwinning, physically right, but not the
+  intended case).
+- **Trap:** the double well `barrier_height` b is f = 16 b η²(1 − η)². Width and energy of
+  the boundary are tied: with 1 µm elements and W = 8.85 MPa the boundary energy is
+  4.4 J/m², far above a real twin boundary. A twin thickness from such a run is not a
+  prediction of a measured thickness.
+- **Trap:** `pf_fem_transient` has no vector traction condition; case A2 is run under a held
+  displacement for that reason. Its `fields.vtk` holds the last state only.
+- **Tests of PINNACLE at 30eb904, cloud container:** row `pinnacle-tests-30eb904` of the
+  ledger. One failure exists before the change (`test_kinetic_anisotropy_agrees_on_the_
+  torch_path_and_validates_its_range`, same at 7ed90fa; not investigated). The heavy
+  crystal-plasticity coupling tests exceed a 150 s limit when four run at once and pass
+  alone. **The whole suite has still to be run on the workstation before the branch is
+  merged.**
+- **Open, for the author:** case A7 on the measured data (calibration campaign: ask first);
+  whether Route 2 continues with T4 (slip in parent and twin) or T5 (nucleation) before
+  Route 3b.
+

@@ -511,7 +511,7 @@ of 2023. `moritomo-2024-twip` is a conference proceeding.
 
 | key | prose form | first author, title, journal, year, DOI |
 |---|---|---|
-| `hu-2026-microcrack` | (hu 2026 microcrack) | Hu, Jiachen et al., *Crystal plasticity-twinning-fracture coupled phase field modeling of plastic deformation and microcrack initiation and propagation in Mg alloys*, Journal of the Mechanics and Physics of Solids (2026), doi:10.1016/j.jmps.2026.106823 |
+| `hu-2026-microcrack` | (hu 2026 microcrack) | Hu, Jiachen; Xu, Bo; Xiong, Junyuan; Yu, Chao; Kang, Guozheng, *Crystal plasticity-twinning-fracture coupled phase field modeling of plastic deformation and microcrack initiation and propagation in Mg alloys*, Journal of the Mechanics and Physics of Solids 217 (2026) 106823, doi:10.1016/j.jmps.2026.106823 |
 | `grilli-2021-boundaries` | (grilli 2021 boundaries) | Grilli, N. et al., *Modelling the nucleation and propagation of cracks at twin boundaries*, International Journal of Fracture (2021), doi:10.1007/s10704-021-00606-y |
 | `grilli-2021-cohesive` | (grilli 2021 cohesive) | Grilli, N. et al., *Coupling a discrete twin model with cohesive elements to understand twin-induced fracture*, International Journal of Fracture (2021), doi:10.1007/s10704-020-00504-9 |
 | `clayton-2016-coupled` | (clayton 2016 coupled) | Clayton, J. D. et al., *Phase field modeling and simulation of coupled fracture and twinning in single crystals and polycrystals*, Computer Methods in Applied Mechanics and Engineering (2016), doi:10.1016/j.cma.2016.01.023 |
