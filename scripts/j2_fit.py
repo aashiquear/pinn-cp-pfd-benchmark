@@ -31,6 +31,7 @@ back in engineering measures) and the figure.
 
 Usage: j2_fit.py decks/pfd_study/j2_fit.i
 """
+
 from __future__ import annotations
 
 import csv
@@ -88,7 +89,17 @@ def main(argv):
     f = read_deck(deck)
     out = _resolve(str(f["out_dir"]), deck)
     out.mkdir(parents=True, exist_ok=True)
-    rows = [r for r in csv.DictReader((ln for ln in _resolve(str(f["curve"]), deck).open() if not ln.startswith("#"))) if r["series"] == str(f.get("series", "experiment_Vaughan2024"))]
+    rows = [
+        r
+        for r in csv.DictReader(
+            (
+                ln
+                for ln in _resolve(str(f["curve"]), deck).open()
+                if not ln.startswith("#")
+            )
+        )
+        if r["series"] == str(f.get("series", "experiment_Vaughan2024"))
+    ]
     eps_e = np.array([float(r["strain_pct"]) for r in rows]) / 100.0
     sig_e = np.array([float(r["stress_MPa"]) for r in rows])
     order = np.argsort(eps_e)
@@ -101,7 +112,11 @@ def main(argv):
         sig_t, eps_t = sig_e, eps_e
     alpha = eps_t - sig_t / E
     keep = alpha >= float(f.get("plastic_min", 5.0e-4))
-    laws = [str(x) for x in f.get("hardening", "power")] if isinstance(f.get("hardening"), (list, tuple)) else str(f.get("hardening", "power")).split()
+    laws = (
+        [str(x) for x in f.get("hardening", "power")]
+        if isinstance(f.get("hardening"), (list, tuple))
+        else str(f.get("hardening", "power")).split()
+    )
 
     def make_sigma_of_eps(yield_fn):
         def sigma_of_eps(eps_eng: np.ndarray) -> np.ndarray:
@@ -121,55 +136,115 @@ def main(argv):
                         hi = mid
                 s[i] = yield_fn(0.5 * (lo + hi))
             return s / (1.0 + eps_eng) if true else s
+
         return sigma_of_eps
 
     mrows = []
     mpath = f.get("markers")
     if mpath:
-        for r in csv.DictReader((ln for ln in _resolve(str(mpath), deck).open() if not ln.startswith("#"))):
-            mrows.append((float(r.get("strain_pct", r.get("strain", 0))) / 100.0, float(r.get("stress_MPa", r.get("stress", 0)))))
+        for r in csv.DictReader(
+            (ln for ln in _resolve(str(mpath), deck).open() if not ln.startswith("#"))
+        ):
+            mrows.append(
+                (
+                    float(r.get("strain_pct", r.get("strain", 0))) / 100.0,
+                    float(r.get("stress_MPa", r.get("stress", 0))),
+                )
+            )
     grid = np.linspace(0.0, float(eps_e.max()), 400)
     plastic = alpha >= float(f.get("plastic_min", 5.0e-4))
-    rec: dict = {"E_MPa": E, "nu": nu, "measure": "true" if true else "engineering", "fit_points": int(keep.sum()), "laws": {},
-                 "source": {"curve": str(f["curve"]), "series": str(f.get("series", "")), "elastic": "Voigt average of C11 C12 C44 (CP study)"}}
+    rec: dict = {
+        "E_MPa": E,
+        "nu": nu,
+        "measure": "true" if true else "engineering",
+        "fit_points": int(keep.sum()),
+        "laws": {},
+        "source": {
+            "curve": str(f["curve"]),
+            "series": str(f.get("series", "")),
+            "elastic": "Voigt average of C11 C12 C44 (CP study)",
+        },
+    }
     curves = {}
     for law in laws:
         if law == "power":
             sy0, K, n = fit_power(alpha[keep], sig_t[keep])
             yield_fn = lambda a, sy0=sy0, K=K, n=n: sy0 + K * max(a, 0.0) ** n  # noqa: E731
-            entry = {"sigma_y0_MPa": sy0, "K_MPa": K, "n": n, "label": rf"$\sigma_y = {sy0:.0f} + {K:.0f}\,\alpha^{{{n:.2f}}}$ MPa"}
+            entry = {
+                "sigma_y0_MPa": sy0,
+                "K_MPa": K,
+                "n": n,
+                "label": rf"$\sigma_y = {sy0:.0f} + {K:.0f}\,\alpha^{{{n:.2f}}}$ MPa",
+            }
         elif law == "piecewise":
             nb = int(f.get("table_points", 24))
-            a_min = float(f.get("plastic_min", 5.0e-4)); a_max = float(alpha[keep].max())
+            a_min = float(f.get("plastic_min", 5.0e-4))
+            a_max = float(alpha[keep].max())
             edges = np.geomspace(a_min, a_max * 1.0001, nb + 1)
             pts_a, pts_s = [], []
             for lo_, hi_ in zip(edges[:-1], edges[1:], strict=True):
                 m = (alpha >= lo_) & (alpha < hi_)
                 if m.sum() >= 2:
-                    pts_a.append(float(np.median(alpha[m]))); pts_s.append(float(np.median(sig_t[m])))
+                    pts_a.append(float(np.median(alpha[m])))
+                    pts_s.append(float(np.median(sig_t[m])))
             # the last digitized point anchors the end of the table (a bin median
             # would stop short of the final hardening), then non-decreasing
-            pts_a.append(float(alpha[keep].max())); pts_s.append(float(sig_t[keep][np.argmax(alpha[keep])]))
+            pts_a.append(float(alpha[keep].max()))
+            pts_s.append(float(sig_t[keep][np.argmax(alpha[keep])]))
             pts_s = np.maximum.accumulate(np.array(pts_s)).tolist()
-            pts_a = [0.0] + pts_a; pts_s = [pts_s[0]] + pts_s
-            yield_fn = lambda a, A=np.array(pts_a), S=np.array(pts_s): float(np.interp(a, A, S))  # noqa: E731
-            entry = {"plastic_strain_points": pts_a, "yield_stress_points": pts_s, "label": f"J2 piecewise table ({len(pts_a)} points)"}
+            pts_a = [0.0] + pts_a
+            pts_s = [pts_s[0]] + pts_s
+            yield_fn = lambda a, A=np.array(pts_a), S=np.array(pts_s): float(
+                np.interp(a, A, S)
+            )  # noqa: E731
+            entry = {
+                "plastic_strain_points": pts_a,
+                "yield_stress_points": pts_s,
+                "label": f"J2 piecewise table ({len(pts_a)} points)",
+            }
         else:
             raise SystemExit(f"unknown hardening law {law!r}")
         sig_of = make_sigma_of_eps(yield_fn)
-        fit_e = sig_of(grid); curves[law] = fit_e
+        fit_e = sig_of(grid)
+        curves[law] = fit_e
         pred = sig_of(eps_e)
-        entry["rms_plastic_MPa"] = float(np.sqrt(np.mean((pred[plastic] - sig_e[plastic]) ** 2)))
-        entry["max_abs_dev_plastic_MPa"] = float(np.max(np.abs(pred[plastic] - sig_e[plastic])))
-        entry["markers"] = [{"strain_pct": 100 * e, "stress_exp_MPa": s_, "stress_fit_MPa": float(sig_of(np.array([e]))[0]),
-                             "rel_error_pct": 100 * (float(sig_of(np.array([e]))[0]) - s_) / s_} for e, s_ in mrows]
+        entry["rms_plastic_MPa"] = float(
+            np.sqrt(np.mean((pred[plastic] - sig_e[plastic]) ** 2))
+        )
+        entry["max_abs_dev_plastic_MPa"] = float(
+            np.max(np.abs(pred[plastic] - sig_e[plastic]))
+        )
+        entry["markers"] = [
+            {
+                "strain_pct": 100 * e,
+                "stress_exp_MPa": s_,
+                "stress_fit_MPa": float(sig_of(np.array([e]))[0]),
+                "rel_error_pct": 100 * (float(sig_of(np.array([e]))[0]) - s_) / s_,
+            }
+            for e, s_ in mrows
+        ]
         rec["laws"][law] = entry
         with (out / f"j2_fit_{law}.csv").open("w", newline="") as fh:
-            w = csv.writer(fh); w.writerow(["nominal_strain", "eng_stress_fit"]); w.writerows(zip(grid, fit_e, strict=True))
+            w = csv.writer(fh)
+            w.writerow(["nominal_strain", "eng_stress_fit"])
+            w.writerows(zip(grid, fit_e, strict=True))
     (out / "j2_fit.json").write_text(json.dumps(rec, indent=1))
     print(json.dumps({k: v for k, v in rec.items() if k not in ("laws", "source")}))
     for law, e in rec["laws"].items():
-        print(law, {k: (round(v, 4) if isinstance(v, float) else v) for k, v in e.items() if k not in ("markers", "plastic_strain_points", "yield_stress_points", "label")})
+        print(
+            law,
+            {
+                k: (round(v, 4) if isinstance(v, float) else v)
+                for k, v in e.items()
+                if k
+                not in (
+                    "markers",
+                    "plastic_strain_points",
+                    "yield_stress_points",
+                    "label",
+                )
+            },
+        )
         for m in e["markers"]:
             print("  ", {k: round(v, 2) for k, v in m.items()})
     if f.get("figure"):
@@ -178,19 +253,52 @@ def main(argv):
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
 
-        plt.rcParams.update({"font.size": 9, "axes.labelsize": 10, "legend.fontsize": 8, "mathtext.fontset": "dejavusans",
-                             "xtick.direction": "in", "ytick.direction": "in", "xtick.top": True, "ytick.right": True})
+        plt.rcParams.update(
+            {
+                "font.size": 9,
+                "axes.labelsize": 10,
+                "legend.fontsize": 8,
+                "mathtext.fontset": "dejavusans",
+                "xtick.direction": "in",
+                "ytick.direction": "in",
+                "xtick.top": True,
+                "ytick.right": True,
+            }
+        )
         fig, ax = plt.subplots(figsize=(6.0, 4.2), dpi=200)
         # The digitized trace carries a digitising artefact (a dip near 14%); the
         # fit is shown against the experiment markers only (author, 2026-10-14).
-        for (law, fit_e), ls, col in zip(curves.items(), ("--", "-."), ("#1f4e9c", "#00798c"), strict=False):
-            ax.plot(100 * grid, fit_e, color=col, lw=1.4, ls=ls, label=rec["laws"][law]["label"])
+        for (law, fit_e), ls, col in zip(
+            curves.items(), ("--", "-."), ("#1f4e9c", "#00798c"), strict=False
+        ):
+            ax.plot(
+                100 * grid,
+                fit_e,
+                color=col,
+                lw=1.4,
+                ls=ls,
+                label=rec["laws"][law]["label"],
+            )
         if mrows:
-            ax.plot([100 * e for e, _ in mrows], [s_ for _, s_ in mrows], "o", ms=4, color="#111111", label="experiment markers")
-        ax.set_xlim(0, 20.5); ax.set_ylim(0, 700); ax.grid(False)
-        ax.set_xlabel(r"Engineering strain $\varepsilon$ (%)"); ax.set_ylabel(r"Engineering stress $\sigma$ (MPa)"); ax.legend(loc="lower right", frameon=False)
-        fp = _resolve(str(f["figure"]), deck); fp.parent.mkdir(parents=True, exist_ok=True)
-        fig.tight_layout(); fig.savefig(fp); plt.close(fig)
+            ax.plot(
+                [100 * e for e, _ in mrows],
+                [s_ for _, s_ in mrows],
+                "o",
+                ms=4,
+                color="#111111",
+                label="experiment markers",
+            )
+        ax.set_xlim(0, 20.5)
+        ax.set_ylim(0, 700)
+        ax.grid(False)
+        ax.set_xlabel(r"Engineering strain $\varepsilon$ (%)")
+        ax.set_ylabel(r"Engineering stress $\sigma$ (MPa)")
+        ax.legend(loc="lower right", frameon=False)
+        fp = _resolve(str(f["figure"]), deck)
+        fp.parent.mkdir(parents=True, exist_ok=True)
+        fig.tight_layout()
+        fig.savefig(fp)
+        plt.close(fig)
         print("wrote", fp)
     return 0
 

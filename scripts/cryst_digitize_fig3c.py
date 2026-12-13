@@ -10,6 +10,7 @@ dark run of 7 to 30 px is taken and its center mapped linearly to (Delta T / T_f
 Output: data/digitized/cryst_review_fig3c_standard_pf.csv with the per-column value and the
 half-thickness of the stroke as the extraction uncertainty.
 """
+
 from __future__ import annotations
 
 import csv
@@ -20,10 +21,15 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-src = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "results/crystallization/digitize/rev-000.png"
+src = (
+    Path(sys.argv[1])
+    if len(sys.argv) > 1
+    else ROOT / "results/crystallization/digitize/rev-000.png"
+)
 img = np.asarray(Image.open(src).convert("L")).astype(float)
 panel = img[620:, :700]  # panel (c): lower-left quadrant
 dark = panel < 110
+
 
 # Long dark columns / rows of the panel, grouped: columns = [left frame, legend left edge,
 # right frame, legend right edge]; rows = [legend top, top frame, legend bottom, bottom frame]
@@ -61,7 +67,7 @@ def to_y(py):
 rows = []
 for px in range(int(x_left) + 4, int(x_right) - 3):
     y_a = int(y_top) + 4
-    col = dark[y_a:int(y_bottom) - 3, px]
+    col = dark[y_a : int(y_bottom) - 3, px]
     runs = []
     start = None
     for i, v in enumerate(col):
@@ -74,26 +80,36 @@ for px in range(int(x_left) + 4, int(x_right) - 3):
         runs.append((start, len(col) - 1))
     # strokes inside the legend rectangle (columns cols[1]..cols[3], rows rws[0]..rws[2]) are not data
     in_legend = cols[1] - 2 <= px <= cols[3] + 2
-    thick = [(a, b) for a, b in runs if 7 <= b - a + 1 <= 30
-             and not (in_legend and y_a + a <= rws[2] + 3)]
+    thick = [
+        (a, b)
+        for a, b in runs
+        if 7 <= b - a + 1 <= 30 and not (in_legend and y_a + a <= rws[2] + 3)
+    ]
     if len(thick) != 1:
         continue  # legend, markers or a merged stroke: skip the column
     a, b = thick[0]
     yc = y_a + 0.5 * (a + b)
-    rows.append((to_x(px), to_y(yc), 0.5 * (b - a + 1) / (y_bottom - y_top) * (Y1 - Y0)))
+    rows.append(
+        (to_x(px), to_y(yc), 0.5 * (b - a + 1) / (y_bottom - y_top) * (Y1 - Y0))
+    )
 
 out = ROOT / "data/digitized/cryst_review_fig3c_standard_pf.csv"
 with out.open("w", newline="") as fh:
-    fh.write("# standard PF line of Fig. 3(c), Granasy et al. 2019; provenance: digitized\n")
-    fh.write(f"# axes box px: x {x_left}..{x_right} = {X0}..{X1}; y {y_bottom}..{y_top} = {Y0}..{Y1}; "
-             f"resolution {(X1 - X0) / (x_right - x_left):.2e} per px in x, "
-             f"{(Y1 - Y0) / (y_bottom - y_top):.3f} kT per px in y\n")
+    fh.write(
+        "# standard PF line of Fig. 3(c), Granasy et al. 2019; provenance: digitized\n"
+    )
+    fh.write(
+        f"# axes box px: x {x_left}..{x_right} = {X0}..{X1}; y {y_bottom}..{y_top} = {Y0}..{Y1}; "
+        f"resolution {(X1 - X0) / (x_right - x_left):.2e} per px in x, "
+        f"{(Y1 - Y0) / (y_bottom - y_top):.3f} kT per px in y\n"
+    )
     wr = csv.writer(fh)
     wr.writerow(["reduced_undercooling", "W_over_kT", "half_stroke_kT"])
     for r in rows:
         wr.writerow([f"{r[0]:.5f}", f"{r[1]:.3f}", f"{r[2]:.3f}"])
 print("box", x_left, x_right, y_top, y_bottom, "points", len(rows))
-xs = np.array([r[0] for r in rows]); ys = np.array([r[1] for r in rows])
+xs = np.array([r[0] for r in rows])
+ys = np.array([r[1] for r in rows])
 for x in (0.15, 0.175, 0.2, 0.225, 0.25, 0.275, 0.3):
     i = np.argmin(abs(xs - x))
     print(f"{x:.3f} -> x {xs[i]:.4f}  W/kT {ys[i]:.2f}")

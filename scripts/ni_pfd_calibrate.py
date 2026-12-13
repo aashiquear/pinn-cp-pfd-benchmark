@@ -42,6 +42,7 @@ G_c(l0) pairs with their failure strains and fracture descriptors.
 
 Usage: ni_pfd_calibrate.py CALIBRATE.i
 """
+
 from __future__ import annotations
 
 import csv
@@ -85,7 +86,11 @@ def run_case(base: Path, cdir: Path, values: dict[str, str], threads: int) -> di
     cdir.mkdir(parents=True, exist_ok=True)
     text = base.read_text()
     for m in re.finditer(r"^(\s*(\w+)\s*=\s*)(\.\.?/[^\s#]+)", base.read_text(), re.M):
-        text = text.replace(m.group(0), m.group(1) + os.path.relpath(_resolve(m.group(3), base), cdir), 1)
+        text = text.replace(
+            m.group(0),
+            m.group(1) + os.path.relpath(_resolve(m.group(3), base), cdir),
+            1,
+        )
     text = _set_keys(text, {"out_dir": ".", "threads": str(threads), **values})
     deck = cdir / "specimen.i"
     deck.write_text(text)
@@ -93,8 +98,20 @@ def run_case(base: Path, cdir: Path, values: dict[str, str], threads: int) -> di
     # fracture.json but is still done: its curve comes from the newest checkpoint)
     if not (cdir / "summary.json").exists():
         with (cdir / "pipeline.log").open("w") as fh:
-            subprocess.run([sys.executable, str(PIPE), str(deck), "deck", "run", "curve", "fracture"],
-                           check=False, stdout=fh, stderr=subprocess.STDOUT)
+            subprocess.run(
+                [
+                    sys.executable,
+                    str(PIPE),
+                    str(deck),
+                    "deck",
+                    "run",
+                    "curve",
+                    "fracture",
+                ],
+                check=False,
+                stdout=fh,
+                stderr=subprocess.STDOUT,
+            )
     if not (cdir / "summary.json").exists():
         return {"failed": True}
     out = json.loads((cdir / "summary.json").read_text())
@@ -103,7 +120,9 @@ def run_case(base: Path, cdir: Path, values: dict[str, str], threads: int) -> di
     return out
 
 
-def search(l0: float, guess: float, cal: dict, base: Path, out_root: Path, log: list[dict]) -> dict:
+def search(
+    l0: float, guess: float, cal: dict, base: Path, out_root: Path, log: list[dict]
+) -> dict:
     param = str(cal.get("search", "Gc"))
     if param not in ("Gc", "W_c"):
         raise SystemExit(f"search must be Gc or W_c, got {param!r}")
@@ -111,14 +130,18 @@ def search(l0: float, guess: float, cal: dict, base: Path, out_root: Path, log: 
     target = float(cal.get("target", 0.463))
     tol = float(cal.get("tolerance", 0.004))
     threads = int(cal.get("threads", 2))
-    pts: list[tuple[float, float | None]] = []      # (ln Gc, failure strain or None = no failure)
+    pts: list[
+        tuple[float, float | None]
+    ] = []  # (ln Gc, failure strain or None = no failure)
 
     def one(gc: float, it: int) -> dict:
         # ``gc`` is the searched value: G_c, or W_c with search = W_c
         t0 = time.time()
         if param == "Gc":
             cdir = out_root / f"l{l0:g}" / f"gc{gc:.4g}"
-            fixed = {k: str(cal[k]) for k in ("W_c", "zeta", "chi") if k in cal}   # the W_c stage: held per deck
+            fixed = {
+                k: str(cal[k]) for k in ("W_c", "zeta", "chi") if k in cal
+            }  # the W_c stage: held per deck
             values = {"l0": f"{l0:g}", "Gc": f"{gc:.4g}", **fixed}
         else:
             cdir = out_root / f"wc{gc:.4g}"
@@ -127,29 +150,49 @@ def search(l0: float, guess: float, cal: dict, base: Path, out_root: Path, log: 
         res = run_case(base, cdir, values, threads)
         fs = res.get("failure_gauge_strain")
         frac = res.get("fracture", {})
-        rec = {"l0": l0, "W_c": float(f"{gc:.4g}") if param == "W_c" else float(cal.get("W_c", 0.0)), "run": it,
-               "Gc": float(f"{gc:.4g}") if param == "Gc" else float(cal["Gc"]), "failure_strain": fs,
-               "final_gauge_strain": res.get("final_gauge_strain"), "run_died": bool(res.get("run_died")),
-               "failed_pipeline": bool(res.get("failed")), "location_fraction": frac.get("location_fraction"),
-               "angle_to_axis_deg": frac.get("angle_to_axis_deg"), "peak_eng_stress": res.get("peak_eng_stress"),
-               "wall_h": (time.time() - t0) / 3600.0, "dir": str(cdir), "note": ""}
+        rec = {
+            "l0": l0,
+            "W_c": float(f"{gc:.4g}") if param == "W_c" else float(cal.get("W_c", 0.0)),
+            "run": it,
+            "Gc": float(f"{gc:.4g}") if param == "Gc" else float(cal["Gc"]),
+            "failure_strain": fs,
+            "final_gauge_strain": res.get("final_gauge_strain"),
+            "run_died": bool(res.get("run_died")),
+            "failed_pipeline": bool(res.get("failed")),
+            "location_fraction": frac.get("location_fraction"),
+            "angle_to_axis_deg": frac.get("angle_to_axis_deg"),
+            "peak_eng_stress": res.get("peak_eng_stress"),
+            "wall_h": (time.time() - t0) / 3600.0,
+            "dir": str(cdir),
+            "note": "",
+        }
         with LOCK:
             log.append(rec)
-            print(time.strftime("%H:%M:%S"), {k: (round(v, 4) if isinstance(v, float) else v)
-                                              for k, v in rec.items() if k != "dir"}, flush=True)
+            print(
+                time.strftime("%H:%M:%S"),
+                {
+                    k: (round(v, 4) if isinstance(v, float) else v)
+                    for k, v in rec.items()
+                    if k != "dir"
+                },
+                flush=True,
+            )
         return rec
 
     def judge(rec: dict) -> str | None:
         """None when the run decides nothing; else 'low' (fails early), 'high' or 'hit'."""
         fs = rec["failure_strain"]
         if rec["failed_pipeline"]:
-            rec["note"] = "pipeline failed"; return None
+            rec["note"] = "pipeline failed"
+            return None
         if fs is None:
             # a run that ends before the target without separating (killed, or its
             # mechanics lost at the load collapse) decides nothing
             stop = rec["final_gauge_strain"]
             if stop is None or float(stop) < target - tol:
-                rec["note"] = f"ended at {float(stop or 0.0):.4f} before the target without separating"
+                rec["note"] = (
+                    f"ended at {float(stop or 0.0):.4f} before the target without separating"
+                )
                 return None
             return "high"
         if abs(fs - target) <= tol:
@@ -166,18 +209,38 @@ def search(l0: float, guess: float, cal: dict, base: Path, out_root: Path, log: 
         # decides nothing (2026-11-04: H.1 W_c 106.7 hit 0.5511 against 0.5489 and was
         # dropped because its partner W_c 87.3, judged first, stalled at 0.4505)
         verdicts = [judge(rec) for rec in recs]
-        recs = [rec for _v, rec in sorted(zip(verdicts, recs, strict=True),
-                                          key=lambda vr: vr[0] != "hit")]
+        recs = [
+            rec
+            for _v, rec in sorted(
+                zip(verdicts, recs, strict=True), key=lambda vr: vr[0] != "hit"
+            )
+        ]
         verdicts = sorted(verdicts, key=lambda v: v != "hit")
         for verdict, rec in zip(verdicts, recs, strict=True):
             if verdict is None:
                 return {"l0": l0, "Gc": None, "note": rec["note"], "dir": rec["dir"]}
             pts.append((math.log(rec[param]), rec["failure_strain"]))
             if rec["failure_strain"] is not None and (
-                    best is None or abs(rec["failure_strain"] - target) < abs(best["failure_strain"] - target)):
+                best is None
+                or abs(rec["failure_strain"] - target)
+                < abs(best["failure_strain"] - target)
+            ):
                 best = rec
             if verdict == "hit":
-                return {"l0": l0, **{k: rec[k] for k in ("Gc", "W_c", "failure_strain", "location_fraction", "angle_to_axis_deg", "dir")}}
+                return {
+                    "l0": l0,
+                    **{
+                        k: rec[k]
+                        for k in (
+                            "Gc",
+                            "W_c",
+                            "failure_strain",
+                            "location_fraction",
+                            "angle_to_axis_deg",
+                            "dir",
+                        )
+                    },
+                }
         if n_run >= int(cal.get("max_runs", 6)):
             break
         lows = [p for p in pts if p[1] is not None and p[1] < target]
@@ -197,9 +260,25 @@ def search(l0: float, guess: float, cal: dict, base: Path, out_root: Path, log: 
             x = hi[0] - outward
         recs = [one(math.exp(x), n_run)]
         n_run += 1
-    out = {"l0": l0, param: best[param] if best else None, "note": "run budget spent; closest run kept"}
+    out = {
+        "l0": l0,
+        param: best[param] if best else None,
+        "note": "run budget spent; closest run kept",
+    }
     if best:
-        out.update({k: best[k] for k in ("Gc", "W_c", "failure_strain", "location_fraction", "angle_to_axis_deg", "dir")})
+        out.update(
+            {
+                k: best[k]
+                for k in (
+                    "Gc",
+                    "W_c",
+                    "failure_strain",
+                    "location_fraction",
+                    "angle_to_axis_deg",
+                    "dir",
+                )
+            }
+        )
     return out
 
 
@@ -218,7 +297,12 @@ def main(argv):
         raise SystemExit(f"{key} needs one value per l0")
     log: list[dict] = []
     with ThreadPoolExecutor(max_workers=len(l0s)) as ex:
-        results = list(ex.map(lambda a: search(a[0], a[1], cal, base, out_root, log), zip(l0s, guesses, strict=True)))
+        results = list(
+            ex.map(
+                lambda a: search(a[0], a[1], cal, base, out_root, log),
+                zip(l0s, guesses, strict=True),
+            )
+        )
     with (out_root / "calibration.csv").open("w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(log[0]))
         w.writeheader()

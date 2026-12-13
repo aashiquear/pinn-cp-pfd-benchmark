@@ -27,6 +27,7 @@ rho0, ...). Stages:
 
 Usage: pfd_study.py STUDY.i prepare|run|collect|all
 """
+
 from __future__ import annotations
 
 import csv
@@ -104,14 +105,31 @@ def stage_prepare(cfg: dict, study: Path) -> list[Path]:
         # the case deck lives elsewhere, so every relative path is re-based.
         case_text = text
         for m in re.finditer(r"^(\s*(\w+)\s*=\s*)(\.\.?/[^\s#]+)", text, re.M):
-            case_text = case_text.replace(m.group(0), m.group(1) + os.path.relpath(_resolve(m.group(3), base), cdir), 1)
+            case_text = case_text.replace(
+                m.group(0),
+                m.group(1) + os.path.relpath(_resolve(m.group(3), base), cdir),
+                1,
+            )
         # override values that are relative paths are relative to the STUDY deck
-        kv_cased = {k: (os.path.relpath(_resolve(v, study), cdir) if str(v).startswith(("./", "../")) else v) for k, v in kv.items()}
+        kv_cased = {
+            k: (
+                os.path.relpath(_resolve(v, study), cdir)
+                if str(v).startswith(("./", "../"))
+                else v
+            )
+            for k, v in kv.items()
+        }
         case_text = _set_keys(case_text, {"out_dir": ".", **kv_cased})
         pipe = cdir / "pipeline.i"
         pipe.write_text(case_text)
-        (cdir / "case.json").write_text(json.dumps({"name": name, "params": kv, "base": str(base)}, indent=1))
-        subprocess.run([sys.executable, str(PIPE), str(pipe), "deck"], check=True, stdout=subprocess.DEVNULL)
+        (cdir / "case.json").write_text(
+            json.dumps({"name": name, "params": kv, "base": str(base)}, indent=1)
+        )
+        subprocess.run(
+            [sys.executable, str(PIPE), str(pipe), "deck"],
+            check=True,
+            stdout=subprocess.DEVNULL,
+        )
         pipes.append(pipe)
     print("prepared", len(pipes), "cases under", out_root)
     return pipes
@@ -121,12 +139,20 @@ def stage_run(cfg: dict, study: Path) -> None:
     st = cfg["study"]
     out_root = _resolve(str(st["out_root"]), study)
     n_conc = int(st.get("concurrent", 4))
-    todo = [out_root / name for name, _ in cases_of(cfg) if not (out_root / name / "solver" / "solver_history.csv").exists()]
+    todo = [
+        out_root / name
+        for name, _ in cases_of(cfg)
+        if not (out_root / name / "solver" / "solver_history.csv").exists()
+    ]
     running: list[tuple[Path, subprocess.Popen]] = []
     while todo or running:
         while todo and len(running) < n_conc:
             cdir = todo.pop(0)
-            proc = subprocess.Popen([sys.executable, str(PIPE), str(cdir / "pipeline.i"), "run"], stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+            proc = subprocess.Popen(
+                [sys.executable, str(PIPE), str(cdir / "pipeline.i"), "run"],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.STDOUT,
+            )
             running.append((cdir, proc))
             print(time.strftime("%H:%M:%S"), "started", cdir.name)
         time.sleep(20)
@@ -135,7 +161,13 @@ def stage_run(cfg: dict, study: Path) -> None:
             if proc.poll() is None:
                 still.append((cdir, proc))
             else:
-                print(time.strftime("%H:%M:%S"), "finished", cdir.name, "exit", proc.returncode)
+                print(
+                    time.strftime("%H:%M:%S"),
+                    "finished",
+                    cdir.name,
+                    "exit",
+                    proc.returncode,
+                )
         running = still
 
 
@@ -146,7 +178,9 @@ def _wall_seconds(log: Path) -> float:
     if len(stamps) < 2:
         return float("nan")
     f = "%Y-%m-%d %H:%M:%S"
-    return (datetime.strptime(stamps[-1], f) - datetime.strptime(stamps[0], f)).total_seconds()
+    return (
+        datetime.strptime(stamps[-1], f) - datetime.strptime(stamps[0], f)
+    ).total_seconds()
 
 
 def stage_collect(cfg: dict, study: Path) -> None:
@@ -158,18 +192,47 @@ def stage_collect(cfg: dict, study: Path) -> None:
         if not (cdir / "solver" / "solver_history.csv").exists():
             print("missing", cdir)
             continue
-        subprocess.run([sys.executable, str(PIPE), str(cdir / "pipeline.i"), "curve"], check=True, stdout=subprocess.DEVNULL)
+        subprocess.run(
+            [sys.executable, str(PIPE), str(cdir / "pipeline.i"), "curve"],
+            check=True,
+            stdout=subprocess.DEVNULL,
+        )
         frac = json.loads((cdir / "fracture.json").read_text())
-        rows.append({"case": name, **{f"param_{k}": v for k, v in kv.items()}, **{k: v for k, v in frac.items() if not isinstance(v, (list, dict))},
-                     "wall_s": _wall_seconds(cdir / "solver" / "pinnacle.log")})
-    keys = sorted({k for r in rows for k in r}, key=lambda k: (k != "case", not k.startswith("param_"), k))
+        rows.append(
+            {
+                "case": name,
+                **{f"param_{k}": v for k, v in kv.items()},
+                **{k: v for k, v in frac.items() if not isinstance(v, (list, dict))},
+                "wall_s": _wall_seconds(cdir / "solver" / "pinnacle.log"),
+            }
+        )
+    keys = sorted(
+        {k for r in rows for k in r},
+        key=lambda k: (k != "case", not k.startswith("param_"), k),
+    )
     path = out_root / f"{study.stem}_summary.csv"
     with path.open("w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=keys)
         w.writeheader()
         w.writerows(rows)
     for r in rows:
-        print({k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items() if k in ("case", "fracture_strain_node", "fracture_strain_element", "peak_eng_stress", "fracture_energy_MPa", "steps_converged", "newton_iterations", "wall_s")})
+        print(
+            {
+                k: (round(v, 4) if isinstance(v, float) else v)
+                for k, v in r.items()
+                if k
+                in (
+                    "case",
+                    "fracture_strain_node",
+                    "fracture_strain_element",
+                    "peak_eng_stress",
+                    "fracture_energy_MPa",
+                    "steps_converged",
+                    "newton_iterations",
+                    "wall_s",
+                )
+            }
+        )
     print("wrote", path)
 
 
@@ -181,7 +244,9 @@ def main(argv):
     cfg = read_study(study)
     stages = ["prepare", "run", "collect"] if argv[2] == "all" else [argv[2]]
     for s in stages:
-        {"prepare": stage_prepare, "run": stage_run, "collect": stage_collect}[s](cfg, study)
+        {"prepare": stage_prepare, "run": stage_run, "collect": stage_collect}[s](
+            cfg, study
+        )
     return 0
 
 

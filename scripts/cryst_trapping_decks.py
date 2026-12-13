@@ -4,6 +4,7 @@ from partitioning to diffusionless (solute-trapping) growth with rising supersat
 
 Usage: python3 scripts/cryst_trapping_decks.py S=<S,...> [cells=3000] [steps=40000]
 """
+
 from __future__ import annotations
 
 import sys
@@ -157,9 +158,19 @@ def main() -> None:
     for s in [float(v) for v in opts["S"].split(",")]:
         c_inf = C_L - s * (C_L - C_S)
         name = f"e1_planar_s{s:g}_fem"
-        (OUT / f"{name}.i").write_text(TEMPLATE.format(S=s, c_inf=c_inf, cells=cells, steps=steps, name=name,
-                                                       length=cells * DX, c_s=C_S, dc=c_inf - C_S,
-                                                       snap=max(1, steps // 20)))
+        (OUT / f"{name}.i").write_text(
+            TEMPLATE.format(
+                S=s,
+                c_inf=c_inf,
+                cells=cells,
+                steps=steps,
+                name=name,
+                length=cells * DX,
+                c_s=C_S,
+                dc=c_inf - C_S,
+                snap=max(1, steps // 20),
+            )
+        )
         print(name)
 
 

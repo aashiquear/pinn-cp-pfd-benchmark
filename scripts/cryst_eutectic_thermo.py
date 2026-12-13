@@ -17,6 +17,7 @@ Dimensionless form used by the decks: length xi = 1 nm, time xi^2/D_L, energy de
 Usage: python3 scripts/cryst_eutectic_thermo.py [T ...]    (prints the phase diagram points and
 the dimensionless groups at the given temperatures; default 900 K)
 """
+
 from __future__ import annotations
 
 import sys
@@ -40,8 +41,16 @@ def omega(t: float, phase: str) -> float:
 
 
 def g(c, t: float, phase: str):
-    base = 0.0 if phase == "L" else (1 - c) * H_A * (t - T_A) / T_A + c * H_B * (t - T_B) / T_B
-    return base + omega(t, phase) * c * (1 - c) + R * t * (c * np.log(c) + (1 - c) * np.log(1 - c))
+    base = (
+        0.0
+        if phase == "L"
+        else (1 - c) * H_A * (t - T_A) / T_A + c * H_B * (t - T_B) / T_B
+    )
+    return (
+        base
+        + omega(t, phase) * c * (1 - c)
+        + R * t * (c * np.log(c) + (1 - c) * np.log(1 - c))
+    )
 
 
 def dg(c, t: float, phase: str):
@@ -55,9 +64,12 @@ def eutectic() -> tuple[float, float, float, float]:
     def eqs(x):
         ca, cb, cl, t = x
         mu = dg(cl, t, "L")
-        return [dg(ca, t, "S") - mu, dg(cb, t, "S") - mu,
-                g(ca, t, "S") - ca * mu - (g(cl, t, "L") - cl * mu),
-                g(cb, t, "S") - cb * mu - (g(cl, t, "L") - cl * mu)]
+        return [
+            dg(ca, t, "S") - mu,
+            dg(cb, t, "S") - mu,
+            g(ca, t, "S") - ca * mu - (g(cl, t, "L") - cl * mu),
+            g(cb, t, "S") - cb * mu - (g(cl, t, "L") - cl * mu),
+        ]
 
     return tuple(fsolve(eqs, [0.15, 0.85, 0.35, 1055.0], xtol=1e-13))  # type: ignore[return-value]
 
@@ -67,8 +79,10 @@ def solid_solvus(t: float) -> tuple[float, float]:
 
     def eqs(x):
         ca, cb = x
-        return [dg(ca, t, "S") - dg(cb, t, "S"),
-                g(ca, t, "S") - ca * dg(ca, t, "S") - (g(cb, t, "S") - cb * dg(cb, t, "S"))]
+        return [
+            dg(ca, t, "S") - dg(cb, t, "S"),
+            g(ca, t, "S") - ca * dg(ca, t, "S") - (g(cb, t, "S") - cb * dg(cb, t, "S")),
+        ]
 
     ca, cb = fsolve(eqs, [0.05, 0.95], xtol=1e-13)
     return float(ca), float(cb)
@@ -77,9 +91,13 @@ def solid_solvus(t: float) -> tuple[float, float]:
 def groups(t: float) -> dict[str, float]:
     """Dimensionless groups of the decks at temperature T."""
     scale = R * t / V_M  # J/m^3
-    delta_a = D1090 / (2.0 * np.log(9.0) * np.sqrt(2.0))  # 10-90 % width = 2 ln 9 sqrt(2) delta
+    delta_a = D1090 / (
+        2.0 * np.log(9.0) * np.sqrt(2.0)
+    )  # 10-90 % width = 2 ln 9 sqrt(2) delta
     eps2_t = 6.0 * np.sqrt(2.0) * GAMMA_A * delta_a * t / T_A  # J/m
-    delta_b = delta_a * (GAMMA_A / T_A) / (GAMMA_B / T_B)  # the same eps^2 for both components
+    delta_b = (
+        delta_a * (GAMMA_A / T_A) / (GAMMA_B / T_B)
+    )  # the same eps^2 for both components
     ca, cb = solid_solvus(t)
     kappa_phi = eps2_t / scale / XI**2
     return {
@@ -102,8 +120,10 @@ def groups(t: float) -> dict[str, float]:
 
 def main() -> None:
     ca, cb, ce, te = eutectic()
-    print(f"eutectic: T_E = {te:.2f} K, c_E = {ce:.4f}, c_alpha = {ca:.4f}, c_beta = {cb:.4f} "
-          "(papers: 1055.5 K, 0.35)")
+    print(
+        f"eutectic: T_E = {te:.2f} K, c_E = {ce:.4f}, c_alpha = {ca:.4f}, c_beta = {cb:.4f} "
+        "(papers: 1055.5 K, 0.35)"
+    )
     for t in [float(a) for a in sys.argv[1:]] or [900.0]:
         print(" ".join(f"{k}={v:.6g}" for k, v in groups(t).items()))
 

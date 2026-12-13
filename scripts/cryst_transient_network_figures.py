@@ -12,6 +12,7 @@ int phi 4 pi r^2 dr (A5, nm^3). PINN: at the slab ends (summary.json) and, for s
 every step through the hybrid run's `predictor_mass`. Front velocity (A2): slope of the
 amount over t >= 2. Newton iterations: sum over the steps, FE march against the hybrid.
 """
+
 from __future__ import annotations
 
 import csv
@@ -63,9 +64,17 @@ def amount_of(x: np.ndarray, u: np.ndarray, radial: bool) -> float:
     return float(np.trapezoid(u * w, x))
 
 
-def case_figure(cases: list[tuple[str, str]], radial: bool, out: str, rows: list[dict]) -> None:
-    fig, axes = plt.subplots(len(cases), 3, figsize=(12.0, 3.3 * len(cases)), squeeze=False)
-    unit = r"solid volume $\int\phi\,4\pi r^2dr$ (nm$^3$)" if radial else r"solid length $\int\phi\,dx$ (nm)"
+def case_figure(
+    cases: list[tuple[str, str]], radial: bool, out: str, rows: list[dict]
+) -> None:
+    fig, axes = plt.subplots(
+        len(cases), 3, figsize=(12.0, 3.3 * len(cases)), squeeze=False
+    )
+    unit = (
+        r"solid volume $\int\phi\,4\pi r^2dr$ (nm$^3$)"
+        if radial
+        else r"solid length $\int\phi\,dx$ (nm)"
+    )
     for i, (case, label) in enumerate(cases):
         fe = history(f"{case}_window_fem")
         hyb = history(f"{case}_hybrid_seed0")
@@ -73,27 +82,61 @@ def case_figure(cases: list[tuple[str, str]], radial: bool, out: str, rows: list
         if fe is not None:
             ax.plot(fe["t"], fe["mass"], color="black", lw=1.4, label="FE")
         if hyb is not None and "predictor_mass" in hyb.dtype.names:
-            ax.plot(hyb["t"], hyb["predictor_mass"], color=SEED_COLORS[0], lw=1.0, ls="--",
-                    label="PINN, seed 0 (every step)")
+            ax.plot(
+                hyb["t"],
+                hyb["predictor_mass"],
+                color=SEED_COLORS[0],
+                lw=1.0,
+                ls="--",
+                label="PINN, seed 0 (every step)",
+            )
         for seed, color in enumerate(SEED_COLORS):
             pts = slab_amounts(f"{case}_pinn_seed{seed}")
             if pts is None:
                 continue
-            ax.plot(pts[:, 0], pts[:, 1], "o", ms=4, mfc="none", color=color, label=f"PINN, seed {seed} (slab ends)")
-            entry = {"case": case, "route": "PINN", "seed": seed, "amount_end": pts[-1, 1],
-                     "amount_end_fe": float(fe["mass"][-1]) if fe is not None else "",
-                     "velocity": "", "velocity_rel_error": "", "newton_total": "", "pred_rms_mean": "", "pred_rms_max": ""}
+            ax.plot(
+                pts[:, 0],
+                pts[:, 1],
+                "o",
+                ms=4,
+                mfc="none",
+                color=color,
+                label=f"PINN, seed {seed} (slab ends)",
+            )
+            entry = {
+                "case": case,
+                "route": "PINN",
+                "seed": seed,
+                "amount_end": pts[-1, 1],
+                "amount_end_fe": float(fe["mass"][-1]) if fe is not None else "",
+                "velocity": "",
+                "velocity_rel_error": "",
+                "newton_total": "",
+                "pred_rms_mean": "",
+                "pred_rms_max": "",
+            }
             if not radial:
                 sel = pts[:, 0] >= 2.0
                 v = float(np.polyfit(pts[sel, 0], pts[sel, 1], 1)[0])
                 entry.update(velocity=v, velocity_rel_error=v / V_REF - 1.0)
             rows.append(entry)
-        ax.set_xlabel(r"$t\,M_\phi$ (GPa$^{-1}$)"); ax.set_ylabel(unit); ax.set_title(label, fontsize=9)
+        ax.set_xlabel(r"$t\,M_\phi$ (GPa$^{-1}$)")
+        ax.set_ylabel(unit)
+        ax.set_title(label, fontsize=9)
         ax.legend(fontsize=7, frameon=False)
         if fe is not None:
-            entry = {"case": case, "route": "FE", "seed": "", "amount_end": float(fe["mass"][-1]), "amount_end_fe": "",
-                     "velocity": "", "velocity_rel_error": "", "newton_total": int(fe["newton_iters"].sum()),
-                     "pred_rms_mean": "", "pred_rms_max": ""}
+            entry = {
+                "case": case,
+                "route": "FE",
+                "seed": "",
+                "amount_end": float(fe["mass"][-1]),
+                "amount_end_fe": "",
+                "velocity": "",
+                "velocity_rel_error": "",
+                "newton_total": int(fe["newton_iters"].sum()),
+                "pred_rms_mean": "",
+                "pred_rms_max": "",
+            }
             if not radial:
                 sel = fe["t"] >= 2.0
                 v = float(np.polyfit(fe["t"][sel], fe["mass"][sel], 1)[0])
@@ -101,28 +144,56 @@ def case_figure(cases: list[tuple[str, str]], radial: bool, out: str, rows: list
             rows.append(entry)
         ax = axes[i, 1]
         if fe is not None:
-            ax.plot(fe["t"], fe["newton_iters"], color="black", lw=2.2, label=f"FE ({int(fe['newton_iters'].sum())} in total)")
+            ax.plot(
+                fe["t"],
+                fe["newton_iters"],
+                color="black",
+                lw=2.2,
+                label=f"FE ({int(fe['newton_iters'].sum())} in total)",
+            )
         if hyb is not None:
-            ax.plot(hyb["t"], hyb["newton_iters"], color=SEED_COLORS[0], lw=1.0,
-                    label=f"PINN+FEM ({int(hyb['newton_iters'].sum())} in total)")
+            ax.plot(
+                hyb["t"],
+                hyb["newton_iters"],
+                color=SEED_COLORS[0],
+                lw=1.0,
+                label=f"PINN+FEM ({int(hyb['newton_iters'].sum())} in total)",
+            )
             twin = ax.twinx()
             twin.semilogy(hyb["t"], hyb["predictor_rms"], color="0.55", lw=0.8)
             twin.set_ylabel("rms distance of the prediction (grey)")
-            entry = {"case": case, "route": "PINN+FEM", "seed": 0, "amount_end": float(hyb["mass"][-1]),
-                     "amount_end_fe": float(fe["mass"][-1]) if fe is not None else "", "velocity": "", "velocity_rel_error": "",
-                     "newton_total": int(hyb["newton_iters"].sum()), "pred_rms_mean": float(hyb["predictor_rms"].mean()),
-                     "pred_rms_max": float(hyb["predictor_rms"].max())}
+            entry = {
+                "case": case,
+                "route": "PINN+FEM",
+                "seed": 0,
+                "amount_end": float(hyb["mass"][-1]),
+                "amount_end_fe": float(fe["mass"][-1]) if fe is not None else "",
+                "velocity": "",
+                "velocity_rel_error": "",
+                "newton_total": int(hyb["newton_iters"].sum()),
+                "pred_rms_mean": float(hyb["predictor_rms"].mean()),
+                "pred_rms_max": float(hyb["predictor_rms"].max()),
+            }
             if not radial:
                 sel = hyb["t"] >= 2.0
                 v = float(np.polyfit(hyb["t"][sel], hyb["mass"][sel], 1)[0])
                 entry.update(velocity=v, velocity_rel_error=v / V_REF - 1.0)
                 vp = float(np.polyfit(hyb["t"][sel], hyb["predictor_mass"][sel], 1)[0])
-                rows.append({**entry, "route": "PINN (seed 0, every step)", "velocity": vp,
-                             "velocity_rel_error": vp / V_REF - 1.0, "newton_total": "",
-                             "amount_end": float(hyb["predictor_mass"][-1])})
+                rows.append(
+                    {
+                        **entry,
+                        "route": "PINN (seed 0, every step)",
+                        "velocity": vp,
+                        "velocity_rel_error": vp / V_REF - 1.0,
+                        "newton_total": "",
+                        "amount_end": float(hyb["predictor_mass"][-1]),
+                    }
+                )
             rows.append(entry)
-        ax.set_xlabel(r"$t\,M_\phi$ (GPa$^{-1}$)"); ax.set_ylabel("Newton iterations per step")
-        ax.set_ylim(0, None); ax.legend(fontsize=7, frameon=False, loc="lower left")
+        ax.set_xlabel(r"$t\,M_\phi$ (GPa$^{-1}$)")
+        ax.set_ylabel("Newton iterations per step")
+        ax.set_ylim(0, None)
+        ax.legend(fontsize=7, frameon=False, loc="lower left")
         ax = axes[i, 2]
         if (RES / f"{case}_window_fem/fields.vtk").exists():
             x, u = final_profile(f"{case}_window_fem", radial)
@@ -133,9 +204,16 @@ def case_figure(cases: list[tuple[str, str]], radial: bool, out: str, rows: list
             m = read_vtk(hyb_file)
             if "field_phi_pinn" in m["point"]:
                 order = np.argsort(m["nodes"][:, 0])
-                ax.plot(m["nodes"][order, 0], np.asarray(m["point"]["field_phi_pinn"])[order],
-                        color=SEED_COLORS[0], lw=1.0, ls="--", label="PINN, seed 0")
-        ax.set_xlabel(r"$r$ (nm)" if radial else r"$x$ (nm)"); ax.set_ylabel(r"$\phi$ at the end of the horizon")
+                ax.plot(
+                    m["nodes"][order, 0],
+                    np.asarray(m["point"]["field_phi_pinn"])[order],
+                    color=SEED_COLORS[0],
+                    lw=1.0,
+                    ls="--",
+                    label="PINN, seed 0",
+                )
+        ax.set_xlabel(r"$r$ (nm)" if radial else r"$x$ (nm)")
+        ax.set_ylabel(r"$\phi$ at the end of the horizon")
         ax.legend(fontsize=7, frameon=False)
     fig.tight_layout()
     fig.savefig(FIG / out, bbox_inches="tight")
@@ -144,17 +222,42 @@ def case_figure(cases: list[tuple[str, str]], radial: bool, out: str, rows: list
 
 
 def main() -> None:
-    plt.rcParams.update({"font.size": 9, "savefig.dpi": 200, "axes.linewidth": 0.8, "mathtext.fontset": "cm"})
+    plt.rcParams.update(
+        {
+            "font.size": 9,
+            "savefig.dpi": 200,
+            "axes.linewidth": 0.8,
+            "mathtext.fontset": "cm",
+        }
+    )
     rows: list[dict] = []
-    case_figure([("a2_front_velocity_standard", "A2: front, $\\Delta T/T_f = 0.20$")], False, "a2_network.png", rows)
-    case_figure([("a5_seed_subcritical", "A5: seed of 0.9 critical radii"),
-                 ("a5_seed_supercritical", "A5: seed of 1.1 critical radii")], True, "a5_network.png", rows)
+    case_figure(
+        [("a2_front_velocity_standard", "A2: front, $\\Delta T/T_f = 0.20$")],
+        False,
+        "a2_network.png",
+        rows,
+    )
+    case_figure(
+        [
+            ("a5_seed_subcritical", "A5: seed of 0.9 critical radii"),
+            ("a5_seed_supercritical", "A5: seed of 1.1 critical radii"),
+        ],
+        True,
+        "a5_network.png",
+        rows,
+    )
     if rows:
         with (RES / "network_transient_table.csv").open("w", newline="") as fh:
             wr = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
-            wr.writeheader(); wr.writerows(rows)
+            wr.writeheader()
+            wr.writerows(rows)
         for r in rows:
-            print(" ".join(f"{k}={v:.5g}" if isinstance(v, float) else f"{k}={v}" for k, v in r.items()))
+            print(
+                " ".join(
+                    f"{k}={v:.5g}" if isinstance(v, float) else f"{k}={v}"
+                    for k, v in r.items()
+                )
+            )
 
 
 if __name__ == "__main__":

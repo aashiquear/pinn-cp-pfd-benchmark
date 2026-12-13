@@ -40,7 +40,11 @@ Z_ORIGIN = -759.591  # um; z = 0 is nominally the top of the plate
 
 
 def main() -> None:
-    root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("/mnt/extended/projects/ambench-data")
+    root = (
+        Path(sys.argv[1])
+        if len(sys.argv) > 1
+        else Path("/mnt/extended/projects/ambench-data")
+    )
     with h5py.File(root / STACK, "r") as handle:
         image = handle["DataContainers/ImageDataContainer/CellData/ImageData"][..., 0]
     z = Z_ORIGIN + (np.arange(image.shape[0]) + 0.5) * VOXEL
@@ -53,7 +57,11 @@ def main() -> None:
         void = sample & ~metal
         label, count = ndimage.label(void)
         sizes = np.bincount(label.ravel())[1:]
-        heights = ndimage.center_of_mass(void, label, np.arange(1, count + 1)) if count else []
+        heights = (
+            ndimage.center_of_mass(void, label, np.arange(1, count + 1))
+            if count
+            else []
+        )
         centre = np.array(heights).reshape(-1, 3)
         height = Z_ORIGIN + (centre[:, 0] + 0.5) * VOXEL
         for region, mask, chosen in (
@@ -73,8 +81,12 @@ def main() -> None:
                         "sample_volume_mm3": f"{sample_volume * 1e-9:.4f}",
                         "pores": int(keep.sum()),
                         "porosity_pct": f"{100.0 * pore_volume / sample_volume:.5f}",
-                        "largest_diameter_um": f"{diameters.max():.1f}" if keep.any() else "",
-                        "median_diameter_um": f"{np.median(diameters):.1f}" if keep.any() else "",
+                        "largest_diameter_um": f"{diameters.max():.1f}"
+                        if keep.any()
+                        else "",
+                        "median_diameter_um": f"{np.median(diameters):.1f}"
+                        if keep.any()
+                        else "",
                     }
                 )
                 print(rows[-1])
@@ -93,7 +105,10 @@ def main() -> None:
         "# {name}: enclosed voids of the X-ray tomography of NIST AM Bench 2022 (mds2-2767, leg 9 of build B8,\n"
         "# voxels of 2.0025 um); provenance: derived by scripts/lpbf_xrct_porosity.py from the NIST record\n"
     )
-    for name, table in (("k5_xrct_porosity.csv", rows), ("k5_xrct_pores.csv", pores_out)):
+    for name, table in (
+        ("k5_xrct_porosity.csv", rows),
+        ("k5_xrct_pores.csv", pores_out),
+    ):
         path = REPO / "data/lpbf/in718" / name
         with open(path, "w", newline="", encoding="utf-8") as fh:
             fh.write(head.format(name=name))

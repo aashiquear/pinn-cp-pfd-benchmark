@@ -10,6 +10,7 @@ Usage: python3 scripts/cryst_quaternion_decks.py <case> n=<cells per edge> [step
   case = dendrites   several seeds of random orientation, cubic kinetic anisotropy (paper Fig. 2)
          spherulite  one seed, reduced orientational mobility, large driving force (paper Fig. 4)
 """
+
 from __future__ import annotations
 
 import sys
@@ -234,37 +235,78 @@ def main() -> None:
     backend = opts.get("backend", "torch")
     half = n * DX / 2
     if case == "dendrites":
-        s, chi, gamma = float(opts.get("S", 0.78)), float(opts.get("chi", 360)), float(opts.get("gamma", 0.2))
+        s, chi, gamma = (
+            float(opts.get("S", 0.78)),
+            float(opts.get("chi", 360)),
+            float(opts.get("gamma", 0.2)),
+        )
         k = int(opts.get("seeds", 4))
         rng = np.random.default_rng(7)
         # well-separated seeds: corners of a tetrahedron-like set, jittered
-        base = np.array([[-1, -1, -1], [1, 1, -1], [1, -1, 1], [-1, 1, 1], [0, 0, 0], [1, 1, 1], [-1, -1, 1], [1, -1, -1]])
-        centers = (base[:k] * 0.25 * 2 * half + rng.uniform(-0.03, 0.03, (k, 3)) * 2 * half)
+        base = np.array(
+            [
+                [-1, -1, -1],
+                [1, 1, -1],
+                [1, -1, 1],
+                [-1, 1, 1],
+                [0, 0, 0],
+                [1, 1, 1],
+                [-1, -1, 1],
+                [1, -1, -1],
+            ]
+        )
+        centers = (
+            base[:k] * 0.25 * 2 * half + rng.uniform(-0.03, 0.03, (k, 3)) * 2 * half
+        )
         title = f"growth of {k} dendritic crystals of random orientation in three dimensions,"
-        expected = ("Each seed grows into a dendrite with six primary arms along the <100> directions of its own "
-                    "lattice; the arms of different crystals point in unrelated directions (compare Fig. 2).")
+        expected = (
+            "Each seed grows into a dendrite with six primary arms along the <100> directions of its own "
+            "lattice; the arms of different crystals point in unrelated directions (compare Fig. 2)."
+        )
         s_paper = "0.78 for dendrites"
         steps = int(opts.get("steps", 1500))
     elif case == "spherulite":
-        s, chi, gamma = float(opts.get("S", 1.0)), float(opts.get("chi", 108)), float(opts.get("gamma", 0.2))
+        s, chi, gamma = (
+            float(opts.get("S", 1.0)),
+            float(opts.get("chi", 108)),
+            float(opts.get("gamma", 0.2)),
+        )
         centers = np.zeros((1, 3))
         k = 1
         title = "a polycrystalline spherulite in three dimensions by growth front nucleation,"
-        expected = ("With the orientational mobility reduced, the front cannot order the orientation: new grains "
-                    "form at the front and the crystal is a compact, nearly spherical polycrystal (compare Fig. 4).")
+        expected = (
+            "With the orientational mobility reduced, the front cannot order the orientation: new grains "
+            "form at the front and the crystal is a compact, nearly spherical polycrystal (compare Fig. 4)."
+        )
         s_paper = "1.0 for spherulites"
         steps = int(opts.get("steps", 500))
     else:
         raise SystemExit("case must be 'dendrites' or 'spherulite'")
-    terms = [f"0.5*(1+tanh((sqrt((x-({cx:.5f}))**2+(y-({cy:.5f}))**2+(z-({cz:.5f}))**2)-0.05)/0.0280149))"
-             for cx, cy, cz in centers]
+    terms = [
+        f"0.5*(1+tanh((sqrt((x-({cx:.5f}))**2+(y-({cy:.5f}))**2+(z-({cz:.5f}))**2)-0.05)/0.0280149))"
+        for cx, cy, cz in centers
+    ]
     name = f"f4_{case}_n{n}_s{s:g}_chi{chi:g}_g{gamma:g}_fem"
-    text = TEMPLATE.format(title=title, n=n, S=s, S_paper=s_paper, gamma=gamma, steps=steps,
-                           snap=max(1, steps // 10), expected=expected, backend=backend,
-                           gpu="true" if backend == "torch" else "false", name=name, half=half,
-                           phi_expr="*".join(terms), c_s=C_S, dc=(1 - s) * (C_L - C_S),
-                           centers=" ".join(f"{v:.5f}" for v in centers.ravel()),
-                           noise=0.0025 / (DT * 0.1764), chi=chi)
+    text = TEMPLATE.format(
+        title=title,
+        n=n,
+        S=s,
+        S_paper=s_paper,
+        gamma=gamma,
+        steps=steps,
+        snap=max(1, steps // 10),
+        expected=expected,
+        backend=backend,
+        gpu="true" if backend == "torch" else "false",
+        name=name,
+        half=half,
+        phi_expr="*".join(terms),
+        c_s=C_S,
+        dc=(1 - s) * (C_L - C_S),
+        centers=" ".join(f"{v:.5f}" for v in centers.ravel()),
+        noise=0.0025 / (DT * 0.1764),
+        chi=chi,
+    )
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / f"{name}.i").write_text(text)
     print(name)

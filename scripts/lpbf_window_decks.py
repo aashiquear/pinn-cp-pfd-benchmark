@@ -41,30 +41,220 @@ UM = 1.0e-6
 
 # name: power W, speed mm/s, hatch um, layer um, rotation deg, plate um, model, packing, what
 CASES = {
-    "c_power200": (200, 960, 110, 40, 90, 200, "conduction", 1.0, "4.8 reference: conduction patch at the 200 W point"),
-    "f_power200_dense": (200, 960, 110, 40, 90, 200, "free_surface", 1.0, "4.8: powder laid as dense material, to compare with c_power200"),
-    "f_power200": (200, 960, 110, 40, 90, 200, "free_surface", 0.6, "4.8: powder at a packing of 0.6"),
-    "f_watring_bc1": (168, 1475, 100, 30, 67, 200, "free_surface", 0.6, "4.2: Watring 2020 BC1, measured lack of fusion 6.62 %"),
-    "f_liu_s1": (210, 1200, 100, 40, 67, 200, "free_surface", 0.6, "4.2: Liu 2023 S1, measured 3.46 %"),
-    "f_sharma_19": (180, 960, 110, 40, 67, 200, "free_surface", 0.6, "4.2: Sharma 2024 #19, measured 3.0 %"),
-    "f_hatch170": (285, 960, 170, 40, 90, 200, "free_surface", 0.6, "patch of the note that lost its powder"),
-    "f_speed1400": (285, 1400, 110, 40, 90, 200, "free_surface", 0.6, "patch of the note that lost its powder"),
-    "f_c09": (240, 1400, 110, 40, 67, 200, "free_surface", 0.6, "patch of the note that lost its powder"),
-    "f_c11_keyhole": (240, 300, 110, 40, 67, 400, "free_surface", 0.6, "4.9, 4.5: non-finite at 12.35 ms in the note; measured density 92.9 %"),
-    "f_c14_keyhole": (400, 300, 110, 40, 67, 400, "free_surface", 0.6, "4.9, 4.5: non-finite at 14.95 ms; measured density 94.8 %"),
-    "f_c19_keyhole": (400, 520, 110, 40, 67, 400, "free_surface", 0.6, "4.9, 4.5: non-finite at 12.27 ms; measured density 97.7 %"),
+    "c_power200": (
+        200,
+        960,
+        110,
+        40,
+        90,
+        200,
+        "conduction",
+        1.0,
+        "4.8 reference: conduction patch at the 200 W point",
+    ),
+    "f_power200_dense": (
+        200,
+        960,
+        110,
+        40,
+        90,
+        200,
+        "free_surface",
+        1.0,
+        "4.8: powder laid as dense material, to compare with c_power200",
+    ),
+    "f_power200": (
+        200,
+        960,
+        110,
+        40,
+        90,
+        200,
+        "free_surface",
+        0.6,
+        "4.8: powder at a packing of 0.6",
+    ),
+    "f_watring_bc1": (
+        168,
+        1475,
+        100,
+        30,
+        67,
+        200,
+        "free_surface",
+        0.6,
+        "4.2: Watring 2020 BC1, measured lack of fusion 6.62 %",
+    ),
+    "f_liu_s1": (
+        210,
+        1200,
+        100,
+        40,
+        67,
+        200,
+        "free_surface",
+        0.6,
+        "4.2: Liu 2023 S1, measured 3.46 %",
+    ),
+    "f_sharma_19": (
+        180,
+        960,
+        110,
+        40,
+        67,
+        200,
+        "free_surface",
+        0.6,
+        "4.2: Sharma 2024 #19, measured 3.0 %",
+    ),
+    "f_hatch170": (
+        285,
+        960,
+        170,
+        40,
+        90,
+        200,
+        "free_surface",
+        0.6,
+        "patch of the note that lost its powder",
+    ),
+    "f_speed1400": (
+        285,
+        1400,
+        110,
+        40,
+        90,
+        200,
+        "free_surface",
+        0.6,
+        "patch of the note that lost its powder",
+    ),
+    "f_c09": (
+        240,
+        1400,
+        110,
+        40,
+        67,
+        200,
+        "free_surface",
+        0.6,
+        "patch of the note that lost its powder",
+    ),
+    "f_c11_keyhole": (
+        240,
+        300,
+        110,
+        40,
+        67,
+        400,
+        "free_surface",
+        0.6,
+        "4.9, 4.5: non-finite at 12.35 ms in the note; measured density 92.9 %",
+    ),
+    "f_c14_keyhole": (
+        400,
+        300,
+        110,
+        40,
+        67,
+        400,
+        "free_surface",
+        0.6,
+        "4.9, 4.5: non-finite at 14.95 ms; measured density 94.8 %",
+    ),
+    "f_c19_keyhole": (
+        400,
+        520,
+        110,
+        40,
+        67,
+        400,
+        "free_surface",
+        0.6,
+        "4.9, 4.5: non-finite at 12.27 ms; measured density 97.7 %",
+    ),
 }
 
 
 # name: power W, speed mm/s, hatch um, layer um, rotation deg, model, packing, reset K, what
 NEXT = {
-    "f_c11_keyhole_deep": (240, 300, 110, 40, 67, "free_surface", 0.6, None, "4.5: keyhole patch, measured density 92.9 %; plate sized to the pool"),
-    "f_c14_keyhole_deep": (400, 300, 110, 40, 67, "free_surface", 0.6, None, "4.5: keyhole patch, measured density 94.8 %; plate sized to the pool"),
-    "f_c19_keyhole_deep": (400, 520, 110, 40, 67, "free_surface", 0.6, None, "4.5: keyhole patch, measured density 97.7 %; plate sized to the pool"),
-    "f_speed600_deep": (285, 600, 110, 40, 90, "free_surface", 0.6, None, "pool reached the bottom of the 200 um plate; plate sized to the pool"),
-    "f_amb_deep": (285, 960, 110, 40, 90, "free_surface", 0.6, None, "reference point on the sized plate, to compare the cooling rates and grains with the run on the 200 um plate"),
-    "r_power200_noreset": (200, 960, 110, 40, 90, "conduction", 1.0, None, "4.3: the layer reset isolated, without it"),
-    "r_power200_reset": (200, 960, 110, 40, 90, "conduction", 1.0, 353.15, "4.3: the layer reset isolated, block at 353.15 K at each new layer"),
+    "f_c11_keyhole_deep": (
+        240,
+        300,
+        110,
+        40,
+        67,
+        "free_surface",
+        0.6,
+        None,
+        "4.5: keyhole patch, measured density 92.9 %; plate sized to the pool",
+    ),
+    "f_c14_keyhole_deep": (
+        400,
+        300,
+        110,
+        40,
+        67,
+        "free_surface",
+        0.6,
+        None,
+        "4.5: keyhole patch, measured density 94.8 %; plate sized to the pool",
+    ),
+    "f_c19_keyhole_deep": (
+        400,
+        520,
+        110,
+        40,
+        67,
+        "free_surface",
+        0.6,
+        None,
+        "4.5: keyhole patch, measured density 97.7 %; plate sized to the pool",
+    ),
+    "f_speed600_deep": (
+        285,
+        600,
+        110,
+        40,
+        90,
+        "free_surface",
+        0.6,
+        None,
+        "pool reached the bottom of the 200 um plate; plate sized to the pool",
+    ),
+    "f_amb_deep": (
+        285,
+        960,
+        110,
+        40,
+        90,
+        "free_surface",
+        0.6,
+        None,
+        "reference point on the sized plate, to compare the cooling rates and grains with the run on the 200 um plate",
+    ),
+    "r_power200_noreset": (
+        200,
+        960,
+        110,
+        40,
+        90,
+        "conduction",
+        1.0,
+        None,
+        "4.3: the layer reset isolated, without it",
+    ),
+    "r_power200_reset": (
+        200,
+        960,
+        110,
+        40,
+        90,
+        "conduction",
+        1.0,
+        353.15,
+        "4.3: the layer reset isolated, block at 353.15 K at each new layer",
+    ),
 }
 NEXT_OUT = REPO / "decks/lpbf/in718/window_next"
 NEXT_RESULTS = "../../../../results/lpbf/in718/window_next"
@@ -99,7 +289,17 @@ def write_next() -> None:
         "| deck | elements | plate (um) | case |",
         "|---|---|---|---|",
     ]
-    for name, (power, speed, hatch, layer, rotation, model, packing, reset, what) in NEXT.items():
+    for name, (
+        power,
+        speed,
+        hatch,
+        layer,
+        rotation,
+        model,
+        packing,
+        reset,
+        what,
+    ) in NEXT.items():
         free = model == "free_surface"
         text = patch_deck(
             float(power),
@@ -125,7 +325,9 @@ def write_next() -> None:
         size = deck_summary(text)
         plate = float(text.split("substrate_top")[1].split("=")[1].split()[0]) * 1.0e6
         lines.append(f"| `{name}.i` | {size['elements']:,} | {plate:.0f} | {what} |")
-        print(f"window_next/{name}.i: {size['elements']:,} elements, plate {plate:.0f} um")
+        print(
+            f"window_next/{name}.i: {size['elements']:,} elements, plate {plate:.0f} um"
+        )
     lines += NEXT_README
     (NEXT_OUT / "README.md").write_text("\n".join(lines) + "\n")
 
@@ -171,7 +373,17 @@ def main() -> None:
     write_next()
     OUT.mkdir(parents=True, exist_ok=True)
     rows = []
-    for name, (power, speed, hatch, layer, rotation, plate, model, packing, what) in CASES.items():
+    for name, (
+        power,
+        speed,
+        hatch,
+        layer,
+        rotation,
+        plate,
+        model,
+        packing,
+        what,
+    ) in CASES.items():
         free = model == "free_surface"
         text = patch_deck(
             float(power),
@@ -193,12 +405,18 @@ def main() -> None:
             f"# Part V, acceptance run of the development note of 2026-12-02: {what}.\n"
             f"# GENERATED by scripts/lpbf_window_decks.py. Run on H200 cards as run set H200-B\n"
             f"# (docs/notes/pinnacle_development_note_2_2026-12-03.md, report section 6.16).\n"
-            + ("# The packing fraction of the powder is ASSUMED.\n" if free and packing < 1.0 else "")
+            + (
+                "# The packing fraction of the powder is ASSUMED.\n"
+                if free and packing < 1.0
+                else ""
+            )
         )
         (OUT / f"{name}.i").write_text(note + text)
         size = deck_summary(text)
         rows.append((name, what, size))
-        print(f"{name}.i: {size['elements']:,} elements, at most {size['steps']:,} steps")
+        print(
+            f"{name}.i: {size['elements']:,} elements, at most {size['steps']:,} steps"
+        )
     lines = [
         "# Decks of the acceptance runs (H200)",
         "",
@@ -214,7 +432,9 @@ def main() -> None:
         "| deck | elements | case | outcome (run set H200-B) |",
         "|---|---|---|---|",
     ]
-    lines += [f"| `{n}.i` | {s['elements']:,} | {w} | {OUTCOME[n]} |" for n, w, s in rows]
+    lines += [
+        f"| `{n}.i` | {s['elements']:,} | {w} | {OUTCOME[n]} |" for n, w, s in rows
+    ]
     lines += [
         "",
         "## Running",

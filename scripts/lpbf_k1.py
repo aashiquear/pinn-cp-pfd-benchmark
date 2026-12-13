@@ -44,8 +44,14 @@ SOLIDUS, LIQUIDUS = 1528.15, 1610.15
 DOMAIN_UM = (700.0, 300.0, 350.0)
 TRACK_UM = 500.0
 DIFFUSIVITY = 33.13 / (8190.0 * 775.0)  # liquid at 1800 C: the largest in the tables
-K_LIQUID = [(1610.15, 26.80), (1673.15, 27.70), (1773.15, 29.10), (1873.15, 30.45),
-            (1973.15, 31.80), (2073.15, 33.13)]
+K_LIQUID = [
+    (1610.15, 26.80),
+    (1673.15, 27.70),
+    (1773.15, 29.10),
+    (1873.15, 30.45),
+    (1973.15, 31.80),
+    (2073.15, 33.13),
+]
 
 
 def read_deck(path: Path) -> dict:
@@ -78,7 +84,9 @@ def read_xlsx(path: Path) -> list[list[str]]:
         if "xl/sharedStrings.xml" in z.namelist():
             text = z.read("xl/sharedStrings.xml").decode("utf8")
             for item in re.findall(r"<si>(.*?)</si>", text, re.S):
-                shared.append(html.unescape("".join(re.findall(r"<t[^>]*>(.*?)</t>", item, re.S))))
+                shared.append(
+                    html.unescape("".join(re.findall(r"<t[^>]*>(.*?)</t>", item, re.S)))
+                )
         sheet = z.read("xl/worksheets/sheet1.xml").decode("utf8")
     rows = []
     for row in re.findall(r"<row [^>]*>(.*?)</row>", sheet, re.S):
@@ -88,7 +96,9 @@ def read_xlsx(path: Path) -> list[list[str]]:
             if not value:
                 continue
             column = re.search(r'r="([A-Z]+)\d+"', attrs).group(1)
-            cells[column] = shared[int(value.group(1))] if 't="s"' in attrs else value.group(1)
+            cells[column] = (
+                shared[int(value.group(1))] if 't="s"' in attrs else value.group(1)
+            )
         rows.append([cells.get(c, "") for c in "ABCDEFGHIJK"])
     return rows
 
@@ -110,19 +120,46 @@ def cmd_targets(deck: Path, cfg: dict) -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(["# AM Bench 2022 single tracks on alloy 718 (weaver 2022 trackdata, NIST mds2-2718):"
-                    " mean and sample SD over the sections of the three tracks of a case; derived"])
-        w.writerow(["line", "power_W", "speed_mm_s", "d4sigma_um", "sections",
-                    "depth_um", "depth_sd_um", "width_um", "width_sd_um"])
+        w.writerow(
+            [
+                "# AM Bench 2022 single tracks on alloy 718 (weaver 2022 trackdata, NIST mds2-2718):"
+                " mean and sample SD over the sections of the three tracks of a case; derived"
+            ]
+        )
+        w.writerow(
+            [
+                "line",
+                "power_W",
+                "speed_mm_s",
+                "d4sigma_um",
+                "sections",
+                "depth_um",
+                "depth_sd_um",
+                "width_um",
+                "width_sd_um",
+            ]
+        )
         for line, vals in sorted(groups.items(), key=lambda kv: float(kv[0])):
             a = np.asarray(vals)
             assert np.all(a[:, :3] == a[0, :3]), line
-            w.writerow([line, a[0, 0], a[0, 1], a[0, 2], len(vals),
-                        f"{a[:, 3].mean():.2f}", f"{a[:, 3].std(ddof=1):.2f}",
-                        f"{a[:, 4].mean():.2f}", f"{a[:, 4].std(ddof=1):.2f}"])
-            print(f"line {line}: P {a[0,0]:.0f} W, v {a[0,1]:.0f} mm/s, D {a[0,2]:.0f} um, "
-                  f"n {len(vals)}, depth {a[:,3].mean():.1f} +/- {a[:,3].std(ddof=1):.1f}, "
-                  f"width {a[:,4].mean():.1f} +/- {a[:,4].std(ddof=1):.1f}")
+            w.writerow(
+                [
+                    line,
+                    a[0, 0],
+                    a[0, 1],
+                    a[0, 2],
+                    len(vals),
+                    f"{a[:, 3].mean():.2f}",
+                    f"{a[:, 3].std(ddof=1):.2f}",
+                    f"{a[:, 4].mean():.2f}",
+                    f"{a[:, 4].std(ddof=1):.2f}",
+                ]
+            )
+            print(
+                f"line {line}: P {a[0, 0]:.0f} W, v {a[0, 1]:.0f} mm/s, D {a[0, 2]:.0f} um, "
+                f"n {len(vals)}, depth {a[:, 3].mean():.1f} +/- {a[:, 3].std(ddof=1):.1f}, "
+                f"width {a[:, 4].mean():.1f} +/- {a[:, 4].std(ddof=1):.1f}"
+            )
     print("wrote", out)
 
 
@@ -144,7 +181,9 @@ def case_table(deck: Path, cfg: dict) -> list[dict]:
         line = str(entry["line"])
         line = line[:-2] if line.endswith(".0") else line
         if line not in meas:
-            raise SystemExit(f"case {name}: line {line} is not in the targets table {sorted(meas)}")
+            raise SystemExit(
+                f"case {name}: line {line} is not in the targets table {sorted(meas)}"
+            )
         cases.append({"name": name, "line": line, **meas[line]})
     return cases
 
@@ -157,7 +196,9 @@ def paths(deck: Path, cfg: dict, name: str) -> tuple[Path, Path]:
     return case_deck, out_dir
 
 
-def cmd_decks(deck: Path, cfg: dict, overrides: dict | None = None, tag: str | None = None) -> None:
+def cmd_decks(
+    deck: Path, cfg: dict, overrides: dict | None = None, tag: str | None = None
+) -> None:
     study = {**cfg["study"], **(overrides or {})}
     template = resolve(study["template"], deck).read_text()
     h = float(study["mesh_um"]) * 1e-6
@@ -165,7 +206,12 @@ def cmd_decks(deck: Path, cfg: dict, overrides: dict | None = None, tag: str | N
     # free surface (k1_free_surface_template.i): a layer of gas above the plate
     gas = float(study.get("gas_layer_um", 0.0)) * 1e-6
     n[2] += int(round(gas / h))
-    dt = 0.8 * h * h / (6.0 * DIFFUSIVITY * float(study.get("liquid_conductivity_factor", 1.0)))
+    dt = (
+        0.8
+        * h
+        * h
+        / (6.0 * DIFFUSIVITY * float(study.get("liquid_conductivity_factor", 1.0)))
+    )
     # Flow (k1_flow_template.i): the upwind diffusion a_u U h / 2 of the speed bound U joins
     # the diffusivity in the step of the heat equation; the flow takes sub-steps bound by
     # the artificial sound speed, c dt_flow <= 0.6 h / sqrt(3).
@@ -179,13 +225,17 @@ def cmd_decks(deck: Path, cfg: dict, overrides: dict | None = None, tag: str | N
     factor = float(study.get("liquid_conductivity_factor", 1.0))
     k_liquid = " ".join(f"{t:.2f} {k * factor:.3f}" for t, k in K_LIQUID)
     for case in case_table(deck, cfg):
-        case_deck, out_dir = paths(deck, {**cfg, "study": {**study, "tag": tag or study["tag"]}}, case["name"])
+        case_deck, out_dir = paths(
+            deck, {**cfg, "study": {**study, "tag": tag or study["tag"]}}, case["name"]
+        )
         case_deck.parent.mkdir(parents=True, exist_ok=True)
         fields = {
             "BACKEND": str(study["backend"]),
             "USE_GPU": "true" if study["use_gpu"] else "false",
             "OUT_DIR": os.path.relpath(out_dir, case_deck.parent),
-            "NX": n[0], "NY": n[1], "NZ": n[2],
+            "NX": n[0],
+            "NY": n[1],
+            "NZ": n[2],
             "POWER": f"{case['power_W']:.1f}",
             "SPEED": f"{case['speed_mm_s'] * 1e-3:.4f}",
             "RADIUS": f"{0.5 * case['d4sigma_um'] * 1e-6:.4e}",
@@ -204,7 +254,9 @@ def cmd_decks(deck: Path, cfg: dict, overrides: dict | None = None, tag: str | N
             "RECOIL": f"{float(study.get('recoil_coefficient', 0.0)):g}",
             "KEYHOLE_ETA": f"{float(study.get('keyhole_absorptivity', study['absorptivity'])):.5f}",
             "KEYHOLE_SHARE": f"{float(study.get('keyhole_depth_share', 0.5)):g}",
-            "SNAPSHOTS": max(1, int(round(float(study.get("frame_interval", 3.0e-5)) / dt))),
+            "SNAPSHOTS": max(
+                1, int(round(float(study.get("frame_interval", 3.0e-5)) / dt))
+            ),
             "ZTOP": f"{DOMAIN_UM[2] * 1e-6 + gas:.4e}",
             "PHASE_WIDTH": f"{0.7 * h:.4e}",
             "PHASE_IC_WIDTH": f"{2.8 * h:.4e}",
@@ -218,14 +270,20 @@ def cmd_decks(deck: Path, cfg: dict, overrides: dict | None = None, tag: str | N
         left = re.findall(r"\{[A-Z_]+\}", text.split("[Global]", 1)[1])
         if left:
             raise SystemExit(f"template fields not filled: {sorted(set(left))}")
-        note = (f"# GENERATED by scripts/lpbf_k1.py from {deck.name}: case {case['name']} "
-                f"(NIST line {case['line']}), mesh {float(study['mesh_um']):g} um.\n")
+        note = (
+            f"# GENERATED by scripts/lpbf_k1.py from {deck.name}: case {case['name']} "
+            f"(NIST line {case['line']}), mesh {float(study['mesh_um']):g} um.\n"
+        )
         case_deck.write_text(note + text)
         print("wrote", case_deck.relative_to(REPO))
 
 
 def python_bin() -> str:
-    return os.environ.get("PINNACLE_PYTHON") or shutil.which("python3.11") or sys.executable
+    return (
+        os.environ.get("PINNACLE_PYTHON")
+        or shutil.which("python3.11")
+        or sys.executable
+    )
 
 
 def run_case(case_deck: Path, out_dir: Path) -> float:
@@ -239,12 +297,24 @@ def run_case(case_deck: Path, out_dir: Path) -> float:
     with (out_dir / "run.log").open("w") as log:
         # scripts/lpbf_run.py: the deck through PINNACLE's Runner, with fields.npz (final
         # fields and the field series of `snapshots_every`), history.csv and wall.json
-        rc = subprocess.call([python_bin(), "-W", "ignore", str(REPO / "scripts" / "lpbf_run.py"),
-                              str(case_deck)],
-                             cwd=case_deck.parent, env=env, stdout=log, stderr=subprocess.STDOUT)
+        rc = subprocess.call(
+            [
+                python_bin(),
+                "-W",
+                "ignore",
+                str(REPO / "scripts" / "lpbf_run.py"),
+                str(case_deck),
+            ],
+            cwd=case_deck.parent,
+            env=env,
+            stdout=log,
+            stderr=subprocess.STDOUT,
+        )
     wall = time.time() - tic
     if rc:
-        (out_dir / "wall.json").write_text(json.dumps({"exit": rc, "wall_s": round(wall, 1)}))
+        (out_dir / "wall.json").write_text(
+            json.dumps({"exit": rc, "wall_s": round(wall, 1)})
+        )
     if rc:
         raise SystemExit(f"{case_deck.name}: exit {rc}, see {out_dir / 'run.log'}")
     return wall
@@ -259,7 +329,9 @@ def cmd_run(deck: Path, cfg: dict, names: list[str]) -> None:
         print(f"{case['name']}: {wall:.0f} s", flush=True)
 
 
-def cross_section(record: Path, isotherm: float, surface: float | None = None) -> tuple[float, float, float]:
+def cross_section(
+    record: Path, isotherm: float, surface: float | None = None
+) -> tuple[float, float, float]:
     """Depth, width (m) of the isotherm of the peak temperature, and the peak temperature.
 
     ``surface``: height of the plate surface when the mesh continues above it (a gas
@@ -275,23 +347,35 @@ def cross_section(record: Path, isotherm: float, surface: float | None = None) -
     order = np.lexsort((c[:, 0], c[:, 1], c[:, 2]))
     grid = peak[order].reshape(zs.size, ys.size, xs.size)
     top = zs[-1] + 0.5 * (zs[1] - zs[0])
-    middle = (xs > xs.mean() - 0.2 * TRACK_UM * 1e-6) & (xs < xs.mean() + 0.2 * TRACK_UM * 1e-6)
+    middle = (xs > xs.mean() - 0.2 * TRACK_UM * 1e-6) & (
+        xs < xs.mean() + 0.2 * TRACK_UM * 1e-6
+    )
     depths, widths = [], []
     jc = ys.size // 2
     for ix in np.nonzero(middle)[0]:
         section = grid[:, :, ix]
-        column = np.maximum(section[::-1, jc - 1], section[::-1, jc])  # from the top down
+        column = np.maximum(
+            section[::-1, jc - 1], section[::-1, jc]
+        )  # from the top down
         zr = zs[::-1]
         if column[0] < isotherm:
-            depths.append(0.0); widths.append(0.0); continue
+            depths.append(0.0)
+            widths.append(0.0)
+            continue
         k = int(np.argmax(column < isotherm))
-        zc = zr[k - 1] + (isotherm - column[k - 1]) * (zr[k] - zr[k - 1]) / (column[k] - column[k - 1])
+        zc = zr[k - 1] + (isotherm - column[k - 1]) * (zr[k] - zr[k - 1]) / (
+            column[k] - column[k - 1]
+        )
         depths.append(top - zc)
         row = section[-1, :]
         above = np.nonzero(row >= isotherm)[0]
         j0, j1 = above[0], above[-1]
-        yl = ys[j0 - 1] + (isotherm - row[j0 - 1]) * (ys[j0] - ys[j0 - 1]) / (row[j0] - row[j0 - 1])
-        yr = ys[j1] + (isotherm - row[j1]) * (ys[j1 + 1] - ys[j1]) / (row[j1 + 1] - row[j1])
+        yl = ys[j0 - 1] + (isotherm - row[j0 - 1]) * (ys[j0] - ys[j0 - 1]) / (
+            row[j0] - row[j0 - 1]
+        )
+        yr = ys[j1] + (isotherm - row[j1]) * (ys[j1 + 1] - ys[j1]) / (
+            row[j1 + 1] - row[j1]
+        )
         widths.append(yr - yl)
     return float(np.mean(depths)), float(np.mean(widths)), float(peak.max())
 
@@ -307,16 +391,29 @@ def collect(deck: Path, cfg: dict) -> list[dict]:
         plate = DOMAIN_UM[2] * 1e-6 if gas > 0.0 else None
         depth_l, width_l, peak = cross_section(record, LIQUIDUS, plate)
         depth_s, width_s, _ = cross_section(record, SOLIDUS, plate)
-        wall = json.loads((out_dir / "wall.json").read_text())["wall_s"] if (out_dir / "wall.json").is_file() else float("nan")
-        rows.append({
-            "case": case["name"], "power_W": case["power_W"], "speed_mm_s": case["speed_mm_s"],
-            "d4sigma_um": case["d4sigma_um"],
-            "depth_meas_um": case["depth_um"], "width_meas_um": case["width_um"],
-            "depth_liquidus_um": 1e6 * depth_l, "depth_solidus_um": 1e6 * depth_s,
-            "width_liquidus_um": 1e6 * width_l, "width_solidus_um": 1e6 * width_s,
-            "depth_um": 0.5e6 * (depth_l + depth_s), "width_um": 0.5e6 * (width_l + width_s),
-            "peak_temperature_K": peak, "wall_s": wall,
-        })
+        wall = (
+            json.loads((out_dir / "wall.json").read_text())["wall_s"]
+            if (out_dir / "wall.json").is_file()
+            else float("nan")
+        )
+        rows.append(
+            {
+                "case": case["name"],
+                "power_W": case["power_W"],
+                "speed_mm_s": case["speed_mm_s"],
+                "d4sigma_um": case["d4sigma_um"],
+                "depth_meas_um": case["depth_um"],
+                "width_meas_um": case["width_um"],
+                "depth_liquidus_um": 1e6 * depth_l,
+                "depth_solidus_um": 1e6 * depth_s,
+                "width_liquidus_um": 1e6 * width_l,
+                "width_solidus_um": 1e6 * width_s,
+                "depth_um": 0.5e6 * (depth_l + depth_s),
+                "width_um": 0.5e6 * (width_l + width_s),
+                "peak_temperature_K": peak,
+                "wall_s": wall,
+            }
+        )
     for r in rows:
         r["depth_error_pct"] = 100.0 * (r["depth_um"] / r["depth_meas_um"] - 1.0)
         r["width_error_pct"] = 100.0 * (r["width_um"] / r["width_meas_um"] - 1.0)
@@ -333,22 +430,29 @@ def cmd_collect(deck: Path, cfg: dict) -> list[dict]:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
         w.writeheader()
         for r in rows:
-            w.writerow({k: (f"{v:.3f}" if isinstance(v, float) else v) for k, v in r.items()})
+            w.writerow(
+                {k: (f"{v:.3f}" if isinstance(v, float) else v) for k, v in r.items()}
+            )
     fit = fit_cases(study)
     for r in rows:
         role = "fit " if r["case"] in fit else "held"
-        print(f"{r['case']:8s} {role} depth {r['depth_um']:6.1f} / {r['depth_meas_um']:6.1f} um "
-              f"({r['depth_error_pct']:+5.1f} %)  width {r['width_um']:6.1f} / {r['width_meas_um']:6.1f} um "
-              f"({r['width_error_pct']:+5.1f} %)  peak {r['peak_temperature_K']:.0f} K  {r['wall_s']:.0f} s")
+        print(
+            f"{r['case']:8s} {role} depth {r['depth_um']:6.1f} / {r['depth_meas_um']:6.1f} um "
+            f"({r['depth_error_pct']:+5.1f} %)  width {r['width_um']:6.1f} / {r['width_meas_um']:6.1f} um "
+            f"({r['width_error_pct']:+5.1f} %)  peak {r['peak_temperature_K']:.0f} K  {r['wall_s']:.0f} s"
+        )
     err = np.array([[r["depth_error_pct"], r["width_error_pct"]] for r in rows])
-    print(f"rms error over {len(rows)} cases: depth {np.sqrt((err[:,0]**2).mean()):.1f} %, "
-          f"width {np.sqrt((err[:,1]**2).mean()):.1f} %")
+    print(
+        f"rms error over {len(rows)} cases: depth {np.sqrt((err[:, 0] ** 2).mean()):.1f} %, "
+        f"width {np.sqrt((err[:, 1] ** 2).mean()):.1f} %"
+    )
     print("wrote", out)
     return rows
 
 
 def cmd_figure(deck: Path, cfg: dict) -> None:
     import matplotlib
+
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
@@ -356,23 +460,44 @@ def cmd_figure(deck: Path, cfg: dict) -> None:
     study = cfg["study"]
     fit = fit_cases(study)
     fig, axes = plt.subplots(1, 2, figsize=(8.4, 4.0))
-    for ax, key, label in zip(axes, ("depth", "width"), ("Melt-pool depth", "Melt-pool width")):
+    for ax, key, label in zip(
+        axes, ("depth", "width"), ("Melt-pool depth", "Melt-pool width")
+    ):
         meas = np.array([r[f"{key}_meas_um"] for r in rows])
         sim = np.array([r[f"{key}_um"] for r in rows])
-        lo = np.array([min(r[f"{key}_liquidus_um"], r[f"{key}_solidus_um"]) for r in rows])
-        hi = np.array([max(r[f"{key}_liquidus_um"], r[f"{key}_solidus_um"]) for r in rows])
+        lo = np.array(
+            [min(r[f"{key}_liquidus_um"], r[f"{key}_solidus_um"]) for r in rows]
+        )
+        hi = np.array(
+            [max(r[f"{key}_liquidus_um"], r[f"{key}_solidus_um"]) for r in rows]
+        )
         lim = [0.0, 1.15 * max(meas.max(), hi.max())]
         ax.plot(lim, lim, color="0.3", lw=0.8)
         ax.plot(lim, [0.9 * v for v in lim], color="0.6", lw=0.6, ls="--")
         ax.plot(lim, [1.1 * v for v in lim], color="0.6", lw=0.6, ls="--")
         for r, m, s, a, b in zip(rows, meas, sim, lo, hi):
             fitted = r["case"] in fit
-            ax.errorbar(m, s, yerr=[[s - a], [b - s]], fmt="s" if fitted else "o", ms=6,
-                        color="C3" if fitted else "C0", capsize=2)
-            ax.annotate(r["case"].replace("case", ""), (m, s), textcoords="offset points",
-                        xytext=(5, -9), fontsize=7)
-        ax.set_xlim(lim); ax.set_ylim(lim); ax.set_aspect("equal")
-        ax.set_xlabel(f"{label}, measured ($\\mu$m)"); ax.set_ylabel(f"{label}, computed ($\\mu$m)")
+            ax.errorbar(
+                m,
+                s,
+                yerr=[[s - a], [b - s]],
+                fmt="s" if fitted else "o",
+                ms=6,
+                color="C3" if fitted else "C0",
+                capsize=2,
+            )
+            ax.annotate(
+                r["case"].replace("case", ""),
+                (m, s),
+                textcoords="offset points",
+                xytext=(5, -9),
+                fontsize=7,
+            )
+        ax.set_xlim(lim)
+        ax.set_ylim(lim)
+        ax.set_aspect("equal")
+        ax.set_xlabel(f"{label}, measured ($\\mu$m)")
+        ax.set_ylabel(f"{label}, computed ($\\mu$m)")
     axes[0].plot([], [], "s", color="C3", label="fitted cases")
     axes[0].plot([], [], "o", color="C0", label="held-out cases")
     axes[0].legend(frameon=False, fontsize=8, loc="upper left")
@@ -391,7 +516,10 @@ def cmd_fit(deck: Path, cfg: dict) -> None:
     """
     study = cfg["study"]
     fit = fit_cases(study)
-    base = {"absorptivity": float(study["absorptivity"]), "penetration_um": float(study["penetration_um"])}
+    base = {
+        "absorptivity": float(study["absorptivity"]),
+        "penetration_um": float(study["penetration_um"]),
+    }
     steps = {"absorptivity": 0.05, "penetration_um": 8.0}
 
     def residual(tag: str, overrides: dict) -> np.ndarray:
@@ -399,8 +527,16 @@ def cmd_fit(deck: Path, cfg: dict) -> None:
         cmd_decks(deck, local)
         cmd_run(deck, local, fit)
         rows = {r["case"]: r for r in collect(deck, local)}
-        return np.array([v for c in fit for v in (rows[c]["depth_error_pct"] / 100.0,
-                                                  rows[c]["width_error_pct"] / 100.0)])
+        return np.array(
+            [
+                v
+                for c in fit
+                for v in (
+                    rows[c]["depth_error_pct"] / 100.0,
+                    rows[c]["width_error_pct"] / 100.0,
+                )
+            ]
+        )
 
     tag = str(study["tag"])
     r0 = residual(f"{tag}_fit_base", base)
@@ -411,10 +547,15 @@ def cmd_fit(deck: Path, cfg: dict) -> None:
     delta, *_ = np.linalg.lstsq(jac, -r0, rcond=None)
     new = {k: base[k] + d for k, d in zip(base, delta)}
     predicted = r0 + jac @ delta
-    report = {"base": base, "residual_base": r0.tolist(), "jacobian": jac.tolist(),
-              "step": dict(zip(base, delta.tolist())), "next": new,
-              "rms_base_pct": float(100 * np.sqrt((r0**2).mean())),
-              "rms_predicted_pct": float(100 * np.sqrt((predicted**2).mean()))}
+    report = {
+        "base": base,
+        "residual_base": r0.tolist(),
+        "jacobian": jac.tolist(),
+        "step": dict(zip(base, delta.tolist())),
+        "next": new,
+        "rms_base_pct": float(100 * np.sqrt((r0**2).mean())),
+        "rms_predicted_pct": float(100 * np.sqrt((predicted**2).mean())),
+    }
     out = resolve(study["out_dir"], deck) / tag / "k1_fit_step.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=1))

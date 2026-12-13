@@ -14,6 +14,7 @@ Measures per run (dx = 6.25e-3, dt = 4.75e-6):
   solute peak         largest c ahead of the front at the end, as (c_peak - c_inf)/(c_L - c_inf)
   partition coefficient  c_crystal / c_peak (equilibrium: c_S / c_L = 0.856)
 """
+
 from __future__ import annotations
 
 import csv
@@ -38,8 +39,18 @@ COLORS = ["#1b3a5c", "#2a78a8", "#3aa39b", "#8fb84e", "#e0a030", "#c8553d", "#7a
 
 
 def main() -> None:
-    plt.rcParams.update({"font.size": 9, "savefig.dpi": 200, "axes.linewidth": 0.8, "mathtext.fontset": "cm"})
-    runs = sorted(RES.glob("e1_planar_s*_fem"), key=lambda p: float(re.search(r"_s([0-9.]+)_", p.name).group(1)))
+    plt.rcParams.update(
+        {
+            "font.size": 9,
+            "savefig.dpi": 200,
+            "axes.linewidth": 0.8,
+            "mathtext.fontset": "cm",
+        }
+    )
+    runs = sorted(
+        RES.glob("e1_planar_s*_fem"),
+        key=lambda p: float(re.search(r"_s([0-9.]+)_", p.name).group(1)),
+    )
     rows = []
     fig, axes = plt.subplots(1, 3, figsize=(11.5, 3.2))
     for k, run in enumerate(runs):
@@ -57,28 +68,71 @@ def main() -> None:
         n_cells = x[-1]
         front = (1.0 - np.array([float(r["phi_mean"]) for r in hist])) * n_cells
         half = len(step) // 2
-        expo = float(np.polyfit(np.log(step[half:]), np.log(front[half:] - front[0] + 1e-9), 1)[0])
+        expo = float(
+            np.polyfit(np.log(step[half:]), np.log(front[half:] - front[0] + 1e-9), 1)[
+                0
+            ]
+        )
         speed = float((front[-1] - front[-len(step) // 10]) / (len(step) // 10))
-        grown = (x > max(front[half], front[0] + 12)) & (x < front[-1] - 10) & (phi < 0.01)
+        grown = (
+            (x > max(front[half], front[0] + 12)) & (x < front[-1] - 10) & (phi < 0.01)
+        )
         c_crystal = float(c[grown].mean()) if grown.any() else float("nan")
         ahead = x > front[-1] - 15
         c_peak = float(c[ahead].max())
-        rows.append({"S": s, "c_inf": c_inf, "front_cells": float(front[-1]), "growth_exponent": expo,
-                     "speed_cells_per_step": speed, "c_crystal": c_crystal,
-                     "trapped_fraction": (c_crystal - C_S) / (c_inf - C_S) if abs(c_inf - C_S) > 1e-9 else float("nan"),
-                     "solute_peak": (c_peak - c_inf) / (C_L - c_inf), "partition_coefficient": c_crystal / c_peak})
-        axes[0].loglog(step, np.maximum(front - front[0], 1e-2), color=color, lw=1.2, label=f"S = {s:g}")
+        rows.append(
+            {
+                "S": s,
+                "c_inf": c_inf,
+                "front_cells": float(front[-1]),
+                "growth_exponent": expo,
+                "speed_cells_per_step": speed,
+                "c_crystal": c_crystal,
+                "trapped_fraction": (c_crystal - C_S) / (c_inf - C_S)
+                if abs(c_inf - C_S) > 1e-9
+                else float("nan"),
+                "solute_peak": (c_peak - c_inf) / (C_L - c_inf),
+                "partition_coefficient": c_crystal / c_peak,
+            }
+        )
+        axes[0].loglog(
+            step,
+            np.maximum(front - front[0], 1e-2),
+            color=color,
+            lw=1.2,
+            label=f"S = {s:g}",
+        )
         axes[1].plot(x - front[-1], c, color=color, lw=1.1)
-    axes[0].set_xlabel("step"); axes[0].set_ylabel("front advance (cells)"); axes[0].legend(frameon=False, fontsize=6, ncol=2)
-    axes[1].set_xlim(-150, 150); axes[1].axhline(C_S, color="0.5", ls=":", lw=0.8); axes[1].axhline(C_L, color="0.5", ls=":", lw=0.8)
-    axes[1].set_xlabel("distance from the front (cells)"); axes[1].set_ylabel("composition $c$")
+    axes[0].set_xlabel("step")
+    axes[0].set_ylabel("front advance (cells)")
+    axes[0].legend(frameon=False, fontsize=6, ncol=2)
+    axes[1].set_xlim(-150, 150)
+    axes[1].axhline(C_S, color="0.5", ls=":", lw=0.8)
+    axes[1].axhline(C_L, color="0.5", ls=":", lw=0.8)
+    axes[1].set_xlabel("distance from the front (cells)")
+    axes[1].set_ylabel("composition $c$")
     s_values = [r["S"] for r in rows]
-    axes[2].plot(s_values, [r["partition_coefficient"] for r in rows], "o-", color="#1b3a5c", ms=4, lw=1.1,
-                 label=r"partition coefficient $c_{cr}/c_{peak}$")
-    axes[2].plot(s_values, [r["solute_peak"] for r in rows], "s-", color="#c8553d", ms=4, lw=1.1,
-                 label="solute peak (0: none, 1: liquidus)")
+    axes[2].plot(
+        s_values,
+        [r["partition_coefficient"] for r in rows],
+        "o-",
+        color="#1b3a5c",
+        ms=4,
+        lw=1.1,
+        label=r"partition coefficient $c_{cr}/c_{peak}$",
+    )
+    axes[2].plot(
+        s_values,
+        [r["solute_peak"] for r in rows],
+        "s-",
+        color="#c8553d",
+        ms=4,
+        lw=1.1,
+        label="solute peak (0: none, 1: liquidus)",
+    )
     axes[2].axhline(C_S / C_L, color="0.5", ls=":", lw=0.8)
-    axes[2].set_xlabel("supersaturation $S$"); axes[2].legend(frameon=False, fontsize=7)
+    axes[2].set_xlabel("supersaturation $S$")
+    axes[2].legend(frameon=False, fontsize=7)
     fig.tight_layout()
     fig.savefig(FIG / "e1_trapping.png", bbox_inches="tight")
     plt.close(fig)

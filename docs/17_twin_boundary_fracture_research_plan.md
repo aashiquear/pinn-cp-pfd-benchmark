@@ -9,8 +9,8 @@ fracture energy as a field), and one case is checked, A3 with magnesium
 (`docs/18_twin_material_point_check.md`). **State of 2026-12-13:** Route 3 is finished
 (PINNACLE Phase 51: interface function, prescribed twin lamellae, cleavage tensor; case B1,
 `docs/19_twin_boundary_fracture_check.md`) and the first part of Route 2 is built (Phase 52,
-30eb904: twin order parameter with a transformation strain, solved with the displacement;
-cases A2 and A4, `docs/20_twin_phase_field_check.md`). No campaign was run. §2 and §6
+4d9df0f: twin order parameter with a transformation strain, solved with the displacement,
+and its nucleation from the stress; cases A2 and A4, `docs/20_twin_phase_field_check.md`). No campaign was run. §2 and §6
 describe PINNACLE before that work.
 
 Two studies are planned and reported separately:
@@ -399,8 +399,14 @@ Additions of 2026-12-13:
    The data files are not in this repository.
 7. Order confirmed: Route 3 finished first, then Routes 2, 3b and 4 in sequence.
 8. Built since: Route 3 complete (`docs/19`); of Route 2 the component T3 and the lamella
-   initial condition of T6 (`docs/20`). Open in Route 2: T4 (slip and finite strain with the
-   twin), T5 (nucleation), the twin postprocessors. Then Routes 3b and 4.
+   initial condition of T6, and T5 (nucleation from the stress, Phase 54) (`docs/20`). Open
+   in Route 2: T4 (slip and finite strain with the twin), the twin postprocessors. Then
+   Routes 3b and 4.
+9. Limit found with T5 (`docs/20` §4): a resolved twin nucleus is as thick as two numerical
+   boundary widths, so a nucleation threshold has to be scaled to the mesh. Where the
+   twinning stress itself matters (cases A5 to A8), the twin fraction of the constitutive
+   law (Route 1) is the model; the resolved field serves the growth and the boundaries of
+   twins that exist (cases A4, A9, B6, B7).
 
 The questions as they were asked:
 

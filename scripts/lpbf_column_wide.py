@@ -37,7 +37,9 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 SOURCE = REPO / "decks" / "lpbf" / "in718" / "k2" / "k2_column_flow_h10.i"
-MEMORY_PER_ELEMENT = 36.3e3  # bytes on the device, measured 2026-11-26 (float64, 30 grains)
+MEMORY_PER_ELEMENT = (
+    36.3e3  # bytes on the device, measured 2026-11-26 (float64, 30 grains)
+)
 
 
 def label(size: float) -> str:
@@ -46,10 +48,19 @@ def label(size: float) -> str:
 
 def write(size_um: float) -> Path:
     h = size_um * 1.0e-6
-    divisions = [round(1200.0 / size_um), round(1200.0 / size_um), round(360.0 / size_um)]
+    divisions = [
+        round(1200.0 / size_um),
+        round(1200.0 / size_um),
+        round(360.0 / size_um),
+    ]
     for count, length in zip(divisions, (1200.0, 1200.0, 360.0), strict=True):
-        if abs(count * size_um - length) > 1e-9 or abs(40.0 / size_um - round(40.0 / size_um)) > 1e-9:
-            raise SystemExit(f"{size_um} um does not divide the block (1200, 360) and the layer (40).")
+        if (
+            abs(count * size_um - length) > 1e-9
+            or abs(40.0 / size_um - round(40.0 / size_um)) > 1e-9
+        ):
+            raise SystemExit(
+                f"{size_um} um does not divide the block (1200, 360) and the layer (40)."
+            )
     elements = divisions[0] * divisions[1] * divisions[2]
     dt = 5.0e-7 * (size_um / 10.0) ** 2
     scan_time = 4 * (5 * 440.0e-6 / 0.96 + 4 * 1.0e-3) + 3 * 3.0e-3
@@ -61,7 +72,9 @@ def write(size_um: float) -> Path:
     def swap(old: str, new: str, count: int = 1) -> None:
         nonlocal text
         if text.count(old) != count:
-            raise SystemExit(f"source deck changed: {old!r} found {text.count(old)} times, expected {count}")
+            raise SystemExit(
+                f"source deck changed: {old!r} found {text.count(old)} times, expected {count}"
+            )
         text = text.replace(old, new)
 
     head = text.index("[Global]")
@@ -112,34 +125,70 @@ def write(size_um: float) -> Path:
 """
     text = text[head:]
     swap("column_flow_h10", name, 4)
-    swap("domain    = '0.0 0.0 0.0 600.0e-6 600.0e-6 360.0e-6'", "domain    = '0.0 0.0 0.0 1200.0e-6 1200.0e-6 360.0e-6'")
-    swap("divisions = '60 60 36'", f"divisions = '{divisions[0]} {divisions[1]} {divisions[2]}'")
-    swap("center            = '300.0e-6 300.0e-6 240.0e-6'", "center            = '600.0e-6 600.0e-6 240.0e-6'")
-    swap("    track_dwell       = 2.0e-4\n    layer_dwell       = 2.5e-3\n",
-         "    track_dwell       = 1.0e-3       # a track is solid before the next starts\n"
-         "    layer_dwell       = 3.0e-3       # a layer is solid before the next is spread\n"
-         "    recoat            = dwell_end\n")
-    swap("    series_interval         = 1.0e-4\n",
-         "    series_interval         = 2.0e-4\n"
-         "    hold_scan_until_solid   = true         # a track starts on solid material only\n"
-         "    stop_when_solid         = true         # end of the run: path over, all solid\n")
-    swap("    record_every            = 2000         # the record file is refreshed every 1 ms: a sign of life\n", "")
-    swap("    seed_radius         = 15.0e-6\n", f"    seed_radius         = {1.5 * h:.4e}\n")
-    swap("    band_thickness           = 10.0e-6\n", f"    band_thickness           = {h:.4e}\n", 2)
+    swap(
+        "domain    = '0.0 0.0 0.0 600.0e-6 600.0e-6 360.0e-6'",
+        "domain    = '0.0 0.0 0.0 1200.0e-6 1200.0e-6 360.0e-6'",
+    )
+    swap(
+        "divisions = '60 60 36'",
+        f"divisions = '{divisions[0]} {divisions[1]} {divisions[2]}'",
+    )
+    swap(
+        "center            = '300.0e-6 300.0e-6 240.0e-6'",
+        "center            = '600.0e-6 600.0e-6 240.0e-6'",
+    )
+    swap(
+        "    track_dwell       = 2.0e-4\n    layer_dwell       = 2.5e-3\n",
+        "    track_dwell       = 1.0e-3       # a track is solid before the next starts\n"
+        "    layer_dwell       = 3.0e-3       # a layer is solid before the next is spread\n"
+        "    recoat            = dwell_end\n",
+    )
+    swap(
+        "    series_interval         = 1.0e-4\n",
+        "    series_interval         = 2.0e-4\n"
+        "    hold_scan_until_solid   = true         # a track starts on solid material only\n"
+        "    stop_when_solid         = true         # end of the run: path over, all solid\n",
+    )
+    swap(
+        "    record_every            = 2000         # the record file is refreshed every 1 ms: a sign of life\n",
+        "",
+    )
+    swap(
+        "    seed_radius         = 15.0e-6\n",
+        f"    seed_radius         = {1.5 * h:.4e}\n",
+    )
+    swap(
+        "    band_thickness           = 10.0e-6\n",
+        f"    band_thickness           = {h:.4e}\n",
+        2,
+    )
     swap("    band_thickness  = 10.0e-6\n", f"    band_thickness  = {h:.4e}\n")
     swap("    mesh_size     = 10.0e-6\n", f"    mesh_size     = {h:.4e}\n")
-    swap("    mesh_size             = 10.0e-6\n", f"    mesh_size             = {h:.4e}\n")
-    swap("    boundary_width      = 40.0e-6\n", f"    boundary_width      = {4 * h:.4e}\n")
+    swap(
+        "    mesh_size             = 10.0e-6\n",
+        f"    mesh_size             = {h:.4e}\n",
+    )
+    swap(
+        "    boundary_width      = 40.0e-6\n",
+        f"    boundary_width      = {4 * h:.4e}\n",
+    )
     swap("    n_grains       = 1000\n", "    n_grains       = 4000\n")
     swap("    int_width      = 20.0e-6\n", f"    int_width      = {2 * h:.4e}\n")
     swap("  dt              = 5.0e-7\n", f"  dt              = {dt:.6e}\n")
-    swap("  end_time        = 2.26e-2          # four layers: 4 x 3.09 ms scanning + 3 x 2.5 ms dwell + 2.7 ms to freeze\n",
-         f"  end_time        = {end_time:.6e}     # upper limit; planned {planned * 1e3:.1f} ms plus the holds\n")
-    swap("  snapshots_every = 200             # 100 us\n", f"  snapshots_every = {round(2.0e-4 / dt)}             # 200 us\n")
+    swap(
+        "  end_time        = 2.26e-2          # four layers: 4 x 3.09 ms scanning + 3 x 2.5 ms dwell + 2.7 ms to freeze\n",
+        f"  end_time        = {end_time:.6e}     # upper limit; planned {planned * 1e3:.1f} ms plus the holds\n",
+    )
+    swap(
+        "  snapshots_every = 200             # 100 us\n",
+        f"  snapshots_every = {round(2.0e-4 / dt)}             # 200 us\n",
+    )
     target = SOURCE.with_name(f"k2_{name}.i")
     target.write_text(header + text)
-    print(f"{target.relative_to(REPO)}: {elements:,} elements, {gb:.0f} GB on the devices, "
-          f"{round(planned / dt):,} steps of {dt * 1e6:.4g} us without holds")
+    print(
+        f"{target.relative_to(REPO)}: {elements:,} elements, {gb:.0f} GB on the devices, "
+        f"{round(planned / dt):,} steps of {dt * 1e6:.4g} us without holds"
+    )
     return target
 
 

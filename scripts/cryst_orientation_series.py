@@ -29,6 +29,7 @@ Plots: <tag>_maps.png (composition and orientation), <tag>_measures.png (measure
 parameter), <tag>_misorientation.png (distribution of neighbor misorientation in the crystal),
 <tag>_growth.png (equivalent radius against time).
 """
+
 from __future__ import annotations
 
 import csv
@@ -59,7 +60,11 @@ def last_free_frame(phi: np.ndarray) -> int:
 
 def measures(d: np.lib.npyio.NpzFile, k: int) -> tuple[dict[str, float], np.ndarray]:
     i = last_free_frame(d["phi"])
-    phi, theta, c = d["phi"][i].astype(float), d["theta"][i].astype(float), d["c"][i].astype(float)
+    phi, theta, c = (
+        d["phi"][i].astype(float),
+        d["theta"][i].astype(float),
+        d["c"][i].astype(float),
+    )
     n = phi.shape[0]
     solid = phi < 0.5
     area = float(solid.sum())
@@ -71,19 +76,27 @@ def measures(d: np.lib.npyio.NpzFile, k: int) -> tuple[dict[str, float], np.ndar
     pairs = []
     for axis in (0, 1):
         dth = wrapped(np.diff(theta, axis=axis))
-        both = solid[1:, :] & solid[:-1, :] if axis == 0 else solid[:, 1:] & solid[:, :-1]
+        both = (
+            solid[1:, :] & solid[:-1, :] if axis == 0 else solid[:, 1:] & solid[:, :-1]
+        )
         pairs.append(dth[both])
     mis = np.concatenate(pairs) if pairs else np.zeros(0)
     # radial alignment, outside the seed (r > 20 cells)
     beta = np.arctan2(yy - cy, xx - cx)
     alpha = 2.0 * np.pi * theta / k
     ring = solid & (r > 20)
-    align = float(np.cos(k * (alpha - beta))[ring].mean()) if ring.any() else float("nan")
+    align = (
+        float(np.cos(k * (alpha - beta))[ring].mean()) if ring.any() else float("nan")
+    )
     # growth exponent from the second half of the frames before the box edge
     steps = d["steps"][: i + 1].astype(float)
     rad = np.array([np.sqrt((f < 0.5).sum() / np.pi) for f in d["phi"][: i + 1]])
     half = slice(max(1, (i + 1) // 2), i + 1)
-    expo = float(np.polyfit(np.log(steps[half]), np.log(rad[half]), 1)[0]) if i >= 4 else float("nan")
+    expo = (
+        float(np.polyfit(np.log(steps[half]), np.log(rad[half]), 1)[0])
+        if i >= 4
+        else float("nan")
+    )
     domains = grain_count(phi, theta)
     c_l, c_s = float(d["c_l"]), float(d["c_s"])
     out = {
@@ -98,7 +111,9 @@ def measures(d: np.lib.npyio.NpzFile, k: int) -> tuple[dict[str, float], np.ndar
         "mean_misorientation": float(mis.mean()) if mis.size else float("nan"),
         "boundary_fraction": float((mis > 0.05).mean()) if mis.size else float("nan"),
         "radial_alignment": align,
-        "trapped_solute": float((c[solid].mean() - c_s) / (c_l - c_s)) if area else float("nan"),
+        "trapped_solute": float((c[solid].mean() - c_s) / (c_l - c_s))
+        if area
+        else float("nan"),
     }
     return out, mis
 
@@ -120,19 +135,39 @@ def main() -> None:
         wr.writeheader()
         wr.writerows(rows)
     for r in rows:
-        print(" ".join(f"{key}={val:.4g}" if isinstance(val, float) else f"{key}={val}" for key, val in r.items()))
-    plt.rcParams.update({"font.size": 9, "axes.grid": False, "savefig.dpi": 200, "axes.linewidth": 0.8,
-                         "mathtext.fontset": "cm"})
+        print(
+            " ".join(
+                f"{key}={val:.4g}" if isinstance(val, float) else f"{key}={val}"
+                for key, val in r.items()
+            )
+        )
+    plt.rcParams.update(
+        {
+            "font.size": 9,
+            "axes.grid": False,
+            "savefig.dpi": 200,
+            "axes.linewidth": 0.8,
+            "mathtext.fontset": "cm",
+        }
+    )
     # ---- maps
-    fig, axes = plt.subplots(2, len(data), figsize=(2.6 * len(data), 5.4), squeeze=False)
+    fig, axes = plt.subplots(
+        2, len(data), figsize=(2.6 * len(data), 5.4), squeeze=False
+    )
     for j, (v, d) in enumerate(zip(values, data)):
         i = last_free_frame(d["phi"])
-        im = axes[0, j].imshow(d["c"][i], origin="lower", cmap="viridis", vmin=float(d["c_s"]) - 0.005,
-                               vmax=float(d["c_l"]) + 0.005)
+        im = axes[0, j].imshow(
+            d["c"][i],
+            origin="lower",
+            cmap="viridis",
+            vmin=float(d["c_s"]) - 0.005,
+            vmax=float(d["c_l"]) + 0.005,
+        )
         axes[1, j].imshow(orientation_image(d["phi"][i], d["theta"][i]), origin="lower")
         axes[0, j].set_title(f"{label} = {v}\nstep {int(d['steps'][i])}", fontsize=9)
         for a in axes[:, j]:
-            a.set_xticks([]); a.set_yticks([])
+            a.set_xticks([])
+            a.set_yticks([])
     axes[0, 0].set_ylabel("composition $c$")
     axes[1, 0].set_ylabel(r"orientation $\theta$")
     fig.colorbar(im, ax=axes[0, :], shrink=0.8, pad=0.01)
@@ -144,16 +179,24 @@ def main() -> None:
         names = None
     except ValueError:  # named cases instead of a numeric parameter
         x, names = np.arange(len(values), dtype=float), values
-    panels = [("equivalent_radius", "equivalent radius (cells)"), ("compactness", "compactness"),
-              ("growth_exponent", "growth exponent"), ("orientation_domains", "orientation domains"),
-              ("mean_misorientation", r"mean misorientation ($2\pi/k$)"), ("radial_alignment", "radial alignment"),
-              ("trapped_solute", "trapped solute"), ("boundary_fraction", "boundary fraction")]
+    panels = [
+        ("equivalent_radius", "equivalent radius (cells)"),
+        ("compactness", "compactness"),
+        ("growth_exponent", "growth exponent"),
+        ("orientation_domains", "orientation domains"),
+        ("mean_misorientation", r"mean misorientation ($2\pi/k$)"),
+        ("radial_alignment", "radial alignment"),
+        ("trapped_solute", "trapped solute"),
+        ("boundary_fraction", "boundary fraction"),
+    ]
     fig, axes = plt.subplots(2, 4, figsize=(11.5, 5.0))
     for ax, (key, name) in zip(axes.ravel(), panels):
         ax.plot(x, [r[key] for r in rows], "o-", color=COLORS[1], lw=1.2, ms=4)
-        ax.set_xlabel(label); ax.set_ylabel(name)
+        ax.set_xlabel(label)
+        ax.set_ylabel(name)
         if names:
-            ax.set_xticks(x); ax.set_xticklabels(names, fontsize=7)
+            ax.set_xticks(x)
+            ax.set_xticklabels(names, fontsize=7)
         if key == "orientation_domains":
             ax.set_yscale("log")
     fig.tight_layout()
@@ -165,10 +208,16 @@ def main() -> None:
     for j, (v, mis) in enumerate(zip(values, hists)):
         if mis.size:
             h, _ = np.histogram(mis, bins=bins, density=True)
-            ax.plot(0.5 * (bins[1:] + bins[:-1]), np.maximum(h, 1e-4), color=COLORS[j % len(COLORS)], lw=1.2,
-                    label=f"{label} = {v}")
+            ax.plot(
+                0.5 * (bins[1:] + bins[:-1]),
+                np.maximum(h, 1e-4),
+                color=COLORS[j % len(COLORS)],
+                lw=1.2,
+                label=f"{label} = {v}",
+            )
     ax.set_yscale("log")
-    ax.set_xlabel(r"neighbor misorientation $|\Delta\theta|$ ($2\pi/k$)"); ax.set_ylabel("probability density")
+    ax.set_xlabel(r"neighbor misorientation $|\Delta\theta|$ ($2\pi/k$)")
+    ax.set_ylabel("probability density")
     ax.legend(frameon=False, fontsize=7)
     fig.savefig(FIG / f"{tag}_misorientation.png", bbox_inches="tight")
     plt.close(fig)
@@ -177,12 +226,22 @@ def main() -> None:
     for j, (v, d) in enumerate(zip(values, data)):
         i = last_free_frame(d["phi"])
         rad = [np.sqrt((f < 0.5).sum() / np.pi) for f in d["phi"][1 : i + 1]]
-        ax.loglog(d["steps"][1 : i + 1], rad, color=COLORS[j % len(COLORS)], lw=1.2, label=f"{label} = {v}")
-    ax.set_xlabel("step"); ax.set_ylabel("equivalent radius (cells)")
+        ax.loglog(
+            d["steps"][1 : i + 1],
+            rad,
+            color=COLORS[j % len(COLORS)],
+            lw=1.2,
+            label=f"{label} = {v}",
+        )
+    ax.set_xlabel("step")
+    ax.set_ylabel("equivalent radius (cells)")
     ax.legend(frameon=False, fontsize=7)
     fig.savefig(FIG / f"{tag}_growth.png", bbox_inches="tight")
     plt.close(fig)
-    print("wrote", f"figures/crystallization/{tag}_{{maps,measures,misorientation,growth}}.png")
+    print(
+        "wrote",
+        f"figures/crystallization/{tag}_{{maps,measures,misorientation,growth}}.png",
+    )
 
 
 if __name__ == "__main__":

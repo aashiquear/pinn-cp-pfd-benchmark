@@ -1,14 +1,14 @@
-# 20. Twin phase field, first check: boundary under shear (case A2) and a magnesium lamella (case A4, first step)
+# 20. Twin phase field, first check: boundary under shear (case A2), a magnesium lamella and its nucleation (case A4, first and second step)
 
 Made 2026-12-13 with PINNACLE branch `feat/twin-boundary-fracture` at 30eb904 (Phase 52,
-ADR 0071). These are the cases checked before any campaign of Route 2
-(`docs/17_twin_boundary_fracture_research_plan.md`, §7, cases A2 and A4). Two runs, row
-`twin-A2-A4` of `docs/run_ledger.md`; command in `docs/reproduce_twin.md` §3; how the cases
+ADR 0071; §2, §3) and 4d9df0f (Phase 54, ADR 0072; §4). These are the cases checked before any campaign of Route 2
+(`docs/17_twin_boundary_fracture_research_plan.md`, §7, cases A2 and A4). Three runs, rows
+`twin-A2-A4` and `twin-A4-nucleation` of `docs/run_ledger.md`; command in `docs/reproduce_twin.md` §3; how the cases
 are set up in `docs/workflow_twin.md` §4.
 
 **Tier (PROJECT_GUIDELINES §5): 2**, agreement with an independent closed form. Nothing here
-is compared with a measurement. The model has no slip, no nucleation (the twin is seeded),
-small strain and one isotropic stiffness for parent and twin.
+is compared with a measurement. The model has no slip, small strain and one isotropic
+stiffness for parent and twin. In §2 and §3 the twin is seeded; in §4 it nucleates.
 
 ## 1. Model
 
@@ -107,7 +107,64 @@ fraction drops slightly (0.2414 to 0.236) before it rises: the seeded profile re
 Wall time 72 s (cloud container, one process). No animation: the VTK file of this
 executioner holds the last state only; the history is the twin fraction per step.
 
-## 4. What the check does and does not show
+## 4. Case A4, second step: the twin nucleates at a boundary band
+
+The same plate without a twin, pulled at 0.5 µm/s from zero. Nuclei are Poisson events over
+the elements (`nucleation_inserter`); per element of volume V and step Δt the probability is
+
+    p = 1 − exp(−I s Δt V),   s = r(x) (max(G, 0) / G0)^m,   G = σ : ε0
+
+with r = 1 in a band 3 µm wide along y = 30 µm (it stands for a grain boundary) and 0
+elsewhere. G is the resolved shear stress on the twin system times the twin shear, reported
+by the kernel `ac_transformation_driving`. Before the event the plate is elastic, so
+G = ε0_yy E/(1 − ν²) U/H = 28.37 MPa per second. A nucleus is a plate on the twin plane,
+12 µm thick, held for 0.3 s by a penalty and then left to the kinetics. Deck:
+`decks/twin/A4_mg_twin_nucleation_at_boundary.i`; 60 steps of 0.05 s, cut around the event.
+
+| quantity | value | provenance |
+|---|---|---|
+| rate density I, exponent m | 0.005 /(µm² s), 20 | `assumed` |
+| threshold G0 | 40 MPa | `assumed`; set by the mesh, see below. It is a resolved shear stress of 310 MPa and NOT a twinning stress of Mg |
+| nucleus thickness, hold time, penalty | 12 µm, 0.3 s, 40 MPa | `assumed` |
+| elasticity, barrier, mobility, κ | as in §3 | as in §3 |
+
+| quantity | PINNACLE | reference |
+|---|---|---|
+| threshold reached | | t = 1.410 s (closed form) |
+| step with the first event starts at | t = 1.775 s | after 1.410 s |
+| driving force at the event over the threshold | 1.26 | above 1, of order 1 |
+| largest η before the event | 0 | 0 |
+| events in the run | 1 (seed 0) | |
+| mid-plane of the lamella meets the band at | x = 29.1 µm | on the band |
+| largest η more than 20 µm from the mid-plane | 4e-5 | 0 |
+| twin fraction at the end (t = 2.069 s) | 0.2703 | lever rule 0.2680 (+0.9 %) |
+| steps not converged | 0 of 60 | |
+
+![Order parameter at the end and twin fraction against time](../figures/twin/A4_mg_twin_nucleation_at_boundary.png)
+
+The event falls after the threshold and not far above it: with m = 20 the rate rises by a
+factor of 100 for a quarter more driving force. When the plate forms, the stress drops and
+the fraction jumps to the lever rule, then follows it. Wall time 104 s; the steps around
+the event are cut down to 0.003 s.
+
+**A limit found on the way (it decides how such a case can be set up).** The first version
+of this case used a plate nucleus 8 µm thick and a threshold of 12 MPa (a resolved shear
+stress of 93 MPa). The event then came at an elongation of 0.18 µm, while a plate of that
+thickness needs 0.70 µm to be free of stress. The held nucleus put the plate under strong
+compression, and after the hold the twin did not stay a lamella: over 40 % of the nodes
+ended with η between 0.3 and 0.7 (a half-transformed state), with a block at the top
+face. A four times higher barrier did not change that. The cause is the scale: a nucleus
+has to be at least two boundary widths thick (12 µm with 1 µm elements), so the elongation
+it needs is a property of the mesh. The threshold of the case above is therefore placed
+where the load is close to that elongation (0.70 µm at the threshold, 0.89 µm at the
+event, 1.06 µm needed). A threshold equal to a twinning stress of Mg (some 10 MPa
+resolved) needs a boundary of physical width, hence elements of nanometres: not a
+grain-scale run. For the polycrystal cases this means that the resolved twin field can
+carry the growth of twins that exist, and a nucleation law only with thresholds scaled to
+the mesh, or the twin fraction of the constitutive law (Route 1) where the twinning
+stress itself matters.
+
+## 5. What the check does and does not show
 
 - Displacement and twin order parameter are solved together with a consistent tangent, and
   the boundary velocity law v = 6 L δ γ_tw τ is reproduced to 0.3 %.
@@ -115,8 +172,10 @@ executioner holds the last state only; the history is the twin fraction per step
   applied elongation asks for, within 3 %.
 - The Mg values are of the right order, not a calibration. Mobility and barrier are those a
   model paper used for a qualitative comparison; the boundary energy is numerical.
-- Not in the model: nucleation (component T5), slip and the lattice of the twin for slip
-  (T4), anisotropic stiffness, finite strain. The twin shear of 0.13 is at the edge of a
+- Nucleation follows the declared law (no event below the threshold, the event at a
+  driving force of 1.26 times it, on the band), with a threshold that the mesh dictates (§4).
+- Not in the model: slip and the lattice of the twin for slip (T4), anisotropic stiffness,
+  finite strain; variants do not compete at nucleation. The twin shear of 0.13 is at the edge of a
   small-strain statement; (liu 2018 integrated) uses finite strain.
 - A4 of `docs/17` is a twin growing from a seed in a crystal under simple shear, with a
   lens shape and a tip. This run is its first step: a through-thickness lamella has no tip.

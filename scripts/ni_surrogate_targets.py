@@ -37,6 +37,7 @@ surrogate predicts (``evaluate``); they are never training data. No solver run.
 
 Usage: ni_surrogate_targets.py TARGETS.i
 """
+
 from __future__ import annotations
 
 import csv
@@ -49,8 +50,16 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from report_figures import _resolve, _str  # noqa: E402
 
-PARAM_COLUMNS = {"phi1": "phi1_deg", "phi": "Phi_deg", "phi2": "phi2_deg",
-                 "t1": "t1_mm", "t2": "t2_mm", "t3": "t3_mm", "t4": "t4_mm", "t5": "t5_mm"}
+PARAM_COLUMNS = {
+    "phi1": "phi1_deg",
+    "phi": "Phi_deg",
+    "phi2": "phi2_deg",
+    "t1": "t1_mm",
+    "t2": "t2_mm",
+    "t3": "t3_mm",
+    "t4": "t4_mm",
+    "t5": "t5_mm",
+}
 
 
 def read_deck(path: Path) -> dict:
@@ -67,7 +76,15 @@ def read_deck(path: Path) -> dict:
 def _words(v) -> list[str]:
     if isinstance(v, (list, tuple)):
         return [str(x) for x in v]
-    return [w for w in str(v or "").replace("[", " ").replace("]", " ").replace("'", " ").replace(",", " ").split()]
+    return [
+        w
+        for w in str(v or "")
+        .replace("[", " ")
+        .replace("]", " ")
+        .replace("'", " ")
+        .replace(",", " ")
+        .split()
+    ]
 
 
 def run_dir(root: Path, specimen: str) -> Path | None:
@@ -79,7 +96,11 @@ def run_dir(root: Path, specimen: str) -> Path | None:
 
 def scalars_of(d: Path, names: list[str]) -> np.ndarray:
     s = json.loads((d / "summary.json").read_text())
-    f = json.loads((d / "fracture.json").read_text()) if (d / "fracture.json").exists() else {}
+    f = (
+        json.loads((d / "fracture.json").read_text())
+        if (d / "fracture.json").exists()
+        else {}
+    )
     out = np.full(len(names), np.nan)
     for j, n in enumerate(names):
         v = s.get(n, f.get(n))
@@ -88,14 +109,23 @@ def scalars_of(d: Path, names: list[str]) -> np.ndarray:
     return out
 
 
-def curve_of(d: Path, abscissa: str, columns: list[str], up_to: str) -> tuple[np.ndarray, np.ndarray]:
+def curve_of(
+    d: Path, abscissa: str, columns: list[str], up_to: str
+) -> tuple[np.ndarray, np.ndarray]:
     rows = list(csv.DictReader((d / "results.csv").open()))
     if up_to == "failure":
         step = json.loads((d / "summary.json").read_text()).get("failure_step")
         if step is not None:
             rows = [r for r in rows if int(float(r["step"])) <= int(step)]
-    t = np.array([float(r[abscissa]) if r[abscissa] not in ("", None) else np.nan for r in rows])
-    y = np.array([[float(r[c]) if r[c] not in ("", None) else np.nan for c in columns] for r in rows])
+    t = np.array(
+        [float(r[abscissa]) if r[abscissa] not in ("", None) else np.nan for r in rows]
+    )
+    y = np.array(
+        [
+            [float(r[c]) if r[c] not in ("", None) else np.nan for c in columns]
+            for r in rows
+        ]
+    )
     # rows without a finite abscissa or value (a step whose gauge nodes were not read) are
     # dropped: the network and the material-point baseline need a finite, ordered path
     ok = np.isfinite(t) & np.isfinite(y).all(axis=1)
@@ -111,10 +141,19 @@ def write_real(cfg: dict, deck: Path, out: Path) -> int:
     rows = []
     for r in _table(_resolve(_str(cfg["thickness"]), deck)):
         g = groups[r["group"]]
-        rows.append({"specimen": r["specimen"], "phi1": float(g["phi1_deg"]), "phi": float(g["Phi_deg"]),
-                     "phi2": float(g["phi2_deg"]), **{f"t{k}": float(r[f"t{k}_mm"]) for k in range(1, 6)}})
+        rows.append(
+            {
+                "specimen": r["specimen"],
+                "phi1": float(g["phi1_deg"]),
+                "phi": float(g["Phi_deg"]),
+                "phi2": float(g["phi2_deg"]),
+                **{f"t{k}": float(r[f"t{k}_mm"]) for k in range(1, 6)},
+            }
+        )
     with (out / "real_specimens.csv").open("w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
+        w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
     return len(rows)
 
 
@@ -140,14 +179,24 @@ def main(argv):
     hf_cols = [scalars.index(s) for s in hf_scalars]
     written, skipped, with_hf = 0, [], 0
     with (out / "samples.csv").open("w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=["sample", "specimen", *PARAM_COLUMNS, "run", "hf_run"])
+        w = csv.DictWriter(
+            fh, fieldnames=["sample", "specimen", *PARAM_COLUMNS, "run", "hf_run"]
+        )
         w.writeheader()
         for i, row in enumerate(design):
             spec = row.get("specimen", f"S{i + 1:02d}")
             params = {k: float(row[v]) for k, v in PARAM_COLUMNS.items() if v in row}
             d = run_dir(runs, spec)
             d_hf = run_dir(runs_hf, spec) if runs_hf is not None else None
-            w.writerow({"sample": i, "specimen": spec, **params, "run": str(d or ""), "hf_run": str(d_hf or "")})
+            w.writerow(
+                {
+                    "sample": i,
+                    "specimen": spec,
+                    **params,
+                    "run": str(d or ""),
+                    "hf_run": str(d_hf or ""),
+                }
+            )
             if d is None:
                 skipped.append(spec)
                 continue
@@ -157,18 +206,26 @@ def main(argv):
             if scalars:
                 arrays["s"] = scalars_of(d, scalars)
             if hf_scalars:
-                arrays["s_hf"] = scalars_of(d_hf, scalars)[hf_cols] if d_hf is not None else np.full(len(hf_cols), np.nan)
+                arrays["s_hf"] = (
+                    scalars_of(d_hf, scalars)[hf_cols]
+                    if d_hf is not None
+                    else np.full(len(hf_cols), np.nan)
+                )
                 with_hf += int(d_hf is not None)
             sdir = out / f"{i:04d}"
             sdir.mkdir(parents=True, exist_ok=True)
             np.savez(sdir / "target.npz", **arrays)
             written += 1
-    print(f"wrote {written} of {len(design)} targets under {out} ({with_hf} with a high-fidelity run); "
-          f"samples.csv has the [Parameters] columns {list(PARAM_COLUMNS)}")
+    print(
+        f"wrote {written} of {len(design)} targets under {out} ({with_hf} with a high-fidelity run); "
+        f"samples.csv has the [Parameters] columns {list(PARAM_COLUMNS)}"
+    )
     if skipped:
         print("no finished run for:", " ".join(skipped))
     if cfg.get("orientations") and cfg.get("thickness"):
-        print(f"wrote {write_real(cfg, deck, out)} real specimens to {out / 'real_specimens.csv'}")
+        print(
+            f"wrote {write_real(cfg, deck, out)} real specimens to {out / 'real_specimens.csv'}"
+        )
     return 0
 
 

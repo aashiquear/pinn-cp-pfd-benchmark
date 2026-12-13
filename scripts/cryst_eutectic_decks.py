@@ -10,6 +10,7 @@ Usage: python3 scripts/cryst_eutectic_decks.py <T in K> <c0> <lambda in nm> [...
        python3 scripts/cryst_eutectic_decks.py grain [T=900] [c0=0.345] [size=48] [steps=150000]
               [S=0.1,...] [chi=0.03,...] [backend=torch]      (case F2b, with the orientation field)
 """
+
 from __future__ import annotations
 
 import math
@@ -218,10 +219,24 @@ def main() -> None:
     for lam in [float(a) for a in args[2:]]:
         nx = int(round(lam / DX))
         name = f"f2_lamellar_T{t:g}_c{c0:g}_lam{lam:g}_fem"
-        text = TEMPLATE.format(dT=te - t, TE=te, c0=c0, lam=lam, scale=gr["energy_unit_J_m3"], frac=frac,
-                               name=name, length=length, nx=nx, ny=int(round(length / DX)),
-                               dc=gr["c_beta"] - gr["c_alpha"], cosf=float(np.cos(np.pi * frac)),
-                               steps=steps, dt=DT, snap=max(1, steps // 20), **gr)
+        text = TEMPLATE.format(
+            dT=te - t,
+            TE=te,
+            c0=c0,
+            lam=lam,
+            scale=gr["energy_unit_J_m3"],
+            frac=frac,
+            name=name,
+            length=length,
+            nx=nx,
+            ny=int(round(length / DX)),
+            dc=gr["c_beta"] - gr["c_alpha"],
+            cosf=float(np.cos(np.pi * frac)),
+            steps=steps,
+            dt=DT,
+            snap=max(1, steps // 20),
+            **gr,
+        )
         (OUT / f"{name}.i").write_text(text)
         print(name, f"nx {nx} fraction {frac:.3f}")
 
@@ -229,16 +244,38 @@ def main() -> None:
 # ---------------------------------------------------------------------------------------------
 # Case F2b: a eutectic grain with the orientation field (two solids at a locked misorientation)
 # ---------------------------------------------------------------------------------------------
-def grain_deck(t: float, c0: float, size: float, steps: int, strength: float, chi: float,
-               backend: str = "torch") -> tuple[str, str]:
+def grain_deck(
+    t: float,
+    c0: float,
+    size: float,
+    steps: int,
+    strength: float,
+    chi: float,
+    backend: str = "torch",
+) -> tuple[str, str]:
     """Deck text and name: a seed of the Ag-rich solid in the liquid, with theta."""
     te = eutectic()[3]
     gr = groups(t)
     n = int(round(size / DX))
     name = f"f2b_grain_T{t:g}_c{c0:g}_S{strength:g}_chi{chi:g}_fem"
-    text = TEMPLATE.format(dT=te - t, TE=te, c0=c0, lam=size, scale=gr["energy_unit_J_m3"], frac=0.0,
-                           name=name, length=size, nx=n, ny=n, dc=0.0, cosf=0.0, steps=steps, dt=DT,
-                           snap=max(1, steps // 20), **gr)
+    text = TEMPLATE.format(
+        dT=te - t,
+        TE=te,
+        c0=c0,
+        lam=size,
+        scale=gr["energy_unit_J_m3"],
+        frac=0.0,
+        name=name,
+        length=size,
+        nx=n,
+        ny=n,
+        dc=0.0,
+        cosf=0.0,
+        steps=steps,
+        dt=DT,
+        snap=max(1, steps // 20),
+        **gr,
+    )
     head = f"""# Part IV, case F2b (FE route): growth of a eutectic grain of Ag-Cu at T = {t:g} K
 # (undercooling {te - t:.1f} K) from a seed of the Ag-rich solid, liquid composition c0 = {c0:g},
 # with an orientation field: the two solid solutions keep a fixed orientation relation,
@@ -265,11 +302,16 @@ def grain_deck(t: float, c0: float, size: float, steps: int, strength: float, ch
         "# `phi_mean` of solver_history.csv. Report: Part IV, eutectic section.",
         "# EXPECTED RESULT. The seed grows, rejects Cu, and the Cu-rich solid forms on it; the two\n"
         "# solids then grow side by side. Where they touch, theta differs by 0.5.\n"
-        "# Report: Part IV, eutectic section.")
-    text = text.replace(f"domain    = '0 0 {size:g} {size:g}'      # nm: one lamella pair across, growth along y",
-                        f"domain    = '-{size / 2:g} -{size / 2:g} {size / 2:g} {size / 2:g}'      # nm")
-    text = text.replace("backend    = numpy\n  use_gpu    = false",
-                        f"backend    = {backend}\n  use_gpu    = {'true' if backend == 'torch' else 'false'}")
+        "# Report: Part IV, eutectic section.",
+    )
+    text = text.replace(
+        f"domain    = '0 0 {size:g} {size:g}'      # nm: one lamella pair across, growth along y",
+        f"domain    = '-{size / 2:g} -{size / 2:g} {size / 2:g} {size / 2:g}'      # nm",
+    )
+    text = text.replace(
+        "backend    = numpy\n  use_gpu    = false",
+        f"backend    = {backend}\n  use_gpu    = {'true' if backend == 'torch' else 'false'}",
+    )
     a, b = text.index("[Functions]"), text.index("[Kernels]")
     seed = f"""[Functions]
   # seed of the Ag-rich solid: radius 4 nm
@@ -279,7 +321,7 @@ def grain_deck(t: float, c0: float, size: float, steps: int, strength: float, ch
   []
   [./seed_c]
     kind       = parsed
-    expression = {gr['c_alpha']:.6f}+{c0 - gr['c_alpha']:.6f}*0.5*(1+tanh((sqrt(x**2+y**2)-4.0)/0.4551))
+    expression = {gr["c_alpha"]:.6f}+{c0 - gr["c_alpha"]:.6f}*0.5*(1+tanh((sqrt(x**2+y**2)-4.0)/0.4551))
   []
 []
 
@@ -314,21 +356,25 @@ def grain_deck(t: float, c0: float, size: float, steps: int, strength: float, ch
 
 """
     text = text[:a] + seed + text[b:]
-    text = text.replace("  [./mu]\n    family     = fem\n    components = 1\n    order      = 2\n  []\n[]",
-                        "  [./mu]\n    family     = fem\n    components = 1\n    order      = 2\n  []\n"
-                        "  [./theta]\n    family     = fem\n    components = 1\n    order      = 2\n  []\n[]")
-    energy = (f"    strength            = {strength:g}        # S (assumed)\n"
-              f"    boundary_thickness  = {DX:g}       # d = dx\n"
-              f"    solid_composition_a = {gr['c_alpha']:.6f}\n"
-              f"    solid_composition_b = {gr['c_beta']:.6f}\n"
-              "    offset              = 0.9\n    amplitude           = 0.1\n"
-              "    misorientation_index = 0.5\n    regularization      = 1.0e-3\n")
+    text = text.replace(
+        "  [./mu]\n    family     = fem\n    components = 1\n    order      = 2\n  []\n[]",
+        "  [./mu]\n    family     = fem\n    components = 1\n    order      = 2\n  []\n"
+        "  [./theta]\n    family     = fem\n    components = 1\n    order      = 2\n  []\n[]",
+    )
+    energy = (
+        f"    strength            = {strength:g}        # S (assumed)\n"
+        f"    boundary_thickness  = {DX:g}       # d = dx\n"
+        f"    solid_composition_a = {gr['c_alpha']:.6f}\n"
+        f"    solid_composition_b = {gr['c_beta']:.6f}\n"
+        "    offset              = 0.9\n    amplitude           = 0.1\n"
+        "    misorientation_index = 0.5\n    regularization      = 1.0e-3\n"
+    )
     extra = f"""  [./phi_orientation]
     type          = eo_phase_coupling
     variable      = phi
     orientation   = theta
     concentration = c
-    mobility      = {gr['m_phi']:.6f}
+    mobility      = {gr["m_phi"]:.6f}
 {energy}  []
   [./mu_orientation]
     type          = eo_potential_coupling
@@ -354,7 +400,10 @@ def grain_deck(t: float, c0: float, size: float, steps: int, strength: float, ch
 
 [Executioner]"""
     text = text.replace("[]\n\n[Executioner]", extra, 1)
-    text = text.replace("  periodic_axes       = 'x'\n", "  periodic_axes       = 'x y'\n  angular_variables   = 'theta'\n")
+    text = text.replace(
+        "  periodic_axes       = 'x'\n",
+        "  periodic_axes       = 'x y'\n  angular_variables   = 'theta'\n",
+    )
     text = text.replace("fields  = 'phi c mu'", "fields  = 'phi c theta'")
     return text, name
 
@@ -366,36 +415,69 @@ def grain_main(argv: list[str]) -> None:
     out.mkdir(parents=True, exist_ok=True)
     for strength in [float(v) for v in opts.get("S", "0.1").split(",")]:
         for chi in [float(v) for v in opts.get("chi", "0.03").split(",")]:
-            text, name = grain_deck(t, c0, float(opts.get("size", 48.0)), int(opts.get("steps", 150000)),
-                                    strength, chi, opts.get("backend", "torch"))
-            seed_lam, seed_r, sub = float(opts.get("seed_lam", 0.0)), float(opts.get("seed_r", 4.0)), int(opts.get("sub", 1))
+            text, name = grain_deck(
+                t,
+                c0,
+                float(opts.get("size", 48.0)),
+                int(opts.get("steps", 150000)),
+                strength,
+                chi,
+                opts.get("backend", "torch"),
+            )
+            seed_lam, seed_r, sub = (
+                float(opts.get("seed_lam", 0.0)),
+                float(opts.get("seed_r", 4.0)),
+                int(opts.get("sub", 1)),
+            )
             if seed_lam > 0.0:  # two-phase seed: a disc cut out of a lamellar structure
                 gr = groups(t)
                 frac = (c0 - gr["c_alpha"]) / (gr["c_beta"] - gr["c_alpha"])
                 old_name, name = name, name.replace("_fem", f"_lam{seed_lam:g}_fem")
                 text = text.replace(old_name, name)
                 hull = f"0.5*(1+tanh((sqrt(x**2+y**2)-{seed_r:g})/0.4551))"
-                stripes = (f"({gr['c_alpha']:.6f}+{gr['c_beta'] - gr['c_alpha']:.6f}*0.5*(1+tanh((cos(2*pi*x/{seed_lam:g})"
-                           f"-{math.cos(math.pi * frac):.6f})/0.3)))")
+                stripes = (
+                    f"({gr['c_alpha']:.6f}+{gr['c_beta'] - gr['c_alpha']:.6f}*0.5*(1+tanh((cos(2*pi*x/{seed_lam:g})"
+                    f"-{math.cos(math.pi * frac):.6f})/0.3)))"
+                )
                 lines = text.split("\n")
                 for i, line in enumerate(lines):
-                    if line.startswith("    expression = ") and "tanh((sqrt(x**2+y**2)" in line:
-                        lines[i] = (f"    expression = {hull}" if "seed_phi" in lines[i - 2] else
-                                    f"    expression = {stripes}*(1-{hull})+{c0:g}*{hull}")
+                    if (
+                        line.startswith("    expression = ")
+                        and "tanh((sqrt(x**2+y**2)" in line
+                    ):
+                        lines[i] = (
+                            f"    expression = {hull}"
+                            if "seed_phi" in lines[i - 2]
+                            else f"    expression = {stripes}*(1-{hull})+{c0:g}*{hull}"
+                        )
                 text = "\n".join(lines)
-                text = text.replace("  # seed of the Ag-rich solid: radius 4 nm",
-                                    f"  # two-phase seed: a disc of radius {seed_r:g} nm cut out of lamellae of spacing "
-                                    f"{seed_lam:g} nm along x\n  # (Cu-rich fraction {frac:.3f}, the lever rule)")
-                text = text.replace("    radius   = 4.0\n", f"    radius   = {seed_r:g}\n")
-                text = text.replace("from a seed of the Ag-rich solid,", "from a two-phase (lamellar) seed,")
-                text = text.replace("# EXPECTED RESULT. The seed grows, rejects Cu, and the Cu-rich solid forms on it; the two\n"
-                                    "# solids then grow side by side. Where they touch, theta differs by 0.5.",
-                                    "# EXPECTED RESULT. The lamellae of the seed grow outward side by side; new Cu-rich solid\n"
-                                    "# takes an orientation half a period from the Ag-rich solid next to it.")
+                text = text.replace(
+                    "  # seed of the Ag-rich solid: radius 4 nm",
+                    f"  # two-phase seed: a disc of radius {seed_r:g} nm cut out of lamellae of spacing "
+                    f"{seed_lam:g} nm along x\n  # (Cu-rich fraction {frac:.3f}, the lever rule)",
+                )
+                text = text.replace(
+                    "    radius   = 4.0\n", f"    radius   = {seed_r:g}\n"
+                )
+                text = text.replace(
+                    "from a seed of the Ag-rich solid,",
+                    "from a two-phase (lamellar) seed,",
+                )
+                text = text.replace(
+                    "# EXPECTED RESULT. The seed grows, rejects Cu, and the Cu-rich solid forms on it; the two\n"
+                    "# solids then grow side by side. Where they touch, theta differs by 0.5.",
+                    "# EXPECTED RESULT. The lamellae of the seed grow outward side by side; new Cu-rich solid\n"
+                    "# takes an orientation half a period from the Ag-rich solid next to it.",
+                )
             if sub > 1:
-                text = text.replace("  angular_variables   = 'theta'\n",
-                                    f"  angular_variables   = 'theta'\n  subcycles           = 'theta {sub}'\n")
-            text = text.replace(f"results/crystallization/eutectic/{name}", f"results/crystallization/eutectic/grain/{name}")
+                text = text.replace(
+                    "  angular_variables   = 'theta'\n",
+                    f"  angular_variables   = 'theta'\n  subcycles           = 'theta {sub}'\n",
+                )
+            text = text.replace(
+                f"results/crystallization/eutectic/{name}",
+                f"results/crystallization/eutectic/grain/{name}",
+            )
             (out / f"{name}.i").write_text(text)
             print("grain/" + name)
 

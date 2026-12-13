@@ -11,6 +11,7 @@ lower run is a dash of the dashed line. Axis ranges from the tick labels: x 0..1
 y 0..1. Output: data/digitized/cryst_review_fig6_barriers.csv (curve, undercooling, ratio);
 the half thickness of the stroke is the extraction uncertainty.
 """
+
 from __future__ import annotations
 
 import sys
@@ -20,7 +21,11 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-src = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "results/crystallization/digitize/p11-000.png"
+src = (
+    Path(sys.argv[1])
+    if len(sys.argv) > 1
+    else ROOT / "results/crystallization/digitize/p11-000.png"
+)
 img = np.asarray(Image.open(src).convert("L")).astype(float)
 top = 430
 panel = img[top:, :]
@@ -55,7 +60,7 @@ TOP = 3  # px below the top frame; a run touching it is a tick mark or the frame
 for px in range(x_left + 3, x_right - 2):
     if to_x(px) < 10.0:
         continue  # both curves start at 10 K
-    col = dark[y_top + TOP:y_bottom - MARGIN, px]
+    col = dark[y_top + TOP : y_bottom - MARGIN, px]
     runs, start = [], None
     for i, v in enumerate(col):
         if v and start is None:
@@ -79,14 +84,29 @@ for px in range(x_left + 3, x_right - 2):
         out.append((curve, to_x(px), ratio, 0.5 * (b - a + 1) / (y_bottom - y_top)))
 dest = ROOT / "data/digitized/cryst_review_fig6_barriers.csv"
 with dest.open("w") as fh:
-    fh.write("# W / W_cap of Fig. 6 (bottom), Granasy et al. 2019; provenance: digitized\n")
-    fh.write(f"# axes box px: x {x_left}..{x_right} = 0..100 K; y {top + y_bottom}..{top + y_top} = 0..1; "
-             f"{100.0 / (x_right - x_left):.3f} K and {1.0 / (y_bottom - y_top):.4f} per px\n")
+    fh.write(
+        "# W / W_cap of Fig. 6 (bottom), Granasy et al. 2019; provenance: digitized\n"
+    )
+    fh.write(
+        f"# axes box px: x {x_left}..{x_right} = 0..100 K; y {top + y_bottom}..{top + y_top} = 0..1; "
+        f"{100.0 / (x_right - x_left):.3f} K and {1.0 / (y_bottom - y_top):.4f} per px\n"
+    )
     fh.write("curve,undercooling_K,ratio,half_stroke\n")
     for c, x, y, e in out:
         fh.write(f"{c},{x:.3f},{y:.4f},{e:.4f}\n")
 print("box", x_left, x_right, y_top, y_bottom, "points", len(out))
 for c in ("model_I", "model_II"):
-    xs = np.array([o[1] for o in out if o[0] == c]); ys = np.array([o[2] for o in out if o[0] == c])
-    print(c, len(xs), "range", xs.min().round(1), xs.max().round(1),
-          [(t, round(float(np.interp(t, xs, ys)), 3)) for t in (10, 20, 40, 60, 80, 100) if xs.min() <= t <= xs.max()])
+    xs = np.array([o[1] for o in out if o[0] == c])
+    ys = np.array([o[2] for o in out if o[0] == c])
+    print(
+        c,
+        len(xs),
+        "range",
+        xs.min().round(1),
+        xs.max().round(1),
+        [
+            (t, round(float(np.interp(t, xs, ys)), 3))
+            for t in (10, 20, 40, 60, 80, 100)
+            if xs.min() <= t <= xs.max()
+        ],
+    )

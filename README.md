@@ -28,12 +28,13 @@ simulations and exact solutions:
   damage model (tier 2):
   [`docs/19_twin_boundary_fracture_check.md`](docs/19_twin_boundary_fracture_check.md).
   Route 2, first part (twin order parameter with a transformation strain,
-  solved with the displacement): boundary velocity against the closed form and
-  a magnesium lamella against the lever rule (tier 2):
+  solved with the displacement; nucleation from the stress): boundary velocity
+  against the closed form, a magnesium lamella against the lever rule, one
+  nucleation event against its declared law (tier 2):
   [`docs/20_twin_phase_field_check.md`](docs/20_twin_phase_field_check.md).
   No campaign has been run and nothing is compared with a measurement yet.
-  Framework branch: PINNACLE `feat/twin-boundary-fracture` at 30eb904
-  (Phases 48, 49, 51, 52). Open: slip and nucleation with the twin field, twin
+  Framework branch: PINNACLE `feat/twin-boundary-fracture` at 4d9df0f
+  (Phases 48, 49, 51, 52, 54). Open: slip with the twin field, twin
   and fracture coupled, the global-local pipeline, cohesive interfaces.
 
 **Study files live here. The framework lives in
@@ -110,7 +111,7 @@ reproduction documents give the commands that regenerate the output.
 | `docs/17_twin_boundary_fracture_research_plan.md` | Research plan of the two planned studies, twin boundaries and twin-boundary fracture: literature, what PINNACLE lacks, components to add, benchmark cases, routes, the author's decisions of 2026-12-12 |
 | `docs/18_twin_material_point_check.md` | First check of the twin law: magnesium crystal along the c axis, tension and return, compression, nucleation resistance, against the closed form (three runs) |
 | `docs/19_twin_boundary_fracture_check.md` | First check of fracture at a twin boundary: magnesium plate with one prescribed lamella, weak boundaries, basal cleavage, against the closed form of the damage model (one run) |
-| `docs/20_twin_phase_field_check.md` | First check of the twin phase field: planar boundary under shear against the closed-form relaxation, seeded magnesium lamella against the lever rule (two runs) |
+| `docs/20_twin_phase_field_check.md` | First check of the twin phase field: planar boundary under shear against the closed-form relaxation, seeded magnesium lamella against the lever rule, nucleation at a boundary band (three runs) |
 | `data/reference/mg4al_yaghoobi2022_dataset_inventory.md` | Inventory of the Mg-4Al data set of case A7 (held by the author, not in the repository) |
 | `docs/02_backend_envelope.md`, `docs/03_material_point_verification.md` | Backend timing envelope and the material-point verification of the crystal-plasticity law |
 | `docs/05_orientation_notation.md` | Orientation notation of the source paper |

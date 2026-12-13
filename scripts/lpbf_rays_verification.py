@@ -59,31 +59,62 @@ def compute() -> None:
         grid, (x, z) = grid_of((round(length / h), round((depth + 80.0e-6) / h)), h)
         top = grid.high[1] - 20.0e-6
         off = np.abs(x - 0.5 * length)
-        distance = np.where(off < 0.5 * width, (top - depth + off / np.tan(beta) - z) * np.sin(beta), top - z)
+        distance = np.where(
+            off < 0.5 * width,
+            (top - depth + off / np.tan(beta) - z) * np.sin(beta),
+            top - z,
+        )
         phi = tanh_profile(distance, 0.7 * h)
         count = 800
         origins = np.column_stack(
-            [0.5 * length + np.linspace(-0.4, 0.4, count) * width, np.full(count, grid.high[1] - 1e-12)]
+            [
+                0.5 * length + np.linspace(-0.4, 0.4, count) * width,
+                np.full(count, grid.high[1] - 1e-12),
+            ]
         )
-        return trace_rays(grid, phi, origins, np.tile([0.0, -1.0], (count, 1)), np.full(count, 1.0 / count),
-                          lambda c: 0.0 * c + absorptivity, reflections=40)[1]
+        return trace_rays(
+            grid,
+            phi,
+            origins,
+            np.tile([0.0, -1.0], (count, 1)),
+            np.full(count, 1.0 / count),
+            lambda c: 0.0 * c + absorptivity,
+            reflections=40,
+        )[1]
 
     def cone(aspect, radius, flat, fresnel, h=5.0e-6):
         depth = aspect * radius
         side, plate = 8.0 * radius, depth + 60.0e-6
-        grid, (x, y, z) = grid_of((round(side / h), round(side / h), round((plate + 30.0e-6) / h)), h)
+        grid, (x, y, z) = grid_of(
+            (round(side / h), round(side / h), round((plate + 30.0e-6) / h)), h
+        )
         r = np.hypot(x - 0.5 * side, y - 0.5 * side)
         surface = plate - depth * np.clip(1.0 - r / radius, 0.0, 1.0)
         slope = np.where(r < radius, depth / radius, 0.0)
         phi = tanh_profile((surface - z) / np.sqrt(1.0 + slope**2), 0.7 * h)
         count = 4000
         offsets = beam_pattern(count, 3) * radius
-        origins = np.column_stack([0.5 * side + offsets[:, 0], 0.5 * side + offsets[:, 1],
-                                   np.full(count, grid.high[2] - 1e-12)])
+        origins = np.column_stack(
+            [
+                0.5 * side + offsets[:, 0],
+                0.5 * side + offsets[:, 1],
+                np.full(count, grid.high[2] - 1e-12),
+            ]
+        )
         epsilon = fresnel_epsilon(flat)
-        absorb = (lambda c: fresnel_absorptivity(c, epsilon)) if fresnel else (lambda c: 0.0 * c + flat)
-        return trace_rays(grid, phi, origins, np.tile([0.0, 0.0, -1.0], (count, 1)),
-                          np.full(count, 1.0 / count), absorb)[1]
+        absorb = (
+            (lambda c: fresnel_absorptivity(c, epsilon))
+            if fresnel
+            else (lambda c: 0.0 * c + flat)
+        )
+        return trace_rays(
+            grid,
+            phi,
+            origins,
+            np.tile([0.0, 0.0, -1.0], (count, 1)),
+            np.full(count, 1.0 / count),
+            absorb,
+        )[1]
 
     OUT.mkdir(parents=True, exist_ok=True)
     absorptivity, worst = 0.4, 0.0
@@ -94,17 +125,43 @@ def compute() -> None:
             "# scripts/lpbf_rays_verification.py with pinnacle.components.additive.beam_rays (PINNACLE ADR 0066)\n"
         )
         writer = csv.writer(handle)
-        writer.writerow(["full_angle_deg", "reflections_exact", "absorbed_exact", "element_um",
-                         "elements_across", "absorbed", "error_pct", "hits_per_ray", "balance_error"])
+        writer.writerow(
+            [
+                "full_angle_deg",
+                "reflections_exact",
+                "absorbed_exact",
+                "element_um",
+                "elements_across",
+                "absorbed",
+                "error_pct",
+                "hits_per_ray",
+                "balance_error",
+            ]
+        )
         for half, hits in GROOVES:
             exact = 1.0 - (1.0 - absorptivity) ** hits
             for size in SIZES_UM:
                 report = groove(half, size * 1e-6, absorptivity)
-                balance = report["absorbed"] + report["escaped"] + report["cut"] - report["power"]
+                balance = (
+                    report["absorbed"]
+                    + report["escaped"]
+                    + report["cut"]
+                    - report["power"]
+                )
                 worst = max(worst, abs(balance))
-                writer.writerow([f"{2 * half:g}", hits, f"{exact:.4f}", f"{size:g}", f"{100.0 / size:g}",
-                                 f"{report['absorbed']:.4f}", f"{100.0 * (report['absorbed'] / exact - 1.0):.2f}",
-                                 f"{report['hits']:.3f}", f"{balance:.1e}"])
+                writer.writerow(
+                    [
+                        f"{2 * half:g}",
+                        hits,
+                        f"{exact:.4f}",
+                        f"{size:g}",
+                        f"{100.0 / size:g}",
+                        f"{report['absorbed']:.4f}",
+                        f"{100.0 * (report['absorbed'] / exact - 1.0):.2f}",
+                        f"{report['hits']:.3f}",
+                        f"{balance:.1e}",
+                    ]
+                )
                 print(2 * half, size, round(report["absorbed"], 4), round(exact, 4))
     radius, flat = 35.0e-6, 0.3
     with (OUT / "rays_cone.csv").open("w", newline="", encoding="utf-8") as handle:
@@ -114,16 +171,35 @@ def compute() -> None:
             "# absorptivity_model = cavity. provenance: computed by scripts/lpbf_rays_verification.py (PINNACLE ADR 0066)\n"
         )
         writer = csv.writer(handle)
-        writer.writerow(["depth_over_radius", "absorbed_constant", "absorbed_fresnel", "hits_per_ray_fresnel",
-                         "cut_fresnel", "cavity_formula", "balance_error"])
+        writer.writerow(
+            [
+                "depth_over_radius",
+                "absorbed_constant",
+                "absorbed_fresnel",
+                "hits_per_ray_fresnel",
+                "cut_fresnel",
+                "cavity_formula",
+                "balance_error",
+            ]
+        )
         for aspect in ASPECTS:
             constant = cone(aspect, radius, flat, False)
             angle = cone(aspect, radius, flat, True)
-            balance = angle["absorbed"] + angle["escaped"] + angle["cut"] - angle["power"]
+            balance = (
+                angle["absorbed"] + angle["escaped"] + angle["cut"] - angle["power"]
+            )
             worst = max(worst, abs(balance))
-            writer.writerow([f"{aspect:g}", f"{constant['absorbed']:.4f}", f"{angle['absorbed']:.4f}",
-                             f"{angle['hits']:.3f}", f"{angle['cut']:.4f}",
-                             f"{cavity_absorptivity(flat, aspect):.4f}", f"{balance:.1e}"])
+            writer.writerow(
+                [
+                    f"{aspect:g}",
+                    f"{constant['absorbed']:.4f}",
+                    f"{angle['absorbed']:.4f}",
+                    f"{angle['hits']:.3f}",
+                    f"{angle['cut']:.4f}",
+                    f"{cavity_absorptivity(flat, aspect):.4f}",
+                    f"{balance:.1e}",
+                ]
+            )
             print(aspect, round(constant["absorbed"], 4), round(angle["absorbed"], 4))
     print(f"largest error of the power balance: {worst:.1e}")
 
@@ -136,14 +212,22 @@ def figure() -> None:
 
     def read(name):
         with (OUT / name).open(encoding="utf-8") as handle:
-            return list(csv.DictReader(line for line in handle if not line.startswith("#")))
+            return list(
+                csv.DictReader(line for line in handle if not line.startswith("#"))
+            )
 
     fig, axes = plt.subplots(1, 2, figsize=(11.0, 4.4))
     rows = read("rays_groove.csv")
-    for angle in sorted({row["full_angle_deg"] for row in rows}, key=float, reverse=True):
+    for angle in sorted(
+        {row["full_angle_deg"] for row in rows}, key=float, reverse=True
+    ):
         mine = [row for row in rows if row["full_angle_deg"] == angle]
-        axes[0].plot([float(r["elements_across"]) for r in mine], [-float(r["error_pct"]) for r in mine], "o-",
-                     label=f"{angle} degrees: {mine[0]['reflections_exact']} reflections, exact {mine[0]['absorbed_exact']}")
+        axes[0].plot(
+            [float(r["elements_across"]) for r in mine],
+            [-float(r["error_pct"]) for r in mine],
+            "o-",
+            label=f"{angle} degrees: {mine[0]['reflections_exact']} reflections, exact {mine[0]['absorbed_exact']}",
+        )
     axes[0].set_xscale("log")
     axes[0].set_yscale("log")
     axes[0].set_xlabel("elements across the groove")
@@ -153,9 +237,11 @@ def figure() -> None:
     axes[0].legend(fontsize=8)
     rows = read("rays_cone.csv")
     x = [float(r["depth_over_radius"]) for r in rows]
-    for key, label, style in (("absorbed_constant", "rays, constant share 0.3 per hit", "o-"),
-                              ("absorbed_fresnel", "rays, Fresnel with 0.3 at normal incidence", "s-"),
-                              ("cavity_formula", "formula of a cone with diffuse walls", "k--")):
+    for key, label, style in (
+        ("absorbed_constant", "rays, constant share 0.3 per hit", "o-"),
+        ("absorbed_fresnel", "rays, Fresnel with 0.3 at normal incidence", "s-"),
+        ("cavity_formula", "formula of a cone with diffuse walls", "k--"),
+    ):
         axes[1].plot(x, [float(r[key]) for r in rows], style, label=label)
     axes[1].set_xlabel("depth of the depression over the beam radius")
     axes[1].set_ylabel("absorbed share of the beam")

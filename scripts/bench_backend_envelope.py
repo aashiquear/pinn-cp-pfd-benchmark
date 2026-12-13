@@ -152,13 +152,17 @@ def bench_pinn(backend, n_colloc, sync):
     import torch
 
     dev = "cuda" if backend.device.startswith("cuda") else "cpu"
-    net = torch.nn.Sequential(
-        torch.nn.Linear(3, 64),
-        torch.nn.Tanh(),
-        torch.nn.Linear(64, 64),
-        torch.nn.Tanh(),
-        torch.nn.Linear(64, 1),
-    ).double().to(dev)
+    net = (
+        torch.nn.Sequential(
+            torch.nn.Linear(3, 64),
+            torch.nn.Tanh(),
+            torch.nn.Linear(64, 64),
+            torch.nn.Tanh(),
+            torch.nn.Linear(64, 1),
+        )
+        .double()
+        .to(dev)
+    )
     opt = torch.optim.Adam(net.parameters(), lr=1e-3)
     x = torch.rand(n_colloc, 3, device=dev, dtype=torch.float64, requires_grad=True)
 

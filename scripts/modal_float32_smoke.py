@@ -38,14 +38,22 @@ PINNACLE = REPO.parent / "pinnacle"
 
 image = (
     modal.Image.debian_slim(python_version="3.11")
-    .pip_install("torch>=2.4", "numpy>=1.26", "scipy>=1.11", "jsonschema>=4.0", "pyyaml", "h5py")
+    .pip_install(
+        "torch>=2.4", "numpy>=1.26", "scipy>=1.11", "jsonschema>=4.0", "pyyaml", "h5py"
+    )
     .add_local_dir(str(PINNACLE / "src"), "/work/pinnacle/src", copy=True)
     .add_local_dir(str(PINNACLE / "schemas"), "/work/pinnacle/schemas", copy=True)
 )
 app = modal.App("pinnacle-float32-smoke", image=image)
 
-KEYS = ("state.max_temperature", "state.liquid_elements", "state.pool_volume",
-        "state.pool_depth", "state.metal_volume", "state.deposited_elements")
+KEYS = (
+    "state.max_temperature",
+    "state.liquid_elements",
+    "state.pool_volume",
+    "state.pool_depth",
+    "state.metal_volume",
+    "state.deposited_elements",
+)
 
 
 def _deck(case: str, precision: str, out: str) -> str:
@@ -54,17 +62,51 @@ def _deck(case: str, precision: str, out: str) -> str:
     sys.path.insert(0, "/work/pinnacle/src")
     from pinnacle.components.additive import lpbf_decks
 
-    common = {"model": "free_surface", "element": 5.0e-6, "precision": precision,
-              "output_dir": out, "progress_every": 10, "backend": "torch", "use_gpu": True}
+    common = {
+        "model": "free_surface",
+        "element": 5.0e-6,
+        "precision": precision,
+        "output_dir": out,
+        "progress_every": 10,
+        "backend": "torch",
+        "use_gpu": True,
+    }
     if case == "patch":
         return lpbf_decks.patch_deck(
-            285.0, 0.96, 77.0e-6, 110.0e-6, 40.0e-6, layers=1, tracks=2, track_length=200.0e-6,
-            layer_rotation=90.0, grains=30, packing_fraction=0.6, ranks=4, **common)
+            285.0,
+            0.96,
+            77.0e-6,
+            110.0e-6,
+            40.0e-6,
+            layers=1,
+            tracks=2,
+            track_length=200.0e-6,
+            layer_rotation=90.0,
+            grains=30,
+            packing_fraction=0.6,
+            ranks=4,
+            **common,
+        )
     if case == "build":
         return lpbf_decks.patch_deck(
-            285.0, 0.96, 77.0e-6, 110.0e-6, 40.0e-6, layers=12, tracks=5, track_length=440.0e-6,
-            layer_rotation=90.0, grains=30, domain_size=600.0e-6, plate_thickness=180.0e-6,
-            gas_layer=50.0e-6, track_dwell=1.0e-3, layer_dwell=3.0e-3, ranks=4, **common)
+            285.0,
+            0.96,
+            77.0e-6,
+            110.0e-6,
+            40.0e-6,
+            layers=12,
+            tracks=5,
+            track_length=440.0e-6,
+            layer_rotation=90.0,
+            grains=30,
+            domain_size=600.0e-6,
+            plate_thickness=180.0e-6,
+            gas_layer=50.0e-6,
+            track_dwell=1.0e-3,
+            layer_dwell=3.0e-3,
+            ranks=4,
+            **common,
+        )
     common["element"] = 10.0e-6
     return lpbf_decks.track_deck(285.0, 0.96, 77.0e-6, **common)
 
@@ -85,8 +127,15 @@ def _one(case: str, precision: str, steps: int) -> dict:
     def sample() -> None:
         while not stop.wait(3.0):
             rows = subprocess.run(
-                ["nvidia-smi", "--query-gpu=index,memory.used", "--format=csv,noheader,nounits"],
-                capture_output=True, text=True, check=False).stdout.split("\n")
+                [
+                    "nvidia-smi",
+                    "--query-gpu=index,memory.used",
+                    "--format=csv,noheader,nounits",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            ).stdout.split("\n")
             for row in rows:
                 if "," in row:
                     index, used = (int(v) for v in row.split(","))
@@ -96,31 +145,67 @@ def _one(case: str, precision: str, steps: int) -> dict:
     watcher.start()
     tic = time.time()
     proc = subprocess.run(
-        ["python", "-m", "pinnacle", "run", str(deck), "--set", f"executioner.n_steps={steps}",
-         "--set", "executioner.snapshots_every=0", "--num-threads", "2",
-         *(["--rank-devices", "cuda:0 cuda:1 cuda:2 cuda:3"] if case != "track" else [])],
-        cwd=out, env=dict(os.environ, PYTHONPATH="/work/pinnacle/src"),
-        capture_output=True, text=True, check=False)
+        [
+            "python",
+            "-m",
+            "pinnacle",
+            "run",
+            str(deck),
+            "--set",
+            f"executioner.n_steps={steps}",
+            "--set",
+            "executioner.snapshots_every=0",
+            "--num-threads",
+            "2",
+            *(
+                ["--rank-devices", "cuda:0 cuda:1 cuda:2 cuda:3"]
+                if case != "track"
+                else []
+            ),
+        ],
+        cwd=out,
+        env=dict(os.environ, PYTHONPATH="/work/pinnacle/src"),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     wall = time.time() - tic
     stop.set()
-    report: dict = {"case": case, "precision": precision, "steps_asked": steps,
-                    "returncode": proc.returncode, "wall_with_setup_s": round(wall, 1),
-                    "peak_memory_MiB_per_card": [peak[k] for k in sorted(peak)]}
+    report: dict = {
+        "case": case,
+        "precision": precision,
+        "steps_asked": steps,
+        "returncode": proc.returncode,
+        "wall_with_setup_s": round(wall, 1),
+        "peak_memory_MiB_per_card": [peak[k] for k in sorted(peak)],
+    }
     progress = Path(out) / "progress.jsonl"
-    rows = [json.loads(line) for line in progress.read_text().splitlines()] if progress.exists() else []
+    rows = (
+        [json.loads(line) for line in progress.read_text().splitlines()]
+        if progress.exists()
+        else []
+    )
     if rows:
         first, last = rows[0], rows[-1]
         report.update(
-            steps=last["step"], time=last["time"], dt_first=first["dt"], dt_last=last["dt"],
+            steps=last["step"],
+            time=last["time"],
+            dt_first=first["dt"],
+            dt_last=last["dt"],
             recoveries=last.get("recoveries", 0),
-            seconds_per_step=round((last["wall_s"] - first["wall_s"])
-                                   / max(last["step"] - first["step"], 1), 4),
+            seconds_per_step=round(
+                (last["wall_s"] - first["wall_s"])
+                / max(last["step"] - first["step"], 1),
+                4,
+            ),
             last={k: last.get(k) for k in KEYS},
         )
     grains = Path(out) / "grains.json"
     if grains.exists():
         found = json.loads(grains.read_text())
-        report["grains"] = {k: v for k, v in found.items() if not isinstance(v, (dict, list))}
+        report["grains"] = {
+            k: v for k, v in found.items() if not isinstance(v, (dict, list))
+        }
     if proc.returncode != 0 or not rows:
         report["stderr_tail"] = proc.stderr[-3000:]
         report["stdout_tail"] = proc.stdout[-1500:]
@@ -135,8 +220,13 @@ def _one(case: str, precision: str, steps: int) -> dict:
 def smoke(cases: list[str], steps: int, build_steps: int, track_steps: int) -> dict:
     import torch
 
-    report: dict = {"gpus": [torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())],
-                    "torch": str(torch.__version__), "runs": []}
+    report: dict = {
+        "gpus": [
+            torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())
+        ],
+        "torch": str(torch.__version__),
+        "runs": [],
+    }
     if "track" in cases:
         report["runs"].append(_one("track", "float32", track_steps))
     if "patch" in cases:
@@ -148,6 +238,14 @@ def smoke(cases: list[str], steps: int, build_steps: int, track_steps: int) -> d
 
 
 @app.local_entrypoint()
-def main(cases: str = "patch,build,track", steps: int = 150, build_steps: int = 40,
-         track_steps: int = 1500) -> None:
-    print(json.dumps(smoke.remote(cases.split(","), steps, build_steps, track_steps), indent=1))
+def main(
+    cases: str = "patch,build,track",
+    steps: int = 150,
+    build_steps: int = 40,
+    track_steps: int = 1500,
+) -> None:
+    print(
+        json.dumps(
+            smoke.remote(cases.split(","), steps, build_steps, track_steps), indent=1
+        )
+    )

@@ -29,6 +29,7 @@ Stages:
 
 Usage: cp_parameter_study.py STUDY.i prepare|run|collect|all
 """
+
 from __future__ import annotations
 
 import csv
@@ -53,6 +54,7 @@ PINNACLE = os.environ.get("PINNACLE_BIN", "pinnacle")
 def _read_study(path: Path) -> dict:
     from pinnacle.io.i_parser import InputParser
     from pinnacle.io.translator import Translator
+
     cfg = Translator().translate(InputParser().parse(path.read_text()))
     if "study" not in cfg:
         raise SystemExit(f"{path}: missing [Study]")
@@ -89,19 +91,31 @@ def stage_prepare(cfg: dict, study: Path) -> list[Path]:
             if not pat.search(text):
                 raise SystemExit(f"{base}: [Mechanics] has no key {k!r} to replace")
             text = pat.sub(rf"\g<1>{v:.12g}", text, count=1)
-        text = re.sub(r"^(\s*out_dir\s*=\s*)\S+", rf"\g<1>{case_dir}", text, count=1, flags=re.M)
+        text = re.sub(
+            r"^(\s*out_dir\s*=\s*)\S+", rf"\g<1>{case_dir}", text, count=1, flags=re.M
+        )
         # Paths in the base deck are relative to ITS directory; the case deck
         # lives elsewhere, so resolve them.
         for key in ("run_dir", "deck"):
             m = re.search(rf"^(\s*{key}\s*=\s*)(\S+)", text, re.M)
             if m:
-                text = text[: m.start(2)] + str(_resolve(m.group(2), base)) + text[m.end(2):]
+                text = (
+                    text[: m.start(2)]
+                    + str(_resolve(m.group(2), base))
+                    + text[m.end(2) :]
+                )
         hdr = f"# Case '{name}' of study {study.name}: {params or 'base values'}\n"
         pipe = case_dir / "pipeline.i"
         pipe.write_text(hdr + text)
-        (case_dir / "case.json").write_text(json.dumps({"name": name, "params": params}, indent=1))
-        subprocess.run([sys.executable, str(PIPE), str(pipe), "label", "orient", "deck"],
-                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        (case_dir / "case.json").write_text(
+            json.dumps({"name": name, "params": params}, indent=1)
+        )
+        subprocess.run(
+            [sys.executable, str(PIPE), str(pipe), "label", "orient", "deck"],
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
         written.append(pipe)
         print("prepared", name, params)
     return written
@@ -127,7 +141,13 @@ def stage_run(cfg: dict, study: Path) -> None:
         while todo and len(running) < n_conc:
             d = todo.pop(0)
             log = (d / "run.log").open("w")
-            p = subprocess.Popen([PINNACLE, "run", "cpfe.i"], cwd=d, stdout=log, stderr=subprocess.STDOUT, env=env)
+            p = subprocess.Popen(
+                [PINNACLE, "run", "cpfe.i"],
+                cwd=d,
+                stdout=log,
+                stderr=subprocess.STDOUT,
+                env=env,
+            )
             running.append((d, p))
             print(time.strftime("%H:%M:%S"), "started", d.name)
         time.sleep(20)
@@ -136,14 +156,18 @@ def stage_run(cfg: dict, study: Path) -> None:
             if p.poll() is None:
                 still.append((d, p))
             else:
-                print(time.strftime("%H:%M:%S"), "finished", d.name, "exit", p.returncode)
+                print(
+                    time.strftime("%H:%M:%S"), "finished", d.name, "exit", p.returncode
+                )
         running = still
 
 
 def _markers(path: Path):
     lines = [ln for ln in path.open() if not ln.startswith("#")]
     rows = list(csv.DictReader(lines))
-    return np.array([float(r["strain_pct"]) / 100 for r in rows]), np.array([float(r["stress_MPa"]) for r in rows])
+    return np.array([float(r["strain_pct"]) / 100 for r in rows]), np.array(
+        [float(r["stress_MPa"]) for r in rows]
+    )
 
 
 def stage_collect(cfg: dict, study: Path) -> None:
@@ -159,26 +183,41 @@ def stage_collect(cfg: dict, study: Path) -> None:
         if not (d / "solver" / "solver_history.csv").exists():
             print("skip (no run)", name)
             continue
-        subprocess.run([sys.executable, str(PIPE), str(d / "pipeline.i"), "curve"],
-                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(
+            [sys.executable, str(PIPE), str(d / "pipeline.i"), "curve"],
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
         r = list(csv.DictReader((d / "results.csv").open()))
-        e = np.array([float(x["nominal_strain"]) for x in r]); s = np.array([float(x["eng_stress"]) for x in r])
+        e = np.array([float(x["nominal_strain"]) for x in r])
+        s = np.array([float(x["eng_stress"]) for x in r])
         reached = float(e.max())
         inside = ex_e <= reached + 1e-9
         sim = np.interp(ex_e[inside], e, s)
         dev = sim - ex_s[inside]
         rel = dev / ex_s[inside]
-        rec = {"case": name, **{f"p_{k}": v for k, v in params.items()},
-               "strain_reached": reached, "n_markers_covered": int(inside.sum()),
-               "rmse_MPa": float(np.sqrt(np.mean(dev ** 2))) if inside.any() else np.nan,
-               "max_abs_dev_MPa": float(np.abs(dev).max()) if inside.any() else np.nan,
-               "mean_rel_err": float(np.mean(rel)) if inside.any() else np.nan,
-               "stress_at_2pct": float(np.interp(0.02, e, s)) if reached >= 0.02 else np.nan,
-               "stress_at_10pct": float(np.interp(0.10, e, s)) if reached >= 0.10 else np.nan,
-               "stress_at_17pct": float(np.interp(0.17, e, s)) if reached >= 0.17 else np.nan,
-               "cutbacks": int(sum(int(x["cutbacks"]) for x in r))}
+        rec = {
+            "case": name,
+            **{f"p_{k}": v for k, v in params.items()},
+            "strain_reached": reached,
+            "n_markers_covered": int(inside.sum()),
+            "rmse_MPa": float(np.sqrt(np.mean(dev**2))) if inside.any() else np.nan,
+            "max_abs_dev_MPa": float(np.abs(dev).max()) if inside.any() else np.nan,
+            "mean_rel_err": float(np.mean(rel)) if inside.any() else np.nan,
+            "stress_at_2pct": float(np.interp(0.02, e, s))
+            if reached >= 0.02
+            else np.nan,
+            "stress_at_10pct": float(np.interp(0.10, e, s))
+            if reached >= 0.10
+            else np.nan,
+            "stress_at_17pct": float(np.interp(0.17, e, s))
+            if reached >= 0.17
+            else np.nan,
+            "cutbacks": int(sum(int(x["cutbacks"]) for x in r)),
+        }
         for k, (ee, ss, sv) in enumerate(zip(ex_e[inside], ex_s[inside], sim)):
-            rec[f"rel_err_marker{k+1}_{ee*100:.2g}pct"] = float((sv - ss) / ss)
+            rec[f"rel_err_marker{k + 1}_{ee * 100:.2g}pct"] = float((sv - ss) / ss)
         rows.append(rec)
     keys = []
     for rec in rows:
@@ -187,20 +226,35 @@ def stage_collect(cfg: dict, study: Path) -> None:
                 keys.append(k)
     summ = out_root / f"{study.stem}_summary.csv"
     with summ.open("w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=keys); w.writeheader(); w.writerows(rows)
+        w = csv.DictWriter(fh, fieldnames=keys)
+        w.writeheader()
+        w.writerows(rows)
     print("wrote", summ)
     for rec in rows:
-        print(rec["case"], "reached", round(rec["strain_reached"], 4), "rmse", round(rec["rmse_MPa"], 1) if rec["rmse_MPa"] == rec["rmse_MPa"] else "nan",
-              "mean rel err", round(rec["mean_rel_err"], 3) if rec["mean_rel_err"] == rec["mean_rel_err"] else "nan")
+        print(
+            rec["case"],
+            "reached",
+            round(rec["strain_reached"], 4),
+            "rmse",
+            round(rec["rmse_MPa"], 1) if rec["rmse_MPa"] == rec["rmse_MPa"] else "nan",
+            "mean rel err",
+            round(rec["mean_rel_err"], 3)
+            if rec["mean_rel_err"] == rec["mean_rel_err"]
+            else "nan",
+        )
 
 
 def main(argv):
     if len(argv) != 2:
-        print(__doc__); return 2
-    study = Path(argv[0]).resolve(); cfg = _read_study(study)
+        print(__doc__)
+        return 2
+    study = Path(argv[0]).resolve()
+    cfg = _read_study(study)
     stages = ["prepare", "run", "collect"] if argv[1] == "all" else [argv[1]]
     for st in stages:
-        {"prepare": stage_prepare, "run": stage_run, "collect": stage_collect}[st](cfg, study)
+        {"prepare": stage_prepare, "run": stage_run, "collect": stage_collect}[st](
+            cfg, study
+        )
     return 0
 
 

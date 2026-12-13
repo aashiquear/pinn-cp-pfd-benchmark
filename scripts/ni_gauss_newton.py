@@ -22,6 +22,7 @@ so a calibration on another mesh keeps its own folder of decks and results
 
 Usage: ni_gauss_newton.py decks/ni/cp/cal_gn1.i [--factor 1.2]
 """
+
 from __future__ import annotations
 
 import csv
@@ -42,12 +43,15 @@ BOUNDS = {k: (0.1 * v, 10.0 * v) for k, v in PAPER.items()}
 
 def _markers(path: Path):
     rows = list(csv.DictReader(ln for ln in path.open() if not ln.startswith("#")))
-    return np.array([float(r["strain"]) for r in rows]), np.array([float(r["stress_MPa"]) for r in rows])
+    return np.array([float(r["strain"]) for r in rows]), np.array(
+        [float(r["stress_MPa"]) for r in rows]
+    )
 
 
 def _curve(case_dir: Path):
     rows = list(csv.DictReader((case_dir / "results.csv").open()))
-    e = np.array([float(r["gauge_strain"]) for r in rows]); s = np.array([float(r["eng_stress"]) for r in rows])
+    e = np.array([float(r["gauge_strain"]) for r in rows])
+    s = np.array([float(r["eng_stress"]) for r in rows])
     return e, s
 
 
@@ -70,26 +74,28 @@ def main(argv):
     base_text = base.read_text()
     names = ["rho0", "k1", "y_c", "tau_c0"]
     p0 = np.array([_deck_value(base_text, k) for k in names])
-    lo = np.log([BOUNDS[k][0] for k in names]); hi = np.log([BOUNDS[k][1] for k in names])
+    lo = np.log([BOUNDS[k][0] for k in names])
+    hi = np.log([BOUNDS[k][1] for k in names])
     e0, s0 = _curve(out_root / "base")
     inside = ex_e <= e0.max()
     if not inside.all():
         print("markers beyond the FE path dropped:", ex_e[~inside].tolist())
     ex_e, ex_s = ex_e[inside], ex_s[inside]
-    f0 = np.interp(ex_e, e0, s0); r0 = f0 - ex_s
+    f0 = np.interp(ex_e, e0, s0)
+    r0 = f0 - ex_s
     J = np.zeros((len(ex_e), len(names)))
     pert = {}
     for name, params in cases_of(cfg):
         if name == "base":
             continue
-        (k, v), = params.items()
+        ((k, v),) = params.items()
         j = names.index(k)
         e, s = _curve(out_root / name)
         f = np.interp(ex_e, e, s)
         dz = np.log(float(v) / p0[j])
         J[:, j] = (f - f0) / dz
         pert[k] = {"value": float(v), "curve": f.tolist()}
-    rmse0 = float(np.sqrt(np.mean(r0 ** 2)))
+    rmse0 = float(np.sqrt(np.mean(r0**2)))
     z = np.log(p0)
     lam = 1e-3 * np.trace(J.T @ J) / len(z)
     step = -np.linalg.solve(J.T @ J + lam * np.eye(len(z)), J.T @ r0)
@@ -99,13 +105,29 @@ def main(argv):
     pred = f0 + J @ (z1 - z)
     rmse_pred = float(np.sqrt(np.mean((pred - ex_s) ** 2)))
     n = int(re.search(r"gn(\d+)", deck.stem).group(1))
-    rec = {"iteration": n, "center": dict(zip(names, p0.tolist())), "rmse_center_MPa": rmse0,
-           "per_marker_center": [{"strain": float(a), "experiment": float(b), "fe": float(c), "rel_err": float((c - b) / b)}
-                                 for a, b, c in zip(ex_e, ex_s, f0)],
-           "jacobian_dS_dlnp": J.tolist(), "perturbations": pert, "step_ln": (z1 - z).tolist(),
-           "next": dict(zip(names, p1.tolist())), "rmse_predicted_linear_MPa": rmse_pred}
+    rec = {
+        "iteration": n,
+        "center": dict(zip(names, p0.tolist())),
+        "rmse_center_MPa": rmse0,
+        "per_marker_center": [
+            {
+                "strain": float(a),
+                "experiment": float(b),
+                "fe": float(c),
+                "rel_err": float((c - b) / b),
+            }
+            for a, b, c in zip(ex_e, ex_s, f0)
+        ],
+        "jacobian_dS_dlnp": J.tolist(),
+        "perturbations": pert,
+        "step_ln": (z1 - z).tolist(),
+        "next": dict(zip(names, p1.tolist())),
+        "rmse_predicted_linear_MPa": rmse_pred,
+    }
     (out_root / "gauss_newton.json").write_text(json.dumps(rec, indent=1))
-    print(f"iteration {n}: center rmse {rmse0:.1f} MPa; predicted after step {rmse_pred:.1f} MPa")
+    print(
+        f"iteration {n}: center rmse {rmse0:.1f} MPa; predicted after step {rmse_pred:.1f} MPa"
+    )
     print("  center:", {k: float(f"{v:.5g}") for k, v in zip(names, p0)})
     print("  next:  ", {k: float(f"{v:.5g}") for k, v in zip(names, p1)})
     print("  sensitivity dS/dln p at 2% / 10% / 30% (MPa):")
@@ -114,23 +136,48 @@ def main(argv):
         print(f"    {k:>7}: " + "  ".join(f"{J[i, j]:7.1f}" for i in idx))
     center_text = base_text
     for k, v in zip(names, p1):
-        center_text = re.sub(rf"^(\s*{re.escape(k)}\s*=\s*)\S+", rf"\g<1>{v:.6g}", center_text, count=1, flags=re.M)
+        center_text = re.sub(
+            rf"^(\s*{re.escape(k)}\s*=\s*)\S+",
+            rf"\g<1>{v:.6g}",
+            center_text,
+            count=1,
+            flags=re.M,
+        )
     out_root_rel = str(cfg["study"]["out_root"])
-    next_root = re.sub(rf"gn{n}$", f"gn{n+1}", out_root_rel)
-    center_dir = re.sub(rf"gn{n}$", f"center{n+1}", out_root_rel)
-    center_text = re.sub(r"^(\s*out_dir\s*=\s*)\S+", rf"\g<1>{center_dir}", center_text, count=1, flags=re.M)
-    center_text = re.sub(r"^# Ni single crystal, specimen L.1.*$", f"# Ni single crystal, specimen L.1: calibration CENTER (iteration {n+1}, from gn{n}'s step).", center_text, count=1, flags=re.M)
-    (deck.parent / f"cal_center{n+1}.i").write_text(center_text)
-    gn = [f"# Ni CP calibration, Gauss-Newton iteration {n+1}: center from iteration {n}'s step and one",
-          "# multiplicative perturbation per free parameter (scripts/ni_gauss_newton.py).", "[Study]",
-          f"  base       = cal_center{n+1}.i", f"  out_root   = {next_root}",
-          f"  markers    = {cfg['study']['markers']}", f"  concurrent = {cfg['study'].get('concurrent', 5)}", "[]", "[Cases]"]
+    next_root = re.sub(rf"gn{n}$", f"gn{n + 1}", out_root_rel)
+    center_dir = re.sub(rf"gn{n}$", f"center{n + 1}", out_root_rel)
+    center_text = re.sub(
+        r"^(\s*out_dir\s*=\s*)\S+",
+        rf"\g<1>{center_dir}",
+        center_text,
+        count=1,
+        flags=re.M,
+    )
+    center_text = re.sub(
+        r"^# Ni single crystal, specimen L.1.*$",
+        f"# Ni single crystal, specimen L.1: calibration CENTER (iteration {n + 1}, from gn{n}'s step).",
+        center_text,
+        count=1,
+        flags=re.M,
+    )
+    (deck.parent / f"cal_center{n + 1}.i").write_text(center_text)
+    gn = [
+        f"# Ni CP calibration, Gauss-Newton iteration {n + 1}: center from iteration {n}'s step and one",
+        "# multiplicative perturbation per free parameter (scripts/ni_gauss_newton.py).",
+        "[Study]",
+        f"  base       = cal_center{n + 1}.i",
+        f"  out_root   = {next_root}",
+        f"  markers    = {cfg['study']['markers']}",
+        f"  concurrent = {cfg['study'].get('concurrent', 5)}",
+        "[]",
+        "[Cases]",
+    ]
     for k, v in zip(names, p1):
         f = 1.5 if k == "tau_c0" else factor
         gn += [f"  [./{k}_p]", f"    {k} = {v * f:.6g}", "  []"]
     gn += ["[]", ""]
-    (deck.parent / f"cal_gn{n+1}.i").write_text("\n".join(gn))
-    print(f"wrote {deck.parent / f'cal_center{n+1}.i'} and cal_gn{n+1}.i")
+    (deck.parent / f"cal_gn{n + 1}.i").write_text("\n".join(gn))
+    print(f"wrote {deck.parent / f'cal_center{n + 1}.i'} and cal_gn{n + 1}.i")
     return 0
 
 

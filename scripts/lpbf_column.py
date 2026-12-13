@@ -96,7 +96,10 @@ def cmd_run(deck: Path, overrides: list[str]) -> None:
     for name, util in cfg.get("utilities", {}).items():
         if "record_file" in util and not applied.get(f"utilities.{name}.record_file"):
             util["record_file"] = str(target / "process_state.npz")
-        for key, name_ in (("series_file", "temperature_series.npz"), ("state_series_file", "consolidated_series.npz")):
+        for key, name_ in (
+            ("series_file", "temperature_series.npz"),
+            ("state_series_file", "consolidated_series.npz"),
+        ):
             if key in util and not applied.get(f"utilities.{name}.{key}"):
                 util[key] = str(target / name_)
     os.chdir(deck.parent)
@@ -117,12 +120,25 @@ def cmd_run(deck: Path, overrides: list[str]) -> None:
         n_elements = int(out["n_elements"])
         # the orientation of each order parameter is a property of the deck: read it from
         # the kernel of the same deck built on a mesh of one element
-        small = dict(cfg, **{"global": {k: v for k, v in cfg["global"].items() if k not in ("ranks", "rank_devices", "partition")}})
+        small = dict(
+            cfg,
+            **{
+                "global": {
+                    k: v
+                    for k, v in cfg["global"].items()
+                    if k not in ("ranks", "rank_devices", "partition")
+                }
+            },
+        )
         small["global"]["use_gpu"] = False
-        with use_mesh(box_mesh(bounds=((0.0, 1.0), (0.0, 1.0), (0.0, 1.0)), divisions=(1, 1, 1))):
+        with use_mesh(
+            box_mesh(bounds=((0.0, 1.0), (0.0, 1.0), (0.0, 1.0)), divisions=(1, 1, 1))
+        ):
             probe = Runner(small)
             probe.build()
-        kernel = next(k for k in probe.model.composed.kernels if hasattr(k, "rotations"))
+        kernel = next(
+            k for k in probe.model.composed.kernels if hasattr(k, "rotations")
+        )
     else:
         runner = Runner(cfg)
         runner.build()
@@ -144,13 +160,22 @@ def cmd_run(deck: Path, overrides: list[str]) -> None:
         eta=eta,
         rotations=kernel.rotations(eta.shape[1]),
         snapshot_times=np.array([f["time"] for f in frames]),
-        snapshot_grain=np.stack([np.asarray(f["grain"], dtype=np.int16) for f in frames])
-        if frames else np.zeros((0, 0), dtype=np.int16),
-        snapshot_solid=np.stack([np.asarray(f["solid"], dtype=np.float16) for f in frames])
-        if frames else np.zeros((0, 0), dtype=np.float16),
-        snapshot_temperature=np.stack([np.asarray(f["temperature"], dtype=np.float32).ravel() for f in frames])
-        if frames else np.zeros((0, 0), dtype=np.float32),
-            **(
+        snapshot_grain=np.stack(
+            [np.asarray(f["grain"], dtype=np.int16) for f in frames]
+        )
+        if frames
+        else np.zeros((0, 0), dtype=np.int16),
+        snapshot_solid=np.stack(
+            [np.asarray(f["solid"], dtype=np.float16) for f in frames]
+        )
+        if frames
+        else np.zeros((0, 0), dtype=np.float16),
+        snapshot_temperature=np.stack(
+            [np.asarray(f["temperature"], dtype=np.float32).ravel() for f in frames]
+        )
+        if frames
+        else np.zeros((0, 0), dtype=np.float32),
+        **(
             {
                 "velocity": np.asarray(result["velocity"], dtype=np.float32),
                 "snapshot_velocity": np.stack(
@@ -163,12 +188,25 @@ def cmd_run(deck: Path, overrides: list[str]) -> None:
     )
     with (target / "history.csv").open("w", newline="") as fh:
         keys = ["step", "t", "dt", "temperature_max", "eta_max"]
-        service_keys = sorted({f"{s}.{k}" for row in history[:1] for s, d in row.get("services", {}).items() for k in d})
+        service_keys = sorted(
+            {
+                f"{s}.{k}"
+                for row in history[:1]
+                for s, d in row.get("services", {}).items()
+                for k in d
+            }
+        )
         w = csv.writer(fh)
         w.writerow(keys + service_keys)
         for row in history:
             services = row.get("services", {})
-            w.writerow([row.get(k) for k in keys] + [services.get(s.split(".")[0], {}).get(s.split(".", 1)[1]) for s in service_keys])
+            w.writerow(
+                [row.get(k) for k in keys]
+                + [
+                    services.get(s.split(".")[0], {}).get(s.split(".", 1)[1])
+                    for s in service_keys
+                ]
+            )
     summary = {
         "wall_s": round(wall, 1),
         "steps": len(history),
@@ -179,7 +217,10 @@ def cmd_run(deck: Path, overrides: list[str]) -> None:
         "time_end": float(result["time"]),
         "overrides": applied,
         "run_end": result.get("services", {}),
-        "nucleated_total": history[-1].get("services", {}).get("nuclei", {}).get("nucleated_total"),
+        "nucleated_total": history[-1]
+        .get("services", {})
+        .get("nuclei", {})
+        .get("nucleated_total"),
         "backend": str(cfg["global"].get("backend")),
         "use_gpu": bool(cfg["global"].get("use_gpu")),
     }
@@ -229,47 +270,72 @@ def cmd_grains(deck: Path, overrides: list[str]) -> None:
         if zs[-1] <= plate_top + 0.5 * h:
             continue  # entirely in the plate
         comp = int(component[sl][labels[sl] == gid][0])
-        rows.append({
-            "grain": int(gid), "order_parameter": comp, "volume_um3": volume[gid - 1] * 1e18,
-            "d_eq_um": 1e6 * (6.0 * volume[gid - 1] / np.pi) ** (1.0 / 3.0),
-            "height_um": 1e6 * (zs[-1] - zs[0] + h),
-            "width_um": 1e6 * h * max(sl[1].stop - sl[1].start, sl[2].stop - sl[2].start),
-            "z_min_um": 1e6 * zs[0], "touches_plate": bool(zs[0] <= plate_top + 0.5 * h),
-        })
+        rows.append(
+            {
+                "grain": int(gid),
+                "order_parameter": comp,
+                "volume_um3": volume[gid - 1] * 1e18,
+                "d_eq_um": 1e6 * (6.0 * volume[gid - 1] / np.pi) ** (1.0 / 3.0),
+                "height_um": 1e6 * (zs[-1] - zs[0] + h),
+                "width_um": 1e6
+                * h
+                * max(sl[1].stop - sl[1].start, sl[2].stop - sl[2].start),
+                "z_min_um": 1e6 * zs[0],
+                "touches_plate": bool(zs[0] <= plate_top + 0.5 * h),
+            }
+        )
     with (target / "grains.csv").open("w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
         w.writeheader()
         for r in rows:
-            w.writerow({k: (f"{v:.3f}" if isinstance(v, float) else v) for k, v in r.items()})
+            w.writerow(
+                {k: (f"{v:.3f}" if isinstance(v, float) else v) for k, v in r.items()}
+            )
     # texture of the built volume: build direction (z) in the crystal frame of each voxel
-    bd = rot[:, 2, :]  # row 2 of R (crystal to sample): sample z expressed in the crystal frame
+    bd = rot[
+        :, 2, :
+    ]  # row 2 of R (crystal to sample): sample z expressed in the crystal frame
     a = np.sort(np.abs(bd), axis=1)[:, ::-1]
     cos100 = a[:, 0]
     cos110 = (a[:, 0] + a[:, 1]) / np.sqrt(2.0)
     cos111 = a.sum(axis=1) / np.sqrt(3.0)
     limit = np.cos(np.deg2rad(15.0))
     comp_built = component[built]
-    fractions = {name: float(np.mean((c >= limit)[comp_built])) for name, c in (("100", cos100), ("110", cos110), ("111", cos111))}
+    fractions = {
+        name: float(np.mean((c >= limit)[comp_built]))
+        for name, c in (("100", cos100), ("110", cos110), ("111", cos111))
+    }
     # a grain needs a few elements to be told from a fragment of a diffuse boundary
     min_cells = 8
-    kept = [r for r in rows if r["volume_um3"] >= min_cells * (1e6 * h) ** 3 * (1 - 1e-9)]
+    kept = [
+        r for r in rows if r["volume_um3"] >= min_cells * (1e6 * h) ** 3 * (1 - 1e-9)
+    ]
     fragments = len(rows) - len(kept)
     rows = kept
     d = np.array([r["d_eq_um"] for r in rows])
     new = np.array([not r["touches_plate"] for r in rows])
     summary = {
-        "mesh_um": 1e6 * h, "min_grain_cells": min_cells, "fragments_below_min": fragments,
+        "mesh_um": 1e6 * h,
+        "min_grain_cells": min_cells,
+        "fragments_below_min": fragments,
         "grains_in_build": len(rows),
         "grains_not_touching_plate": int(new.sum()),
-        "d_eq_um_median": float(np.median(d)), "d_eq_um_mean": float(d.mean()),
+        "d_eq_um_median": float(np.median(d)),
+        "d_eq_um_mean": float(d.mean()),
         "height_um_median": float(np.median([r["height_um"] for r in rows])),
-        "aspect_median": float(np.median([r["height_um"] / r["width_um"] for r in rows])),
+        "aspect_median": float(
+            np.median([r["height_um"] / r["width_um"] for r in rows])
+        ),
         "solid_fraction_above_plate": float(
-            built.sum() / max(int((z > plate_top + 0.5 * h).sum()) * shape[1] * shape[2], 1)
+            built.sum()
+            / max(int((z > plate_top + 0.5 * h).sum()) * shape[1] * shape[2], 1)
         ),
         "texture_fraction_within_15deg": fractions,
-        "measured": {"d_eq_um_median": 11.5, "texture_fraction_within_15deg": {"100": 0.10, "110": 0.21, "111": 0.10},
-                     "source": "3-D EBSD of schwalbach 2024 sectioningdata as analysed in ambench-data/agent (not re-derived)"},
+        "measured": {
+            "d_eq_um_median": 11.5,
+            "texture_fraction_within_15deg": {"100": 0.10, "110": 0.21, "111": 0.10},
+            "source": "3-D EBSD of schwalbach 2024 sectioningdata as analysed in ambench-data/agent (not re-derived)",
+        },
     }
     (target / "grain_summary.json").write_text(json.dumps(summary, indent=1))
     print(json.dumps(summary, indent=1))
@@ -283,7 +349,9 @@ def cmd_thermal(deck: Path, overrides: list[str]) -> None:
     c = d["centroid"]
     z = np.unique(np.round(c[:, 2], 12))
     built = d["melt_count"] > 0
-    top = z[np.nonzero([np.any(built & (np.abs(c[:, 2] - zz) < 1e-12)) for zz in z])[0][-1]]
+    top = z[
+        np.nonzero([np.any(built & (np.abs(c[:, 2] - zz) < 1e-12)) for zz in z])[0][-1]
+    ]
     surface = built & (np.abs(c[:, 2] - top) < 1e-12)
     tam = d["time_above_melting"][surface]
     rate = d["freeze_cooling_rate"][surface]
@@ -293,15 +361,30 @@ def cmd_thermal(deck: Path, overrides: list[str]) -> None:
     cool = d["freeze_cooling_rate"][built]
     cool = cool[np.isfinite(cool)]
     summary = {
-        "surface_height_um": float(top * 1e6), "surface_elements": int(surface.sum()),
-        "time_above_melting_s": {k: float(np.percentile(tam, q)) for k, q in (("p25", 25), ("p50", 50), ("p75", 75))},
-        "cooling_rate_at_freezing_K_s": {k: float(np.percentile(rate, q)) for k, q in (("p25", 25), ("p50", 50), ("p75", 75))},
-        "all_molten_elements": {
-            "gradient_K_m_p50": float(np.median(grad)), "cooling_rate_K_s_p50": float(np.median(cool)),
-            "front_speed_m_s_p50": float(np.median(cool / np.maximum(grad[: cool.size], 1e-30))) if cool.size == grad.size else None,
+        "surface_height_um": float(top * 1e6),
+        "surface_elements": int(surface.sum()),
+        "time_above_melting_s": {
+            k: float(np.percentile(tam, q))
+            for k, q in (("p25", 25), ("p50", 50), ("p75", 75))
         },
-        "measured_leg9": {"time_above_melting_s_p50": 1.276e-3, "solid_cooling_rate_K_s_p50": 1.894e5,
-                          "source": "data/lpbf/in718/k2_thermography_leg9_summary.csv"},
+        "cooling_rate_at_freezing_K_s": {
+            k: float(np.percentile(rate, q))
+            for k, q in (("p25", 25), ("p50", 50), ("p75", 75))
+        },
+        "all_molten_elements": {
+            "gradient_K_m_p50": float(np.median(grad)),
+            "cooling_rate_K_s_p50": float(np.median(cool)),
+            "front_speed_m_s_p50": float(
+                np.median(cool / np.maximum(grad[: cool.size], 1e-30))
+            )
+            if cool.size == grad.size
+            else None,
+        },
+        "measured_leg9": {
+            "time_above_melting_s_p50": 1.276e-3,
+            "solid_cooling_rate_K_s_p50": 1.894e5,
+            "source": "data/lpbf/in718/k2_thermography_leg9_summary.csv",
+        },
     }
     (target / "thermal_summary.json").write_text(json.dumps(summary, indent=1))
     print(json.dumps(summary, indent=1))
@@ -309,6 +392,7 @@ def cmd_thermal(deck: Path, overrides: list[str]) -> None:
 
 def cmd_figure(deck: Path, overrides: list[str]) -> None:
     import matplotlib
+
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
@@ -320,8 +404,11 @@ def cmd_figure(deck: Path, overrides: list[str]) -> None:
     component = eta.argmax(axis=1)[order].reshape(shape)
     solid = (eta.astype(float) ** 2).sum(axis=1)[order].reshape(shape)
     # inverse-pole-figure color of the build direction per order parameter
-    bd = np.abs(rot[:, 2, :]); bd = np.sort(bd, axis=1)
-    rgb = np.stack([bd[:, 2] - bd[:, 1], bd[:, 1] - bd[:, 0], bd[:, 0] * np.sqrt(3.0)], axis=1)
+    bd = np.abs(rot[:, 2, :])
+    bd = np.sort(bd, axis=1)
+    rgb = np.stack(
+        [bd[:, 2] - bd[:, 1], bd[:, 1] - bd[:, 0], bd[:, 0] * np.sqrt(3.0)], axis=1
+    )
     rgb /= rgb.max(axis=1, keepdims=True)
     image = rgb[component]
     image[solid < 0.5] = 1.0
@@ -329,19 +416,45 @@ def cmd_figure(deck: Path, overrides: list[str]) -> None:
     plate_top = 1e6 * float(cfg["utilities"]["state"].get("substrate_top", 0.0))
     fig, ax = plt.subplots(1, 3, figsize=(13.5, 4.3))
     jy = shape[1] // 2
-    ax[0].imshow(image[:, jy, :], origin="lower", extent=[um[0][0], um[0][-1], um[2][0], um[2][-1]], interpolation="nearest")
+    ax[0].imshow(
+        image[:, jy, :],
+        origin="lower",
+        extent=[um[0][0], um[0][-1], um[2][0], um[2][-1]],
+        interpolation="nearest",
+    )
     ax[0].axhline(plate_top, color="k", lw=0.6, ls="--")
-    ax[0].set_xlabel("x ($\\mu$m)"); ax[0].set_ylabel("z, build direction ($\\mu$m)"); ax[0].set_title("section y = %.0f $\\mu$m" % um[1][jy])
+    ax[0].set_xlabel("x ($\\mu$m)")
+    ax[0].set_ylabel("z, build direction ($\\mu$m)")
+    ax[0].set_title("section y = %.0f $\\mu$m" % um[1][jy])
     ix = shape[2] // 2
-    ax[1].imshow(image[:, :, ix], origin="lower", extent=[um[1][0], um[1][-1], um[2][0], um[2][-1]], interpolation="nearest")
+    ax[1].imshow(
+        image[:, :, ix],
+        origin="lower",
+        extent=[um[1][0], um[1][-1], um[2][0], um[2][-1]],
+        interpolation="nearest",
+    )
     ax[1].axhline(plate_top, color="k", lw=0.6, ls="--")
-    ax[1].set_xlabel("y ($\\mu$m)"); ax[1].set_ylabel("z ($\\mu$m)"); ax[1].set_title("section x = %.0f $\\mu$m" % um[0][ix])
+    ax[1].set_xlabel("y ($\\mu$m)")
+    ax[1].set_ylabel("z ($\\mu$m)")
+    ax[1].set_title("section x = %.0f $\\mu$m" % um[0][ix])
     filled = np.nonzero((solid > 0.5).mean(axis=(1, 2)) > 0.2)[0]
     top_built = um[2][filled[-1]] if filled.size else um[2][-1]
-    kz = int(np.argmin(np.abs(um[2] - (plate_top + 0.5 * max(top_built - plate_top, 0.0)))))
-    ax[2].imshow(image[kz], origin="lower", extent=[um[0][0], um[0][-1], um[1][0], um[1][-1]], interpolation="nearest")
-    ax[2].set_xlabel("x ($\\mu$m)"); ax[2].set_ylabel("y ($\\mu$m)"); ax[2].set_title("layer plane z = %.0f $\\mu$m" % um[2][kz])
-    fig.suptitle("Grains colored by the crystal direction along the build direction (inverse pole figure colors)", fontsize=10)
+    kz = int(
+        np.argmin(np.abs(um[2] - (plate_top + 0.5 * max(top_built - plate_top, 0.0))))
+    )
+    ax[2].imshow(
+        image[kz],
+        origin="lower",
+        extent=[um[0][0], um[0][-1], um[1][0], um[1][-1]],
+        interpolation="nearest",
+    )
+    ax[2].set_xlabel("x ($\\mu$m)")
+    ax[2].set_ylabel("y ($\\mu$m)")
+    ax[2].set_title("layer plane z = %.0f $\\mu$m" % um[2][kz])
+    fig.suptitle(
+        "Grains colored by the crystal direction along the build direction (inverse pole figure colors)",
+        fontsize=10,
+    )
     fig.tight_layout()
     out = REPO / "figures" / "lpbf" / f"k2_grains_{target.name}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -355,7 +468,9 @@ def cmd_dwell(deck: Path, overrides: list[str]) -> None:
 
     cfg, _ = load(deck, overrides)
     target = out_dir(cfg, deck)
-    scan_cfg = next(u for u in cfg["utilities"].values() if u.get("kind") == "scan_path")
+    scan_cfg = next(
+        u for u in cfg["utilities"].values() if u.get("kind") == "scan_path"
+    )
     scan = ScanPath({k: v for k, v in scan_cfg.items() if k not in ("kind", "type")})
     with (target / "history.csv").open() as fh:
         rows = list(csv.DictReader(fh))
@@ -365,7 +480,11 @@ def cmd_dwell(deck: Path, overrides: list[str]) -> None:
     held = np.array([float(r.get("state.scan_delay") or 0.0) for r in rows])
     for k in np.nonzero(np.diff(np.concatenate([[0.0], held])) > 0.0)[0]:
         scan.delay(t[k] * (1.0 - 1e-12), held[k] - (held[k - 1] if k else 0.0))
-    report = {"tracks": [], "recoat": scan.recoat, "scan_delay_ms": round(1e3 * float(held[-1]), 4)}
+    report = {
+        "tracks": [],
+        "recoat": scan.recoat,
+        "scan_delay_ms": round(1e3 * float(held[-1]), 4),
+    }
     previous_z = None
     for segment in scan.segments():
         if segment["on"] <= 0.0 or segment["t0"] > t[-1]:
@@ -373,17 +492,23 @@ def cmd_dwell(deck: Path, overrides: list[str]) -> None:
         # the state at the end of the last step before the beam comes on
         index = int(np.searchsorted(t, segment["t0"] * (1.0 + 1e-12), side="right") - 1)
         left = int(liquid[index]) if index >= 0 else 0
-        report["tracks"].append({
-            "start_ms": round(1e3 * segment["t0"], 4),
-            "first_of_layer": bool(previous_z is None or segment["z"] > previous_z + 1e-12),
-            "liquid_elements_at_start": left,
-        })
+        report["tracks"].append(
+            {
+                "start_ms": round(1e3 * segment["t0"], 4),
+                "first_of_layer": bool(
+                    previous_z is None or segment["z"] > previous_z + 1e-12
+                ),
+                "liquid_elements_at_start": left,
+            }
+        )
         previous_z = segment["z"]
     wet = np.nonzero(liquid > 0)[0]
     report["last_liquid_ms"] = round(1e3 * float(t[wet[-1]]), 4) if wet.size else None
     report["end_ms"] = round(1e3 * float(t[-1]), 4)
     report["liquid_at_end"] = int(liquid[-1])
-    report["tracks_started_on_liquid"] = int(sum(1 for r in report["tracks"] if r["liquid_elements_at_start"] > 0))
+    report["tracks_started_on_liquid"] = int(
+        sum(1 for r in report["tracks"] if r["liquid_elements_at_start"] > 0)
+    )
     (target / "dwell_check.json").write_text(json.dumps(report, indent=1))
     print(json.dumps(report, indent=1))
 
@@ -393,7 +518,13 @@ def main() -> None:
         raise SystemExit(__doc__)
     deck = Path(sys.argv[1]).resolve()
     command, rest = sys.argv[2], sys.argv[3:]
-    {"run": cmd_run, "grains": cmd_grains, "thermal": cmd_thermal, "figure": cmd_figure, "dwell": cmd_dwell}.get(command, lambda *_: (_ for _ in ()).throw(SystemExit(__doc__)))(deck, rest)
+    {
+        "run": cmd_run,
+        "grains": cmd_grains,
+        "thermal": cmd_thermal,
+        "figure": cmd_figure,
+        "dwell": cmd_dwell,
+    }.get(command, lambda *_: (_ for _ in ()).throw(SystemExit(__doc__)))(deck, rest)
 
 
 if __name__ == "__main__":

@@ -35,18 +35,28 @@ PINNACLE = REPO.parent / "pinnacle"
 
 image = (
     modal.Image.debian_slim(python_version="3.11")
-    .pip_install("torch>=2.4", "numpy>=1.26", "scipy>=1.11", "jsonschema>=4.0", "pyyaml", "h5py")
+    .pip_install(
+        "torch>=2.4", "numpy>=1.26", "scipy>=1.11", "jsonschema>=4.0", "pyyaml", "h5py"
+    )
     .add_local_dir(str(PINNACLE / "src"), "/work/pinnacle/src", copy=True)
     .add_local_dir(str(PINNACLE / "schemas"), "/work/pinnacle/schemas", copy=True)
     .add_local_dir(str(REPO / "decks" / "lpbf"), "/work/bench/decks/lpbf", copy=True)
     .add_local_dir(str(REPO / "scripts"), "/work/bench/scripts", copy=True)
-    .add_local_dir(str(REPO / "data" / "lpbf" / "in718"), "/work/bench/data/lpbf/in718", copy=True)
+    .add_local_dir(
+        str(REPO / "data" / "lpbf" / "in718"), "/work/bench/data/lpbf/in718", copy=True
+    )
 )
 app = modal.App("pinnacle-device-pool-scaling", image=image)
 
 
-def _run(script: str, deck: str, overrides: list[str], out: str, profile: bool = False,
-         visible: str | None = None) -> dict:
+def _run(
+    script: str,
+    deck: str,
+    overrides: list[str],
+    out: str,
+    profile: bool = False,
+    visible: str | None = None,
+) -> dict:
     import os
     import subprocess
     import time
@@ -56,9 +66,18 @@ def _run(script: str, deck: str, overrides: list[str], out: str, profile: bool =
         env["CUDA_VISIBLE_DEVICES"] = visible
     tic = time.time()
     proc = subprocess.run(
-        ["python", *(["-m", "cProfile", "-o", f"{out}.prof"] if profile else []),
-         f"/work/bench/scripts/{script}", *deck.split(), *overrides, f"global.output_dir={out}"],
-        cwd="/work/bench", env=env, capture_output=True, text=True,
+        [
+            "python",
+            *(["-m", "cProfile", "-o", f"{out}.prof"] if profile else []),
+            f"/work/bench/scripts/{script}",
+            *deck.split(),
+            *overrides,
+            f"global.output_dir={out}",
+        ],
+        cwd="/work/bench",
+        env=env,
+        capture_output=True,
+        text=True,
     )
     wall = time.time() - tic
     report = {"wall_with_setup_s": round(wall, 1), "returncode": proc.returncode}
@@ -72,18 +91,30 @@ def _run(script: str, deck: str, overrides: list[str], out: str, profile: bool =
         import pstats
 
         text = io.StringIO()
-        pstats.Stats(f"{out}.prof", stream=text).sort_stats("cumulative").print_stats(70)
+        pstats.Stats(f"{out}.prof", stream=text).sort_stats("cumulative").print_stats(
+            70
+        )
         report["profile_main_thread"] = text.getvalue()[-12000:]
     return report
 
 
-def _measure(counts: list[int], steps: int, mesh_um: float, mechanics: bool = True,
-             profile: bool = False) -> dict:
+def _measure(
+    counts: list[int],
+    steps: int,
+    mesh_um: float,
+    mechanics: bool = True,
+    profile: bool = False,
+) -> dict:
     import numpy as np
     import torch
 
     names = [torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())]
-    report: dict = {"gpus": names, "torch": str(torch.__version__), "explicit": {}, "mechanics": {}}
+    report: dict = {
+        "gpus": names,
+        "torch": str(torch.__version__),
+        "explicit": {},
+        "mechanics": {},
+    }
     n = [int(round(v / mesh_um)) for v in (700.0, 300.0, 350.0)]
     dt = 5.2869e-07 * (mesh_um / 10.0) ** 2
     track = "decks/lpbf/in718/k1/cases/flow_h10/case0.i"
@@ -93,49 +124,83 @@ def _measure(counts: list[int], steps: int, mesh_um: float, mechanics: bool = Tr
         devices = json.dumps(" ".join(f"cuda:{i}" for i in range(count)))
         out = f"/tmp/explicit_{count}"
         row = _run(
-            "lpbf_run.py", track,
-            [f"mesh.divisions={json.dumps(n)}", f"executioner.dt={dt}",
-             f"executioner.end_time={dt * steps}", "executioner.snapshots_every=0",
-             f"kernels.carried.mesh_size={mesh_um * 1e-6}", f"kernels.momentum.mesh_size={mesh_um * 1e-6}",
-             f"kernels.surface.band_thickness={mesh_um * 1e-6}",
-             f"kernels.marangoni.band_thickness={mesh_um * 1e-6}",
-             f"global.devices={devices}", "global.pool_min_batch=1", "global.num_threads=8"],
-            out, profile,
+            "lpbf_run.py",
+            track,
+            [
+                f"mesh.divisions={json.dumps(n)}",
+                f"executioner.dt={dt}",
+                f"executioner.end_time={dt * steps}",
+                "executioner.snapshots_every=0",
+                f"kernels.carried.mesh_size={mesh_um * 1e-6}",
+                f"kernels.momentum.mesh_size={mesh_um * 1e-6}",
+                f"kernels.surface.band_thickness={mesh_um * 1e-6}",
+                f"kernels.marangoni.band_thickness={mesh_um * 1e-6}",
+                f"global.devices={devices}",
+                "global.pool_min_batch=1",
+                "global.num_threads=8",
+            ],
+            out,
+            profile,
         )
         fields = Path(out) / "fields.npz"
         if fields.exists():
             temperature = np.load(fields)["temperature"].ravel()
             if reference is None:
                 reference = temperature
-            row["max_abs_difference_to_one_gpu_K"] = float(np.abs(temperature - reference).max())
+            row["max_abs_difference_to_one_gpu_K"] = float(
+                np.abs(temperature - reference).max()
+            )
         report["explicit"][str(count)] = row
         if not mechanics:
             continue
         report["mechanics"][str(count)] = _run(
-            "lpbf_k3.py", cube,
-            ["global.use_gpu=true", f"global.devices={devices}", "global.pool_min_batch=1",
-             "mesh.divisions=[16,16,16]", "executioner.n_steps=3", "executioner.t_end=6.0",
-             "bcs.pull.values=[7.2e-7]", "global.num_threads=8"],
+            "lpbf_k3.py",
+            cube,
+            [
+                "global.use_gpu=true",
+                f"global.devices={devices}",
+                "global.pool_min_batch=1",
+                "mesh.divisions=[16,16,16]",
+                "executioner.n_steps=3",
+                "executioner.t_end=6.0",
+                "bcs.pull.values=[7.2e-7]",
+                "global.num_threads=8",
+            ],
             f"/tmp/mechanics_{count}",
         )
     return report
 
 
 @app.function(gpu="A10G:4", cpu=8.0, memory=32768, timeout=3600)
-def measure_a10g(counts: list[int], steps: int, mesh_um: float, mechanics: bool = True,
-                 profile: bool = False) -> dict:
+def measure_a10g(
+    counts: list[int],
+    steps: int,
+    mesh_um: float,
+    mechanics: bool = True,
+    profile: bool = False,
+) -> dict:
     return _measure(counts, steps, mesh_um, mechanics, profile)
 
 
 @app.function(gpu="L4:4", cpu=8.0, memory=32768, timeout=3600)
-def measure_l4(counts: list[int], steps: int, mesh_um: float, mechanics: bool = True,
-                 profile: bool = False) -> dict:
+def measure_l4(
+    counts: list[int],
+    steps: int,
+    mesh_um: float,
+    mechanics: bool = True,
+    profile: bool = False,
+) -> dict:
     return _measure(counts, steps, mesh_um, mechanics, profile)
 
 
 @app.function(gpu="H100:8", cpu=8.0, memory=32768, timeout=1800)
-def measure_h100(counts: list[int], steps: int, mesh_um: float, mechanics: bool = True,
-                 profile: bool = False) -> dict:
+def measure_h100(
+    counts: list[int],
+    steps: int,
+    mesh_um: float,
+    mechanics: bool = True,
+    profile: bool = False,
+) -> dict:
     return _measure(counts, steps, mesh_um, mechanics, profile)
 
 
@@ -152,47 +217,71 @@ def processes(steps: list[int], mesh_um: float) -> dict:
     dt = 5.2869e-07 * (mesh_um / 10.0) ** 2
     track = "decks/lpbf/in718/k1/cases/flow_h10/case0.i"
 
-    def one(tag: str, divisions: list[int], count: int, card: str, threads: int) -> dict:
+    def one(
+        tag: str, divisions: list[int], count: int, card: str, threads: int
+    ) -> dict:
         row = _run(
-            "lpbf_run.py", track,
-            [f"mesh.divisions={json.dumps(divisions)}", f"executioner.dt={dt}",
-             f"executioner.end_time={dt * count}", "executioner.snapshots_every=0",
-             f"kernels.carried.mesh_size={mesh_um * 1e-6}", f"kernels.momentum.mesh_size={mesh_um * 1e-6}",
-             f"kernels.surface.band_thickness={mesh_um * 1e-6}",
-             f"kernels.marangoni.band_thickness={mesh_um * 1e-6}",
-             f"global.num_threads={threads}"],
-            f"/tmp/{tag}_{count}_{card}", visible=card,
+            "lpbf_run.py",
+            track,
+            [
+                f"mesh.divisions={json.dumps(divisions)}",
+                f"executioner.dt={dt}",
+                f"executioner.end_time={dt * count}",
+                "executioner.snapshots_every=0",
+                f"kernels.carried.mesh_size={mesh_um * 1e-6}",
+                f"kernels.momentum.mesh_size={mesh_um * 1e-6}",
+                f"kernels.surface.band_thickness={mesh_um * 1e-6}",
+                f"kernels.marangoni.band_thickness={mesh_um * 1e-6}",
+                f"global.num_threads={threads}",
+            ],
+            f"/tmp/{tag}_{count}_{card}",
+            visible=card,
         )
-        return {k: row.get(k) for k in ("wall_s", "steps", "elements", "returncode", "stderr_tail")}
+        return {
+            k: row.get(k)
+            for k in ("wall_s", "steps", "elements", "returncode", "stderr_tail")
+        }
 
     quarter = [n[0] // 4, n[1], n[2]]
     report: dict = {"mesh_um": mesh_um, "divisions": n, "quarter_divisions": quarter}
     for count in steps:
         report[f"whole_one_card_{count}"] = one("whole", n, count, "0", 8)
-        report[f"quarter_one_card_alone_{count}"] = one("quarter", quarter, count, "0", 2)
+        report[f"quarter_one_card_alone_{count}"] = one(
+            "quarter", quarter, count, "0", 2
+        )
         with ThreadPoolExecutor(4) as ex:
-            rows = list(ex.map(lambda c: one("together", quarter, count, str(c), 2), range(4)))
+            rows = list(
+                ex.map(lambda c: one("together", quarter, count, str(c), 2), range(4))
+            )
         report[f"four_quarters_together_{count}"] = rows
     return report
 
 
 @app.function(gpu="L4:4", cpu=8.0, memory=49152, timeout=1500, retries=0)
-def decomposed_l4(steps: list[int], mesh_um: float, rank_counts: list[int], partition: str) -> dict:
+def decomposed_l4(
+    steps: list[int], mesh_um: float, rank_counts: list[int], partition: str
+) -> dict:
     return decomposed.local(steps, mesh_um, rank_counts, partition)
 
 
 @app.function(gpu="A100-40GB:4", cpu=8.0, memory=49152, timeout=1200, retries=0)
-def decomposed_a100(steps: list[int], mesh_um: float, rank_counts: list[int], partition: str) -> dict:
+def decomposed_a100(
+    steps: list[int], mesh_um: float, rank_counts: list[int], partition: str
+) -> dict:
     return decomposed.local(steps, mesh_um, rank_counts, partition)
 
 
 @app.function(gpu="T4:4", cpu=8.0, memory=49152, timeout=1500, retries=0)
-def decomposed_t4(steps: list[int], mesh_um: float, rank_counts: list[int], partition: str) -> dict:
+def decomposed_t4(
+    steps: list[int], mesh_um: float, rank_counts: list[int], partition: str
+) -> dict:
     return decomposed.local(steps, mesh_um, rank_counts, partition)
 
 
 @app.function(gpu="A10G:4", cpu=8.0, memory=49152, timeout=1500, retries=0)
-def decomposed(steps: list[int], mesh_um: float, rank_counts: list[int], partition: str) -> dict:
+def decomposed(
+    steps: list[int], mesh_um: float, rank_counts: list[int], partition: str
+) -> dict:
     """Decomposed runs (PINNACLE ADR 0057, library gpumpi): the track with flow as one
     process on one card, and with the mesh cut into parts, one process and one card per
     part, exchanging the nodal sums at the cuts. Two step counts separate the start of
@@ -213,26 +302,51 @@ def decomposed(steps: list[int], mesh_um: float, rank_counts: list[int], partiti
         # under the memory guard, with its lines in the log of the container: a run that
         # eats the memory is stopped and reported in place of a killed container
         command = [
-            "python", "/work/bench/scripts/memory_guard.py", "6", "600",
-            "python", "/work/bench/scripts/lpbf_run.py", track,
-            f"mesh.divisions={json.dumps(n)}", f"executioner.dt={dt}",
-            f"executioner.end_time={dt * count}", "executioner.snapshots_every=0",
-            f"kernels.carried.mesh_size={mesh_um * 1e-6}", f"kernels.momentum.mesh_size={mesh_um * 1e-6}",
+            "python",
+            "/work/bench/scripts/memory_guard.py",
+            "6",
+            "600",
+            "python",
+            "/work/bench/scripts/lpbf_run.py",
+            track,
+            f"mesh.divisions={json.dumps(n)}",
+            f"executioner.dt={dt}",
+            f"executioner.end_time={dt * count}",
+            "executioner.snapshots_every=0",
+            f"kernels.carried.mesh_size={mesh_um * 1e-6}",
+            f"kernels.momentum.mesh_size={mesh_um * 1e-6}",
             f"kernels.surface.band_thickness={mesh_um * 1e-6}",
-            f"kernels.marangoni.band_thickness={mesh_um * 1e-6}", *extra, f"global.output_dir={out}",
+            f"kernels.marangoni.band_thickness={mesh_um * 1e-6}",
+            *extra,
+            f"global.output_dir={out}",
         ]
         print(f"=== {tag} {count} steps", flush=True)
         tic = time.time()
-        proc = subprocess.run(command, cwd="/work/bench", env=dict(os.environ, PYTHONPATH="/work/pinnacle/src"))
-        row = {"wall_with_setup_s": round(time.time() - tic, 1), "returncode": proc.returncode}
+        proc = subprocess.run(
+            command,
+            cwd="/work/bench",
+            env=dict(os.environ, PYTHONPATH="/work/pinnacle/src"),
+        )
+        row = {
+            "wall_with_setup_s": round(time.time() - tic, 1),
+            "returncode": proc.returncode,
+        }
         wall_file = Path(out) / "wall.json"
         if wall_file.exists():
             row.update(json.loads(wall_file.read_text()))
         elif Path("/tmp/guard_out.txt").exists():
             row["stderr_tail"] = Path("/tmp/guard_out.txt").read_text()[-1500:]
             print(row["stderr_tail"], flush=True)
-        keep = ("wall_s", "wall_with_setup_s", "wall_with_start_and_merge_s", "steps", "elements",
-                "returncode", "stderr_tail", "ranks")
+        keep = (
+            "wall_s",
+            "wall_with_setup_s",
+            "wall_with_start_and_merge_s",
+            "steps",
+            "elements",
+            "returncode",
+            "stderr_tail",
+            "ranks",
+        )
         return {k: row.get(k) for k in keep if row.get(k) is not None}, out
 
     report: dict = {"mesh_um": mesh_um, "divisions": n, "partition": partition}
@@ -244,21 +358,40 @@ def decomposed(steps: list[int], mesh_um: float, rank_counts: list[int], partiti
             reference = {k: v for k, v in np.load(Path(out) / "fields.npz").items()}
         for ranks in rank_counts:
             devices = json.dumps(" ".join(f"cuda:{i}" for i in range(ranks)))
-            row, out = one(f"ranks{ranks}", count,
-                           [f"global.rank_devices={devices}", f"global.partition={json.dumps(partition)}",
-                            f"global.num_threads={max(1, 8 // ranks)}"])
+            row, out = one(
+                f"ranks{ranks}",
+                count,
+                [
+                    f"global.rank_devices={devices}",
+                    f"global.partition={json.dumps(partition)}",
+                    f"global.num_threads={max(1, 8 // ranks)}",
+                ],
+            )
             fields = Path(out) / "fields.npz"
             if reference is not None and count == max(steps) and fields.exists():
                 got = np.load(fields)
-                row["nodes_equal"] = bool(np.array_equal(got["nodes"], reference["nodes"]))
-                row["shapes_equal"] = all(got[k].shape == reference[k].shape for k in reference)
-                n_nodes = reference["nodes"].shape[0]  # same shape before subtracting: no broadcast
+                row["nodes_equal"] = bool(
+                    np.array_equal(got["nodes"], reference["nodes"])
+                )
+                row["shapes_equal"] = all(
+                    got[k].shape == reference[k].shape for k in reference
+                )
+                n_nodes = reference["nodes"].shape[
+                    0
+                ]  # same shape before subtracting: no broadcast
                 row["max_abs_difference_to_single"] = {
-                    k: float(np.abs(got[k].astype(float).reshape(n_nodes, -1)
-                                    - reference[k].astype(float).reshape(n_nodes, -1)).max())
+                    k: float(
+                        np.abs(
+                            got[k].astype(float).reshape(n_nodes, -1)
+                            - reference[k].astype(float).reshape(n_nodes, -1)
+                        ).max()
+                    )
                     for k in ("temperature", "velocity", "pressure")
                 }
-                row["field_maxima"] = {k: float(np.abs(reference[k]).max()) for k in ("temperature", "velocity", "pressure")}
+                row["field_maxima"] = {
+                    k: float(np.abs(reference[k]).max())
+                    for k in ("temperature", "velocity", "pressure")
+                }
             report[f"ranks{ranks}_{count}"] = row
     return report
 
@@ -285,13 +418,29 @@ def chain_parts(steps: list[int], cube: list[int]) -> dict:
         print(f"=== {tag}", flush=True)
         tic = time.time()
         proc = subprocess.run(
-            ["python", "/work/bench/scripts/memory_guard.py", "6", str(limit),
-             "python", "/work/bench/scripts/lpbf_parts_check.py", *arguments],
-            cwd="/work/bench", env=env,
+            [
+                "python",
+                "/work/bench/scripts/memory_guard.py",
+                "6",
+                str(limit),
+                "python",
+                "/work/bench/scripts/lpbf_parts_check.py",
+                *arguments,
+            ],
+            cwd="/work/bench",
+            env=env,
         )
-        text = Path("/tmp/guard_out.txt").read_text() if Path("/tmp/guard_out.txt").exists() else ""
+        text = (
+            Path("/tmp/guard_out.txt").read_text()
+            if Path("/tmp/guard_out.txt").exists()
+            else ""
+        )
         rows = [line for line in text.splitlines() if line.startswith("PARTS-CHECK ")]
-        row = json.loads(rows[-1][len("PARTS-CHECK "):]) if rows else {"output_tail": text[-1500:]}
+        row = (
+            json.loads(rows[-1][len("PARTS-CHECK ") :])
+            if rows
+            else {"output_tail": text[-1500:]}
+        )
         row["returncode"] = proc.returncode
         row["wall_of_the_check_s"] = round(time.time() - tic, 1)
         if not rows:
@@ -302,40 +451,83 @@ def chain_parts(steps: list[int], cube: list[int]) -> dict:
     dt = 5.0e-7
     column = "decks/lpbf/in718/k2/k2_column_flow_wide_h10.i"
     for count in steps:
-        report[f"grains_{count}"] = check(f"grains {count} steps", 700, [
-            column, cards, f"executioner.end_time={dt * count}", "executioner.snapshots_every=0",
-            "utilities.state.series_interval=1.0", "global.num_threads=2",
-            "utilities.state.record_file=/tmp/state.npz", "utilities.state.series_file=/tmp/series.npz",
-            "utilities.state.state_series_file=/tmp/consolidated.npz", "global.output_dir=/tmp/column",
-        ])
-    pull = ["global.use_gpu=true", "executioner.n_steps=2", "executioner.t_end=4.0",
-            "bcs.pull.values=[4.8e-7]", "global.num_threads=2", "global.output_dir=/tmp/cube"]
+        report[f"grains_{count}"] = check(
+            f"grains {count} steps",
+            700,
+            [
+                column,
+                cards,
+                f"executioner.end_time={dt * count}",
+                "executioner.snapshots_every=0",
+                "utilities.state.series_interval=1.0",
+                "global.num_threads=2",
+                "utilities.state.record_file=/tmp/state.npz",
+                "utilities.state.series_file=/tmp/series.npz",
+                "utilities.state.state_series_file=/tmp/consolidated.npz",
+                "global.output_dir=/tmp/column",
+            ],
+        )
+    pull = [
+        "global.use_gpu=true",
+        "executioner.n_steps=2",
+        "executioner.t_end=4.0",
+        "bcs.pull.values=[4.8e-7]",
+        "global.num_threads=2",
+        "global.output_dir=/tmp/cube",
+    ]
     tensile = "decks/lpbf/in718/k3/k3_cube_n6_seed1.i"
-    report["stress_16"] = check("stress 16^3", 700, [tensile, cards, "mesh.divisions=[16,16,16]", *pull])
+    report["stress_16"] = check(
+        "stress 16^3", 700, [tensile, cards, "mesh.divisions=[16,16,16]", *pull]
+    )
     for n in cube:
-        report[f"stress_{n}_parts_only"] = check(f"stress {n}^3, parts only", 600, [
-            "--no-single", tensile, cards, f"mesh.divisions=[{n},{n},{n}]", *pull])
+        report[f"stress_{n}_parts_only"] = check(
+            f"stress {n}^3, parts only",
+            600,
+            ["--no-single", tensile, cards, f"mesh.divisions=[{n},{n},{n}]", *pull],
+        )
     return report
 
 
 @app.local_entrypoint()
 def chain(steps: str = "20,60", cube: str = "24") -> None:
-    out = chain_parts.remote([int(v) for v in steps.split(",")], [int(v) for v in cube.split(",") if v])
+    out = chain_parts.remote(
+        [int(v) for v in steps.split(",")], [int(v) for v in cube.split(",") if v]
+    )
     print("CHAIN-RESULT " + json.dumps(out))
 
 
 @app.local_entrypoint()
-def cut(steps: str = "40,120", mesh: float = 5.0, ranks: str = "2,4", partition: str = "slabs",
-        gpu: str = "A10G") -> None:
-    function = {"A10G": decomposed, "L4": decomposed_l4, "A100": decomposed_a100,
-                "T4": decomposed_t4}[gpu]
-    print(json.dumps(function.remote([int(v) for v in steps.split(",")], mesh,
-                                       [int(v) for v in ranks.split(",")], partition), indent=1))
+def cut(
+    steps: str = "40,120",
+    mesh: float = 5.0,
+    ranks: str = "2,4",
+    partition: str = "slabs",
+    gpu: str = "A10G",
+) -> None:
+    function = {
+        "A10G": decomposed,
+        "L4": decomposed_l4,
+        "A100": decomposed_a100,
+        "T4": decomposed_t4,
+    }[gpu]
+    print(
+        json.dumps(
+            function.remote(
+                [int(v) for v in steps.split(",")],
+                mesh,
+                [int(v) for v in ranks.split(",")],
+                partition,
+            ),
+            indent=1,
+        )
+    )
 
 
 @app.local_entrypoint()
 def split(steps: str = "40,120", mesh: float = 5.0) -> None:
-    print(json.dumps(processes.remote([int(v) for v in steps.split(",")], mesh), indent=1))
+    print(
+        json.dumps(processes.remote([int(v) for v in steps.split(",")], mesh), indent=1)
+    )
 
 
 @app.function(gpu="A10G:4", cpu=8.0, memory=32768, timeout=900)
@@ -357,8 +549,12 @@ def diagnose() -> dict:
     report: dict = {
         "pool_devices": devices,
         "backend_tensor_devices": [str(b.tensor([0.0]).device) for b in pool.backends],
-        "namespace_asarray_devices": [str(ns.asarray([0.0]).device) for ns in pool.namespaces],
-        "namespace_index_devices": [str(ns.asarray([0], integer=True).device) for ns in pool.namespaces],
+        "namespace_asarray_devices": [
+            str(ns.asarray([0.0]).device) for ns in pool.namespaces
+        ],
+        "namespace_index_devices": [
+            str(ns.asarray([0], integer=True).device) for ns in pool.namespaces
+        ],
     }
 
     def work(device: str, n: int) -> float:
@@ -372,7 +568,9 @@ def diagnose() -> dict:
     n = 2_000_000
     for device in devices:
         work(device, 1000)
-    tic = time.time(); work("cuda:0", n); one = time.time() - tic
+    tic = time.time()
+    work("cuda:0", n)
+    one = time.time() - tic
     tic = time.time()
     for device in devices:
         work(device, n // len(devices))
@@ -381,8 +579,11 @@ def diagnose() -> dict:
     with ThreadPoolExecutor(len(devices)) as ex:
         list(ex.map(lambda d: work(d, n // len(devices)), devices))
     threaded = time.time() - tic
-    report["micro_benchmark_s"] = {"all_on_one_gpu": one, "quarters_one_after_another": serial,
-                                   "quarters_in_threads": threaded}
+    report["micro_benchmark_s"] = {
+        "all_on_one_gpu": one,
+        "quarters_one_after_another": serial,
+        "quarters_in_threads": threaded,
+    }
     return report
 
 
@@ -392,8 +593,16 @@ def check() -> None:
 
 
 @app.local_entrypoint()
-def main(gpu: str = "A10G", counts: str = "1,2,4", steps: int = 200, mesh: float = 5.0,
-         mechanics: bool = True, profile: bool = False) -> None:
+def main(
+    gpu: str = "A10G",
+    counts: str = "1,2,4",
+    steps: int = 200,
+    mesh: float = 5.0,
+    mechanics: bool = True,
+    profile: bool = False,
+) -> None:
     wanted = [int(v) for v in counts.split(",")]
     function = {"A10G": measure_a10g, "L4": measure_l4, "H100": measure_h100}[gpu]
-    print(json.dumps(function.remote(wanted, steps, mesh, mechanics, profile), indent=1))
+    print(
+        json.dumps(function.remote(wanted, steps, mesh, mechanics, profile), indent=1)
+    )

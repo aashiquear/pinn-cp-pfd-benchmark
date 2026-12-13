@@ -47,7 +47,12 @@ def read(path: Path) -> dict:
     data = np.array(rows)
     strain = data[:, 2] / GAUGE_MM
     stress = data[:, 3] / (width * thickness)
-    return {"strain": strain, "stress": stress, "width_mm": width, "thickness_mm": thickness}
+    return {
+        "strain": strain,
+        "stress": stress,
+        "width_mm": width,
+        "thickness_mm": thickness,
+    }
 
 
 def properties(strain: np.ndarray, stress: np.ndarray) -> dict:
@@ -76,16 +81,25 @@ def main() -> None:
         rec.update(properties(rec["strain"], rec["stress"]))
         specimens[path.parent.name] = rec
     limit = min(r["strain_at_ultimate"] - r["toe_strain"] for r in specimens.values())
-    grid = np.concatenate([np.linspace(0.0, 0.01, 41)[:-1], np.linspace(0.01, limit, 97)])
+    grid = np.concatenate(
+        [np.linspace(0.0, 0.01, 41)[:-1], np.linspace(0.01, limit, 97)]
+    )
     curves = []
     for rec in specimens.values():
         peak = int(np.argmax(rec["stress"]))
-        e = rec["strain"][: peak + 1] - rec["toe_strain"]  # remove the toe of the record
+        e = (
+            rec["strain"][: peak + 1] - rec["toe_strain"]
+        )  # remove the toe of the record
         s = rec["stress"][: peak + 1]
         keep = e >= 0.0
         order = np.argsort(e[keep])
-        curves.append(np.interp(grid, np.concatenate([[0.0], e[keep][order]]),
-                                np.concatenate([[0.0], s[keep][order]])))
+        curves.append(
+            np.interp(
+                grid,
+                np.concatenate([[0.0], e[keep][order]]),
+                np.concatenate([[0.0], s[keep][order]]),
+            )
+        )
     curves = np.array(curves)
     mean, sd = curves.mean(axis=0), curves.std(axis=0, ddof=1)
     modulus = float(np.mean([r["E_GPa"] for r in specimens.values()])) * 1e3
@@ -94,23 +108,40 @@ def main() -> None:
     out = Path(sys.argv[2])
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w") as fh:
-        fh.write("# mean of %d specimens of (benzing 2025 tensiledata), build direction, 1e-3 /s; "
-                 "derived by scripts/lpbf_k3_targets.py\n" % len(specimens))
-        fh.write("eng_strain,eng_stress_MPa,sd_MPa,true_stress_MPa,log_plastic_strain\n")
+        fh.write(
+            "# mean of %d specimens of (benzing 2025 tensiledata), build direction, 1e-3 /s; "
+            "derived by scripts/lpbf_k3_targets.py\n" % len(specimens)
+        )
+        fh.write(
+            "eng_strain,eng_stress_MPa,sd_MPa,true_stress_MPa,log_plastic_strain\n"
+        )
         for row in zip(grid, mean, sd, true_stress, plastic):
             fh.write("%.6f,%.3f,%.3f,%.3f,%.6f\n" % row)
     keys = ("E_GPa", "yield_0p2_MPa", "ultimate_MPa", "strain_at_ultimate")
     summary = {
-        "specimens": {n: {k: round(r[k], 4) for k in keys} | {"width_mm": r["width_mm"], "thickness_mm": r["thickness_mm"]}
-                      for n, r in specimens.items()},
-        "mean": {k: round(float(np.mean([r[k] for r in specimens.values()])), 4) for k in keys},
-        "sd": {k: round(float(np.std([r[k] for r in specimens.values()], ddof=1)), 4) for k in keys},
+        "specimens": {
+            n: {k: round(r[k], 4) for k in keys}
+            | {"width_mm": r["width_mm"], "thickness_mm": r["thickness_mm"]}
+            for n, r in specimens.items()
+        },
+        "mean": {
+            k: round(float(np.mean([r[k] for r in specimens.values()])), 4)
+            for k in keys
+        },
+        "sd": {
+            k: round(float(np.std([r[k] for r in specimens.values()], ddof=1)), 4)
+            for k in keys
+        },
         "curve_strain_limit": round(float(limit), 5),
         "gauge_mm": GAUGE_MM,
     }
     if len(sys.argv) > 3:
         Path(sys.argv[3]).write_text(json.dumps(summary, indent=1))
-    print(json.dumps({k: summary[k] for k in ("mean", "sd", "curve_strain_limit")}, indent=1))
+    print(
+        json.dumps(
+            {k: summary[k] for k in ("mean", "sd", "curve_strain_limit")}, indent=1
+        )
+    )
 
 
 if __name__ == "__main__":

@@ -5,6 +5,7 @@
 lists the ``fields_step*.vtk`` frames in order. Used by the animation, the field
 comparison and the surrogate data collection.
 """
+
 from __future__ import annotations
 
 import re
@@ -28,26 +29,39 @@ def read_vtk(path: Path) -> dict:
     while i < n:
         parts = tok[i].split()
         if not parts:
-            i += 1; continue
+            i += 1
+            continue
         key = parts[0]
         if key == "POINTS":
-            n_points = int(parts[1]); vals = []
+            n_points = int(parts[1])
+            vals = []
             i += 1
             while len(vals) < 3 * n_points:
-                vals.extend(float(v) for v in tok[i].split()); i += 1
-            out["nodes"] = np.asarray(vals).reshape(n_points, 3); continue
+                vals.extend(float(v) for v in tok[i].split())
+                i += 1
+            out["nodes"] = np.asarray(vals).reshape(n_points, 3)
+            continue
         if key == "CELLS":
-            n_cells = int(parts[1]); rows = []
+            n_cells = int(parts[1])
+            rows = []
             i += 1
             for _ in range(n_cells):
-                r = [int(v) for v in tok[i].split()]; rows.append(r[1:1 + r[0]]); i += 1
-            out["cells"] = np.asarray(rows); continue
+                r = [int(v) for v in tok[i].split()]
+                rows.append(r[1 : 1 + r[0]])
+                i += 1
+            out["cells"] = np.asarray(rows)
+            continue
         if key == "CELL_TYPES":
-            i += 1 + n_cells; continue
+            i += 1 + n_cells
+            continue
         if key == "POINT_DATA":
-            section = "point"; i += 1; continue
+            section = "point"
+            i += 1
+            continue
         if key == "CELL_DATA":
-            section = "cell"; i += 1; continue
+            section = "cell"
+            i += 1
+            continue
         if key in ("SCALARS", "VECTORS", "TENSORS"):
             name = parts[1]
             count = n_points if section == "point" else n_cells
@@ -57,9 +71,15 @@ def read_vtk(path: Path) -> dict:
                 i += 1
             vals = []
             while len(vals) < width * count:
-                vals.extend(float(v) for v in tok[i].split()); i += 1
-            arr = np.asarray(vals).reshape(count, width) if width > 1 else np.asarray(vals)
-            out[section][name] = arr; continue
+                vals.extend(float(v) for v in tok[i].split())
+                i += 1
+            arr = (
+                np.asarray(vals).reshape(count, width)
+                if width > 1
+                else np.asarray(vals)
+            )
+            out[section][name] = arr
+            continue
         i += 1
     return out
 
@@ -71,6 +91,7 @@ def series_files(d: Path) -> list[tuple[int, Path]]:
         if m:
             files.append((int(m.group(1)), p))
     if not files:
-        raise SystemExit(f"{d}: no fields_step*.vtk (did the deck set snapshots_every?)")
+        raise SystemExit(
+            f"{d}: no fields_step*.vtk (did the deck set snapshots_every?)"
+        )
     return files
-

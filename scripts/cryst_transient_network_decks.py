@@ -11,6 +11,7 @@ into decks/crystallization/single_field/:
                              FE march of the window deck
 Materials, kernels, initial and boundary conditions are those of the FE deck.
 """
+
 from __future__ import annotations
 
 import re
@@ -20,7 +21,12 @@ DIR = Path(__file__).resolve().parents[1] / "decks/crystallization/single_field"
 
 # case: (domain end, divisions, steps of dt = 0.02, replacements in the body)
 CASES = {
-    "a2_front_velocity_standard": (10.0, 1000, 300, {"position  = 5.0": "position  = 2.5"}),
+    "a2_front_velocity_standard": (
+        10.0,
+        1000,
+        300,
+        {"position  = 5.0": "position  = 2.5"},
+    ),
     "a5_seed_subcritical": (6.0, 600, 150, {}),
     "a5_seed_supercritical": (6.0, 600, 200, {}),
 }
@@ -90,19 +96,44 @@ def derive(case: str, route: str, seed: int = 0) -> tuple[str, str]:
     head, body = text.split("[Global]", 1)
     body = "[Global]" + body
     spherical = "spherical" in body
-    head = head.replace("(FE route)", {"window_fem": "(FE route, window of the network routes)",
-                                        "pinn": "(PINN route)", "hybrid": "(PINN+FEM route)"}[route])
+    head = head.replace(
+        "(FE route)",
+        {
+            "window_fem": "(FE route, window of the network routes)",
+            "pinn": "(PINN route)",
+            "hybrid": "(PINN+FEM route)",
+        }[route],
+    )
     cut = head.index("# UNITS.")
     tail = head[cut:]
     tail = tail[: tail.index("# EXPECTED RESULT.")]
-    head = head[:cut] + HOW[route].format(
-        fe_deck=f"{case}_fem.i", window=f"{case}_window_fem.i", end=end, horizon=horizon, slabs=slabs,
-        coord="r" if spherical else "x",
-        radial=("\n# On the spherical mesh the network reads r^2 (the field is even in r) and the strong "
-                "form\n# carries the term (2/r) phi_r." if spherical else "")) + "#\n" + tail.rstrip("\n# ") + "\n\n"
+    head = (
+        head[:cut]
+        + HOW[route].format(
+            fe_deck=f"{case}_fem.i",
+            window=f"{case}_window_fem.i",
+            end=end,
+            horizon=horizon,
+            slabs=slabs,
+            coord="r" if spherical else "x",
+            radial=(
+                "\n# On the spherical mesh the network reads r^2 (the field is even in r) and the strong "
+                "form\n# carries the term (2/r) phi_r."
+                if spherical
+                else ""
+            ),
+        )
+        + "#\n"
+        + tail.rstrip("\n# ")
+        + "\n\n"
+    )
     body = body.replace(f"single_field/{case}_fem", f"single_field/{name}")
     body = re.sub(r"(domain\s*=\s*)'0\.0 [0-9.]+'", rf"\g<1>'0.0 {end:.1f}'", body)
-    body = re.sub(r"(divisions\s*=\s*)\d+(\s*#.*)?", rf"\g<1>{divisions}             # h = 0.01 nm", body)
+    body = re.sub(
+        r"(divisions\s*=\s*)\d+(\s*#.*)?",
+        rf"\g<1>{divisions}             # h = 0.01 nm",
+        body,
+    )
     for old, new in swaps.items():
         assert old in body, old
         body = body.replace(old, new)
@@ -113,15 +144,28 @@ def derive(case: str, route: str, seed: int = 0) -> tuple[str, str]:
     pinn = PINN.format(steps=steps, horizon=horizon, slabs=slabs, seed=seed)
     fem = FEM.format(steps=steps, horizon=horizon)
     if route == "pinn":
-        body = body.replace("family     = fem\n    components = 1\n    order      = 2",
-                            "family     = pinn\n    components = 1\n    network    = mlp")
+        body = body.replace(
+            "family     = fem\n    components = 1\n    order      = 2",
+            "family     = pinn\n    components = 1\n    network    = mlp",
+        )
         start = body.index("[Executioner]")
         # the FE postprocessor needs the FE field; the network run reports its own invariants
-        body = body[:start] + "[Executioner]\n" + pinn + "[]\n\n" + body[body.index("[Output]"):]
+        body = (
+            body[:start]
+            + "[Executioner]\n"
+            + pinn
+            + "[]\n\n"
+            + body[body.index("[Output]") :]
+        )
     elif route == "hybrid":
         ind = lambda t: "".join("  " + ln + "\n" for ln in t.splitlines())  # noqa: E731
-        block = ("[Executioner]\n  type = pf_pinn_fem_hybrid\n  [./pinn]\n" + ind(pinn) + "  []\n  [./fem]\n"
-                 + ind(fem) + "  []\n[]\n\n")
+        block = (
+            "[Executioner]\n  type = pf_pinn_fem_hybrid\n  [./pinn]\n"
+            + ind(pinn)
+            + "  []\n  [./fem]\n"
+            + ind(fem)
+            + "  []\n[]\n\n"
+        )
         body = body[:start] + block + body[end_:]
     else:
         body = body[:start] + "[Executioner]\n" + fem + "[]\n\n" + body[end_:]

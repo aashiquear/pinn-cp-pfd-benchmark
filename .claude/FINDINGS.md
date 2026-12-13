@@ -1815,3 +1815,34 @@ Author asked for a full recheck. No campaign run; two checks on existing data.
   whether Route 2 continues with T4 (slip in parent and twin) or T5 (nucleation) before
   Route 3b.
 
+## Twin studies: nucleation of the twin field, and its scale limit (2026-12-13, later)
+
+- **PINNACLE `feat/twin-boundary-fracture` at 4d9df0f** (Phase 54, ADR 0072):
+  `nucleation_inserter` with `rate_function`, `driving_kernel` / `driving_threshold` /
+  `driving_exponent`, `nucleus_normal` / `nucleus_half_length`; `nucleation_penalty
+  events_only`; `ServiceContext.point_state()`. Open in Route 2: T4 (slip and finite strain
+  with the twin field), twin postprocessors. Phase numbers 50 and 53 are reserved for the
+  network routes.
+- **Measured fact (`docs/20` §4):** one event at 1.26 times the threshold; twin fraction
+  0.2703 against the lever rule 0.2680; 104 s.
+- **Trap (decides the set-up of every resolved-twin case):** a round nucleus of the twin
+  phase does not transform (13 % shear, blocked by the crystal around it: η reaches 0.3
+  under a penalty of 40 MPa). The nucleus has to be a plate on the twin plane.
+- **Trap (the same):** the plate has to be two boundary widths thick (12 µm at h = 1 µm)
+  and then needs an elongation of thickness / n_y × 0.0643. An event long before the load
+  supplies it ends in a half-transformed state (over 40 % of the nodes with η between 0.3
+  and 0.7); a four times higher barrier does not help. The nucleation threshold of a
+  resolved-twin run is therefore scaled to the mesh and is not a twinning stress. Where the
+  twinning stress matters, use the twin fraction of the constitutive law (Route 1).
+- **Trap:** the nucleation events are not written to `solver_history.csv`; they are in
+  `history[...]["services"]` of the Python result. The timestep limiter does not see the
+  stress-dependent rate.
+- **Tests:** row `pinnacle-tests-4d9df0f`. Two failures exist before this work and are
+  round-off or platform matters, not investigated:
+  `test_kinetic_anisotropy_agrees_on_the_torch_path_and_validates_its_range` and
+  `test_energy_is_monotone_from_a_state_outside_the_wells` (both fail at 7ed90fa in the
+  cloud container; whether they fail on the workstation is not known).
+- **Open, for the author:** as before (case A7 campaign; T4 before Route 3b or not), and
+  whether the scale limit above changes the plan for cases B6 and B7, which nucleate twins
+  in the resolved field.
+

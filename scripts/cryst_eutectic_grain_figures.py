@@ -14,6 +14,7 @@ Measures at the last frame:
   orientation domains   connected solid regions of more than 20 cells in which neighboring
                         cells differ by less than 0.05
 """
+
 from __future__ import annotations
 
 import csv
@@ -47,7 +48,10 @@ def load(run: Path):
     first = read_vtk(files[0][1])
     n = first["nodes"]
     xs, ys = np.unique(np.round(n[:, 0], 6)), np.unique(np.round(n[:, 1], 6))
-    ix, iy = np.searchsorted(xs, np.round(n[:, 0], 6)), np.searchsorted(ys, np.round(n[:, 1], 6))
+    ix, iy = (
+        np.searchsorted(xs, np.round(n[:, 0], 6)),
+        np.searchsorted(ys, np.round(n[:, 1], 6)),
+    )
     frames = []
     for _, path in files:
         point = read_vtk(path)["point"]
@@ -68,47 +72,92 @@ def measures(phi, c, theta, theta_seed):
         smooth &= ~sharp
         smooth &= ~np.roll(sharp, 1, axis=axis)
     labels, count = ndimage.label(smooth)
-    sizes = ndimage.sum(np.ones_like(labels), labels, index=np.arange(1, count + 1)) if count else np.array([])
-    return {"solid_fraction": float(solid.mean()), "cu_rich_share": float((c[solid] > 0.5).mean()),
-            "reoriented_share": float((pdist(theta[solid], theta_seed) > 0.05).mean()),
-            "orientation_domains": int(np.sum(sizes > 20))}
+    sizes = (
+        ndimage.sum(np.ones_like(labels), labels, index=np.arange(1, count + 1))
+        if count
+        else np.array([])
+    )
+    return {
+        "solid_fraction": float(solid.mean()),
+        "cu_rich_share": float((c[solid] > 0.5).mean()),
+        "reoriented_share": float((pdist(theta[solid], theta_seed) > 0.05).mean()),
+        "orientation_domains": int(np.sum(sizes > 20)),
+    }
 
 
 def main() -> None:
-    plt.rcParams.update({"font.size": 9, "savefig.dpi": 200, "axes.linewidth": 0.8, "mathtext.fontset": "cm"})
-    runs = sorted(p for p in RES.glob("f2b_grain_*_lam*_fem") if (p / "fields.pvd").exists())
+    plt.rcParams.update(
+        {
+            "font.size": 9,
+            "savefig.dpi": 200,
+            "axes.linewidth": 0.8,
+            "mathtext.fontset": "cm",
+        }
+    )
+    runs = sorted(
+        p for p in RES.glob("f2b_grain_*_lam*_fem") if (p / "fields.pvd").exists()
+    )
     rows = []
-    fig, axes = plt.subplots(2 * len(runs), 3, figsize=(8.4, 5.6 * len(runs)), squeeze=False)
+    fig, axes = plt.subplots(
+        2 * len(runs), 3, figsize=(8.4, 5.6 * len(runs)), squeeze=False
+    )
     for i, run in enumerate(runs):
         s = float(re.search(r"_S([0-9.]+)_", run.name).group(1))
         chi = float(re.search(r"_chi([0-9.]+)_", run.name).group(1))
         frames = load(run)
         phi0, _, theta0 = frames[0]
         theta_seed = float(np.median(theta0[phi0 < 0.5]))
-        rows.append({"run": run.name, "S": s, "chi_l": chi, "frames": len(frames),
-                     **measures(*frames[-1], theta_seed)})
+        rows.append(
+            {
+                "run": run.name,
+                "S": s,
+                "chi_l": chi,
+                "frames": len(frames),
+                **measures(*frames[-1], theta_seed),
+            }
+        )
         for j, k in enumerate((0, len(frames) // 2, len(frames) - 1)):
             phi, c, theta = frames[k]
             axes[2 * i, j].imshow(c, origin="lower", cmap="RdBu_r", vmin=0, vmax=1)
             axes[2 * i, j].contour(phi, levels=[0.5], colors="k", linewidths=0.5)
-            axes[2 * i, j].set_title(f"$S$ = {s:g}, $\\chi_l$ = {chi:g}, frame {k} of {len(frames) - 1}", fontsize=8)
-            axes[2 * i + 1, j].imshow(np.ma.masked_where(phi > 0.5, theta), origin="lower", cmap="hsv", vmin=0, vmax=1)
+            axes[2 * i, j].set_title(
+                f"$S$ = {s:g}, $\\chi_l$ = {chi:g}, frame {k} of {len(frames) - 1}",
+                fontsize=8,
+            )
+            axes[2 * i + 1, j].imshow(
+                np.ma.masked_where(phi > 0.5, theta),
+                origin="lower",
+                cmap="hsv",
+                vmin=0,
+                vmax=1,
+            )
             axes[2 * i + 1, j].set_facecolor("0.85")
         gfig, gax = plt.subplots(1, 2, figsize=(6.0, 3.1))
         im1 = gax[0].imshow(frames[0][1], origin="lower", cmap="RdBu_r", vmin=0, vmax=1)
-        im2 = gax[1].imshow(np.ma.masked_where(frames[0][0] > 0.5, frames[0][2]), origin="lower", cmap="hsv", vmin=0, vmax=1)
+        im2 = gax[1].imshow(
+            np.ma.masked_where(frames[0][0] > 0.5, frames[0][2]),
+            origin="lower",
+            cmap="hsv",
+            vmin=0,
+            vmax=1,
+        )
         for a in gax:
-            a.set_xticks([]); a.set_yticks([]); a.set_facecolor("0.85")
+            a.set_xticks([])
+            a.set_yticks([])
+            a.set_facecolor("0.85")
 
         def draw(k, frames=frames, im1=im1, im2=im2):
             im1.set_data(frames[k][1])
             im2.set_data(np.ma.masked_where(frames[k][0] > 0.5, frames[k][2]))
             return im1, im2
 
-        FuncAnimation(gfig, draw, frames=len(frames)).save(FIG / f"f2b_{run.name}.gif", writer=PillowWriter(fps=3), dpi=80)
+        FuncAnimation(gfig, draw, frames=len(frames)).save(
+            FIG / f"f2b_{run.name}.gif", writer=PillowWriter(fps=3), dpi=80
+        )
         plt.close(gfig)
     for a in axes.ravel():
-        a.set_xticks([]); a.set_yticks([])
+        a.set_xticks([])
+        a.set_yticks([])
     fig.tight_layout()
     fig.savefig(FIG / "f2b_grain.png", bbox_inches="tight")
     plt.close(fig)
@@ -117,7 +166,12 @@ def main() -> None:
         wr.writeheader()
         wr.writerows(rows)
     for r in rows:
-        print(" ".join(f"{k}={v:.3g}" if isinstance(v, float) else f"{k}={v}" for k, v in r.items()))
+        print(
+            " ".join(
+                f"{k}={v:.3g}" if isinstance(v, float) else f"{k}={v}"
+                for k, v in r.items()
+            )
+        )
     print("wrote figures/crystallization/f2b_grain.png")
 
 

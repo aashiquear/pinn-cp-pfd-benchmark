@@ -11,6 +11,7 @@ time (from its results.csv).
 
 Usage: ni_fields.py decks/ni/figures/fields_mesh.i
 """
+
 from __future__ import annotations
 
 import csv
@@ -28,7 +29,9 @@ from matplotlib.collections import PolyCollection
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from report_figures import _resolve, _str  # noqa: E402
 
-plt.rcParams.update({"font.size": 8, "axes.labelsize": 9, "mathtext.fontset": "dejavusans"})
+plt.rcParams.update(
+    {"font.size": 8, "axes.labelsize": 9, "mathtext.fontset": "dejavusans"}
+)
 
 
 def read_deck(path: Path) -> dict:
@@ -41,7 +44,10 @@ def read_deck(path: Path) -> dict:
 
 def snapshots(pvd: Path) -> list[tuple[float, Path]]:
     text = pvd.read_text()
-    return [(float(t), pvd.parent / f) for t, f in re.findall(r'timestep="([^"]+)"[^>]*file="([^"]+)"', text)]
+    return [
+        (float(t), pvd.parent / f)
+        for t, f in re.findall(r'timestep="([^"]+)"[^>]*file="([^"]+)"', text)
+    ]
 
 
 def read_vtk(path: Path, field: str):
@@ -115,10 +121,20 @@ def main(argv):
             # elements whose undeformed centroid lies in the x window
             keep = [k for k, c in enumerate(cells) if x0 <= pts[c, 0].mean() <= x1]
             polys = [xy[cells[k][:4]] for k in keep]
-            maps[name, t] = (polys, vals[keep], ts, gauge_at(_resolve(_str(r["results"]), deck), ts))
+            maps[name, t] = (
+                polys,
+                vals[keep],
+                ts,
+                gauge_at(_resolve(_str(r["results"]), deck), ts),
+            )
     names = list(runs)
-    fig, axes = plt.subplots(len(names), len(times), figsize=(4.2 * len(times), 2.0 * len(names) + 0.8),
-                             dpi=int(f["dpi"]), squeeze=False)
+    fig, axes = plt.subplots(
+        len(names),
+        len(times),
+        figsize=(4.2 * len(times), 2.0 * len(names) + 0.8),
+        dpi=int(f["dpi"]),
+        squeeze=False,
+    )
     for j, t in enumerate(times):
         vmax = max(float(maps[n, t][1].max()) for n in names)
         for i, n in enumerate(names):
@@ -131,14 +147,19 @@ def main(argv):
             ax.set_xlim(allxy[:, 0].min() - 0.2, allxy[:, 0].max() + 0.2)
             ax.set_ylim(-1.6, 1.6)
             ax.set_aspect("equal")
-            ax.set_title("%s\nbar %.0f%%, gauge %.1f%%, max %.2f"
-                         % (_str(runs[n]["label"]), 5.0 * ts, 100 * eg, vals.max()), fontsize=7)
+            ax.set_title(
+                "%s\nbar %.0f%%, gauge %.1f%%, max %.2f"
+                % (_str(runs[n]["label"]), 5.0 * ts, 100 * eg, vals.max()),
+                fontsize=7,
+            )
             ax.tick_params(labelsize=6)
             if j == 0:
                 ax.set_ylabel("y (mm)")
             if i == len(names) - 1:
                 ax.set_xlabel("x (mm)")
-        cb = fig.colorbar(pc, ax=axes[:, j], orientation="horizontal", fraction=0.06, pad=0.18)
+        cb = fig.colorbar(
+            pc, ax=axes[:, j], orientation="horizontal", fraction=0.06, pad=0.18
+        )
         cb.set_label(_str(f["label"]), fontsize=7)
         cb.ax.tick_params(labelsize=6)
     out = _resolve(_str(f["out"]), deck)

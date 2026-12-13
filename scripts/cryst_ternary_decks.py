@@ -10,6 +10,7 @@ Usage: python3 scripts/cryst_ternary_decks.py fs=<f_s,...> [lam=<lambda,...>] [c
         the paper: -0.9640 at the cold end, -0.9140 at the dendrite tip): the driving force
   lam   spacing of the initial lamella pairs (cells)
 """
+
 from __future__ import annotations
 
 import sys
@@ -181,23 +182,41 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     for fs in [float(v) for v in opts["fs"].split(",")]:
         for lam in [float(v) for v in opts.get("lam", "16").split(",")]:
-            thermo = (f"    compositions                     = 'c1 c2'\n"
-                      f"    solid_energies                   = '{fs:g} {fs:g} {fs:g}'\n"
-                      f"    interactions                     = '3.05 3.0 3.0'\n")
-            variables = "".join(f"  [./{v}]\n    family     = fem\n    components = 1\n    order      = 2\n  []\n"
-                                for v in ("phi", "c1", "c2", "mu1", "mu2", "mu3"))
+            thermo = (
+                f"    compositions                     = 'c1 c2'\n"
+                f"    solid_energies                   = '{fs:g} {fs:g} {fs:g}'\n"
+                f"    interactions                     = '3.05 3.0 3.0'\n"
+            )
+            variables = "".join(
+                f"  [./{v}]\n    family     = fem\n    components = 1\n    order      = 2\n  []\n"
+                for v in ("phi", "c1", "c2", "mu1", "mu2", "mu3")
+            )
             potentials = "".join(
                 f"  [./potential{j}]\n    type                 = ts_chemical_potential\n"
                 f"    variable             = mu{j}\n    phase                = phi\n"
                 f"    component            = {j}\n    gradient_coefficient = 0.4\n"
                 f"    compositions         = 'c1 c2'\n    solid_energies       = '{fs:g} {fs:g} {fs:g}'\n"
-                f"    interactions         = '3.05 3.0 3.0'\n  []\n" for j in (1, 2, 3))
+                f"    interactions         = '3.05 3.0 3.0'\n  []\n"
+                for j in (1, 2, 3)
+            )
             name = f"f3_ternary_fs{fs:g}_c3{c3:g}_lam{lam:g}_fem"
             text = HEAD.format(fs=fs, c12=c12, c3=c3, lam=lam) + BODY.format(
-                backend=backend, gpu="true" if backend == "torch" else "false", name=name, width=width,
-                length=length, nx=int(width), ny=int(length), variables=variables, c12=c12,
-                amp=0.3675 * (1.0 - c3) / 0.91, lam=lam, thermo=thermo, potentials=potentials,
-                steps=steps, snap=max(1, steps // 20))
+                backend=backend,
+                gpu="true" if backend == "torch" else "false",
+                name=name,
+                width=width,
+                length=length,
+                nx=int(width),
+                ny=int(length),
+                variables=variables,
+                c12=c12,
+                amp=0.3675 * (1.0 - c3) / 0.91,
+                lam=lam,
+                thermo=thermo,
+                potentials=potentials,
+                steps=steps,
+                snap=max(1, steps // 20),
+            )
             (OUT / f"{name}.i").write_text(text)
             print(name)
 

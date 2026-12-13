@@ -59,8 +59,12 @@ PROGRESS_EVERY = 20
 
 def targets(cases: str = "tracks") -> list[dict[str, float | str]]:
     with TARGETS[cases].open(encoding="utf-8") as handle:
-        rows = list(csv.DictReader(line for line in handle if not line.startswith(('"#', "#"))))
-    return [{k: (v if k == "line" else float(v)) for k, v in row.items()} for row in rows]
+        rows = list(
+            csv.DictReader(line for line in handle if not line.startswith(('"#', "#")))
+        )
+    return [
+        {k: (v if k == "line" else float(v)) for k, v in row.items()} for row in rows
+    ]
 
 
 def cmd_decks(tag: str, model: str, absorptivity: float, extra: dict[str, str]) -> None:
@@ -96,7 +100,9 @@ def cmd_decks(tag: str, model: str, absorptivity: float, extra: dict[str, str]) 
                 lines[at[0]] = f"    {key:<17} = {value}"
             else:
                 laser = lines.index("  [./laser]")
-                end = next(i for i in range(laser, len(lines)) if lines[i].strip() == "[]")
+                end = next(
+                    i for i in range(laser, len(lines)) if lines[i].strip() == "[]"
+                )
                 lines.insert(end, f"    {key:<17} = {value}")
             text = "\n".join(lines) + "\n"
         header = (
@@ -114,7 +120,9 @@ def cmd_decks(tag: str, model: str, absorptivity: float, extra: dict[str, str]) 
         "absorptivity": absorptivity,
         **extra,
     }
-    (folder / "settings.json").write_text(json.dumps(settings, indent=1) + "\n", encoding="utf-8")
+    (folder / "settings.json").write_text(
+        json.dumps(settings, indent=1) + "\n", encoding="utf-8"
+    )
     print(f"wrote {len(targets(cases))} decks in {folder.relative_to(REPO)}")
 
 
@@ -137,11 +145,22 @@ def cmd_run(tag: str, lines: list[str]) -> None:
                 stderr=subprocess.STDOUT,
             )
         wall = time.time() - tic
-        (out / "wall.json").write_text(json.dumps({"exit": code, "wall_s": round(wall, 1)}))
+        (out / "wall.json").write_text(
+            json.dumps({"exit": code, "wall_s": round(wall, 1)})
+        )
         if code:
             raise SystemExit(f"{tag}/{name}: exit {code}, see {out / 'run.log'}")
         subprocess.check_call(
-            [python, "-m", "pinnacle.cli.main", "lpbf", "reduce", str(out), "-o", str(out / "table.csv")],
+            [
+                python,
+                "-m",
+                "pinnacle.cli.main",
+                "lpbf",
+                "reduce",
+                str(out),
+                "-o",
+                str(out / "table.csv"),
+            ],
             stdout=subprocess.DEVNULL,
         )
         with (out / "table.csv").open() as handle:
@@ -177,19 +196,37 @@ def cmd_collect() -> None:
                 continue
             with (out / "table.csv").open() as handle:
                 table = next(csv.DictReader(handle))
-            progress = [json.loads(text) for text in (out / "progress.jsonl").read_text().splitlines()]
+            progress = [
+                json.loads(text)
+                for text in (out / "progress.jsonl").read_text().splitlines()
+            ]
             window = beam_window(progress, float(target["speed_mm_s"]) * 1e-3)
 
             def mean(key: str, lines: list[dict] = window) -> float:
                 values = [p[key] for p in lines if key in p]
                 return sum(values) / len(values) if values else float("nan")
 
-            depth, width = 1e6 * float(table["pool_depth"]), 1e6 * float(table["pool_width"])
+            depth, width = (
+                1e6 * float(table["pool_depth"]),
+                1e6 * float(table["pool_width"]),
+            )
             extra = {
-                k: v for k, v in settings.items() if k not in ("tag", "cases", "element_um", "absorptivity_model", "absorptivity")
+                k: v
+                for k, v in settings.items()
+                if k
+                not in (
+                    "tag",
+                    "cases",
+                    "element_um",
+                    "absorptivity_model",
+                    "absorptivity",
+                )
             }
             nan = float("nan")
-            depth_measured, width_measured = float(target.get("depth_um", nan)), float(target.get("width_um", nan))
+            depth_measured, width_measured = (
+                float(target.get("depth_um", nan)),
+                float(target.get("width_um", nan)),
+            )
             rows.append(
                 {
                     "tag": settings["tag"],
@@ -208,8 +245,12 @@ def cmd_collect() -> None:
                     "width_um": round(width, 1),
                     "width_measured_um": width_measured,
                     "width_error_pct": round(100.0 * (width / width_measured - 1.0), 1),
-                    "max_depression_um": round(1e6 * float(table.get("state.max_depression_depth") or 0.0), 1),
-                    "depression_um_mean": round(1e6 * mean("state.depression_depth"), 1),
+                    "max_depression_um": round(
+                        1e6 * float(table.get("state.max_depression_depth") or 0.0), 1
+                    ),
+                    "depression_um_mean": round(
+                        1e6 * mean("state.depression_depth"), 1
+                    ),
                     "absorbed_share_mean": round(
                         mean("state.absorptivity")
                         if settings["absorptivity_model"] != "constant"
@@ -217,7 +258,9 @@ def cmd_collect() -> None:
                         4,
                     ),
                     "coupling_measured": target.get("coupling", nan),
-                    "first_hit_share_mean": round(mean("state.absorptivity_first_hit"), 4),
+                    "first_hit_share_mean": round(
+                        mean("state.absorptivity_first_hit"), 4
+                    ),
                     "hits_per_ray_mean": round(mean("state.ray_hits"), 3),
                     "cut_share_mean": round(mean("state.ray_cut"), 5),
                     "wall_s": json.loads((out / "wall.json").read_text())["wall_s"],
@@ -238,11 +281,18 @@ def cmd_collect() -> None:
         mine = [row for row in rows if row["tag"] == tag]
         if mine[0]["cases"] == "coupling":
             for row in mine:
-                print(f"{tag} line {row['line']}: absorbed share {row['absorbed_share_mean']:.3f}, "
-                      f"measured coupling {float(row['coupling_measured']):.3f}")
+                print(
+                    f"{tag} line {row['line']}: absorbed share {row['absorbed_share_mean']:.3f}, "
+                    f"measured coupling {float(row['coupling_measured']):.3f}"
+                )
             continue
         rms = {
-            key: math.sqrt(sum(math.log(1.0 + row[f"{key}_error_pct"] / 100.0) ** 2 for row in mine) / len(mine))
+            key: math.sqrt(
+                sum(
+                    math.log(1.0 + row[f"{key}_error_pct"] / 100.0) ** 2 for row in mine
+                )
+                / len(mine)
+            )
             for key in ("depth", "width")
         }
         within = sum(abs(row["depth_error_pct"]) <= 10.0 for row in mine)
@@ -259,7 +309,9 @@ def cmd_figure() -> None:
     import matplotlib.pyplot as plt
 
     with TABLE.open(encoding="utf-8") as handle:
-        everything = list(csv.DictReader(line for line in handle if not line.startswith("#")))
+        everything = list(
+            csv.DictReader(line for line in handle if not line.startswith("#"))
+        )
     rows = [row for row in everything if row["cases"] == "tracks"]
     coupling = [row for row in everything if row["cases"] == "coupling"]
     wanted = [tag for tag in sys.argv[2:]] or sorted({row["tag"] for row in rows})
@@ -270,11 +322,26 @@ def cmd_figure() -> None:
     for index, tag in enumerate(wanted):
         mine = {row["line"]: row for row in rows if row["tag"] == tag}
         x = [k + (index - 0.5 * (len(wanted) - 1)) * span for k in range(len(lines))]
-        for axis, key in zip(axes[:2], ("depth_error_pct", "width_error_pct"), strict=True):
-            axis.bar(x, [float(mine[line][key]) if line in mine else float("nan") for line in lines],
-                     width=span, label=tag)
-    for axis, title in zip(axes[:2], ("pool depth: computed against measured (%)",
-                                      "pool width: computed against measured (%)"), strict=True):
+        for axis, key in zip(
+            axes[:2], ("depth_error_pct", "width_error_pct"), strict=True
+        ):
+            axis.bar(
+                x,
+                [
+                    float(mine[line][key]) if line in mine else float("nan")
+                    for line in lines
+                ],
+                width=span,
+                label=tag,
+            )
+    for axis, title in zip(
+        axes[:2],
+        (
+            "pool depth: computed against measured (%)",
+            "pool width: computed against measured (%)",
+        ),
+        strict=True,
+    ):
         axis.axhline(0.0, color="k", lw=0.8)
         for level in (-10.0, 10.0):
             axis.axhline(level, color="0.6", lw=0.6, ls="--")
@@ -286,11 +353,20 @@ def cmd_figure() -> None:
     axes[0].legend(fontsize=8)
     conditions = sorted({row["line"] for row in coupling}, key=float)
     measured = {row["line"]: float(row["coupling_measured"]) for row in coupling}
-    axes[2].plot(range(len(conditions)), [measured[c] for c in conditions], "ks-", label="measured coupling (NIST)")
+    axes[2].plot(
+        range(len(conditions)),
+        [measured[c] for c in conditions],
+        "ks-",
+        label="measured coupling (NIST)",
+    )
     for tag in sorted({row["tag"] for row in coupling}):
         mine = {row["line"]: row for row in coupling if row["tag"] == tag}
-        axes[2].plot([k for k, c in enumerate(conditions) if c in mine],
-                     [float(mine[c]["absorbed_share_mean"]) for c in conditions if c in mine], "o", label=tag)
+        axes[2].plot(
+            [k for k, c in enumerate(conditions) if c in mine],
+            [float(mine[c]["absorbed_share_mean"]) for c in conditions if c in mine],
+            "o",
+            label=tag,
+        )
     axes[2].set_xticks(range(len(conditions)))
     axes[2].set_xticklabels(conditions)
     axes[2].set_xlabel("condition of the coupling record")

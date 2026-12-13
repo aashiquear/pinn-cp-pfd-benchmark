@@ -32,6 +32,7 @@ history is reproducible; <out_root>/calibration.csv records every run and
 
 Usage: pfd_calibrate.py CALIBRATE.i
 """
+
 from __future__ import annotations
 
 import csv
@@ -71,13 +72,22 @@ def run_case(base: Path, cdir: Path, values: dict[str, str], threads: int) -> di
     cdir.mkdir(parents=True, exist_ok=True)
     text = base.read_text()
     for m in re.finditer(r"^(\s*(\w+)\s*=\s*)(\.\.?/[^\s#]+)", base.read_text(), re.M):
-        text = text.replace(m.group(0), m.group(1) + os.path.relpath(_resolve(m.group(3), base), cdir), 1)
+        text = text.replace(
+            m.group(0),
+            m.group(1) + os.path.relpath(_resolve(m.group(3), base), cdir),
+            1,
+        )
     text = _set_keys(text, {"out_dir": ".", "threads": str(threads), **values})
     pipe = cdir / "pipeline.i"
     pipe.write_text(text)
     if not (cdir / "fracture.json").exists():
         with (cdir / "pipeline.log").open("w") as fh:
-            subprocess.run([sys.executable, str(PIPE), str(pipe), "all"], check=False, stdout=fh, stderr=subprocess.STDOUT)
+            subprocess.run(
+                [sys.executable, str(PIPE), str(pipe), "all"],
+                check=False,
+                stdout=fh,
+                stderr=subprocess.STDOUT,
+            )
     if not (cdir / "fracture.json").exists():
         return {"failed": True}
     return json.loads((cdir / "fracture.json").read_text())
@@ -87,17 +97,32 @@ def bisect(l0: float, cal: dict, base: Path, out_root: Path, log: list[dict]) ->
     lo, hi = math.log(float(cal["Gc_lo"])), math.log(float(cal["Gc_hi"]))
     target = float(cal.get("target_strain", 0.172))
     tol = float(cal.get("tolerance", 0.0008))
-    key = "fracture_strain_node" if str(cal.get("criterion", "node")) == "node" else "fracture_strain_element"
+    key = (
+        "fracture_strain_node"
+        if str(cal.get("criterion", "node")) == "node"
+        else "fracture_strain_element"
+    )
     best = None
     for it in range(int(cal.get("max_iter", 9))):
         gc = math.exp(0.5 * (lo + hi))
         cdir = out_root / f"l{l0:g}" / f"gc{gc:.6g}"
         t0 = time.time()
-        frac = run_case(base, cdir, {"l0": f"{l0:g}", "Gc": f"{gc:.6g}"}, int(cal.get("threads", 2)))
+        frac = run_case(
+            base, cdir, {"l0": f"{l0:g}", "Gc": f"{gc:.6g}"}, int(cal.get("threads", 2))
+        )
         fs = frac.get(key)
-        rec = {"l0": l0, "iteration": it, "Gc": gc, "fracture_strain": fs, "failed": bool(frac.get("failed")),
-               "mechanics_failed": int(frac.get("mechanics_failed") or 0), "final_max_damage": frac.get("final_max_damage"),
-               "steps_converged": frac.get("steps_converged"), "wall_s": time.time() - t0, "dir": str(cdir)}
+        rec = {
+            "l0": l0,
+            "iteration": it,
+            "Gc": gc,
+            "fracture_strain": fs,
+            "failed": bool(frac.get("failed")),
+            "mechanics_failed": int(frac.get("mechanics_failed") or 0),
+            "final_max_damage": frac.get("final_max_damage"),
+            "steps_converged": frac.get("steps_converged"),
+            "wall_s": time.time() - t0,
+            "dir": str(cdir),
+        }
         died = bool(frac.get("run_died"))
         rec["run_died"] = died
         stop = frac.get("final_strain")
@@ -105,29 +130,59 @@ def bisect(l0: float, cal: dict, base: Path, out_root: Path, log: list[dict]) ->
         if frac.get("failed"):
             undecided = "run failed and left no step history"
         elif died and fs is None and (stop is None or float(stop) < target - tol):
-            undecided = "run died at %.4f strain before the target without initiation" % float(stop or 0.0)
+            undecided = (
+                "run died at %.4f strain before the target without initiation"
+                % float(stop or 0.0)
+            )
         if undecided:
             # Neither direction follows from such a run: stop this length
             # scale's bisection and leave the bracket for the author.
             rec["note"] = undecided + ": bisection stopped"
             log.append(rec)
-            print(time.strftime("%H:%M:%S"), {k: (round(v, 5) if isinstance(v, float) else v) for k, v in rec.items() if k != "dir"}, flush=True)
+            print(
+                time.strftime("%H:%M:%S"),
+                {
+                    k: (round(v, 5) if isinstance(v, float) else v)
+                    for k, v in rec.items()
+                    if k != "dir"
+                },
+                flush=True,
+            )
             break
-        if fs is None and frac.get("mechanics_failed") and float(frac.get("final_max_damage") or 0.0) >= float(cal.get("failure_damage", 0.5)):
+        if (
+            fs is None
+            and frac.get("mechanics_failed")
+            and float(frac.get("final_max_damage") or 0.0)
+            >= float(cal.get("failure_damage", 0.5))
+        ):
             # The mechanics stopped converging on a heavily damaged plate before a
             # node reached the criterion: fracture was imminent at the stop strain,
             # so the run counts as initiated there (a lower bound on Gc).
             fs = float(frac["final_strain"])
-            rec_note = "mechanics failed at max damage %.2f: counted as fracture at the stop strain" % float(frac["final_max_damage"])
+            rec_note = (
+                "mechanics failed at max damage %.2f: counted as fracture at the stop strain"
+                % float(frac["final_max_damage"])
+            )
         else:
             rec_note = ""
         if died:
             rec_note = (rec_note + "; " if rec_note else "") + (
-                "run died after initiation" if fs is not None else "run died past the target without initiation")
+                "run died after initiation"
+                if fs is not None
+                else "run died past the target without initiation"
+            )
         rec["fracture_strain"] = fs
         rec["note"] = rec_note
         log.append(rec)
-        print(time.strftime("%H:%M:%S"), {k: (round(v, 5) if isinstance(v, float) else v) for k, v in rec.items() if k != "dir"}, flush=True)
+        print(
+            time.strftime("%H:%M:%S"),
+            {
+                k: (round(v, 5) if isinstance(v, float) else v)
+                for k, v in rec.items()
+                if k != "dir"
+            },
+            flush=True,
+        )
         if fs is None:
             hi = math.log(gc)  # never initiated: Gc too high
             continue
@@ -139,7 +194,14 @@ def bisect(l0: float, cal: dict, base: Path, out_root: Path, log: list[dict]) ->
             lo = math.log(gc)
         else:
             hi = math.log(gc)
-    return {"l0": l0, **({k: best[k] for k in ("Gc", "fracture_strain", "dir")} if best else {"Gc": None})}
+    return {
+        "l0": l0,
+        **(
+            {k: best[k] for k in ("Gc", "fracture_strain", "dir")}
+            if best
+            else {"Gc": None}
+        ),
+    }
 
 
 def main(argv):
@@ -153,7 +215,9 @@ def main(argv):
     out_root.mkdir(parents=True, exist_ok=True)
     log: list[dict] = []
     with ThreadPoolExecutor(max_workers=int(cal.get("concurrent", 4))) as ex:
-        results = list(ex.map(lambda l0: bisect(l0, cal, base, out_root, log), _levels(cal["l0"])))
+        results = list(
+            ex.map(lambda l0: bisect(l0, cal, base, out_root, log), _levels(cal["l0"]))
+        )
     with (out_root / "calibration.csv").open("w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(log[0]))
         w.writeheader()

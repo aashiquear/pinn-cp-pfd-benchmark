@@ -59,17 +59,43 @@ def quaternions(euler: np.ndarray) -> np.ndarray:
     p1, p, p2 = euler[..., 0], euler[..., 1], euler[..., 2]
     c, s = np.cos(0.5 * p), np.sin(0.5 * p)
     plus, minus = 0.5 * (p1 + p2), 0.5 * (p1 - p2)
-    return np.stack([c * np.cos(plus), s * np.cos(minus), s * np.sin(minus), c * np.sin(plus)], axis=-1).astype(np.float32)
+    return np.stack(
+        [c * np.cos(plus), s * np.cos(minus), s * np.sin(minus), c * np.sin(plus)],
+        axis=-1,
+    ).astype(np.float32)
 
 
 def disorientation_cos_half(q1: np.ndarray, q2: np.ndarray) -> np.ndarray:
     """cos(theta / 2) of the cubic disorientation between two quaternion arrays."""
-    w = q1[..., 0] * q2[..., 0] + q1[..., 1] * q2[..., 1] + q1[..., 2] * q2[..., 2] + q1[..., 3] * q2[..., 3]
-    x = q1[..., 0] * q2[..., 1] - q1[..., 1] * q2[..., 0] - q1[..., 2] * q2[..., 3] + q1[..., 3] * q2[..., 2]
-    y = q1[..., 0] * q2[..., 2] + q1[..., 1] * q2[..., 3] - q1[..., 2] * q2[..., 0] - q1[..., 3] * q2[..., 1]
-    z = q1[..., 0] * q2[..., 3] - q1[..., 1] * q2[..., 2] + q1[..., 2] * q2[..., 1] - q1[..., 3] * q2[..., 0]
+    w = (
+        q1[..., 0] * q2[..., 0]
+        + q1[..., 1] * q2[..., 1]
+        + q1[..., 2] * q2[..., 2]
+        + q1[..., 3] * q2[..., 3]
+    )
+    x = (
+        q1[..., 0] * q2[..., 1]
+        - q1[..., 1] * q2[..., 0]
+        - q1[..., 2] * q2[..., 3]
+        + q1[..., 3] * q2[..., 2]
+    )
+    y = (
+        q1[..., 0] * q2[..., 2]
+        + q1[..., 1] * q2[..., 3]
+        - q1[..., 2] * q2[..., 0]
+        - q1[..., 3] * q2[..., 1]
+    )
+    z = (
+        q1[..., 0] * q2[..., 3]
+        - q1[..., 1] * q2[..., 2]
+        + q1[..., 2] * q2[..., 1]
+        - q1[..., 3] * q2[..., 0]
+    )
     a = np.sort(np.abs(np.stack([w, x, y, z], axis=-1)), axis=-1)  # ascending
-    return np.maximum(a[..., 3], np.maximum((a[..., 3] + a[..., 2]) / np.sqrt(2.0), 0.5 * a.sum(axis=-1)))
+    return np.maximum(
+        a[..., 3],
+        np.maximum((a[..., 3] + a[..., 2]) / np.sqrt(2.0), 0.5 * a.sum(axis=-1)),
+    )
 
 
 def reduce(source: Path, step: int) -> dict[str, float]:
@@ -98,13 +124,18 @@ def reduce(source: Path, step: int) -> dict[str, float]:
         # pair of neighbours at 15 degrees or more (or the edge of the sample)
         step_up = np.zeros(shape, dtype=np.int32)
         step_up[lead_t] = ~same
-        crossing[axis] = np.where(sample, np.cumsum(step_up, axis=axis, dtype=np.int32), -1)
+        crossing[axis] = np.where(
+            sample, np.cumsum(step_up, axis=axis, dtype=np.int32), -1
+        )
         del step_up
         rows.append(index[lag_t][same])
         cols.append(index[lead_t][same])
     rows_all, cols_all = np.concatenate(rows), np.concatenate(cols)
     del rows, cols
-    graph = coo_matrix((np.ones(rows_all.size, dtype=np.int8), (rows_all, cols_all)), shape=(sample.size, sample.size)).tocsr()
+    graph = coo_matrix(
+        (np.ones(rows_all.size, dtype=np.int8), (rows_all, cols_all)),
+        shape=(sample.size, sample.size),
+    ).tocsr()
     del rows_all, cols_all
     _, label = connected_components(graph, directed=False)
     del graph
@@ -118,11 +149,17 @@ def reduce(source: Path, step: int) -> dict[str, float]:
     small[sample] = volume[grains[sample]] < MIN_VOLUME
     built = (z > 0.0)[:, None, None] & sample
     axes = [z, np.arange(shape[1]) * spacing[1], np.arange(shape[2]) * spacing[2]]
-    out: dict[str, float] = {"step": step, "voxel_um": spacing[1], "voxel_z_um": spacing[0]}
+    out: dict[str, float] = {
+        "step": step,
+        "voxel_um": spacing[1],
+        "voxel_z_um": spacing[0],
+    }
     for name, axis in (("x", 2), ("y", 1), ("bd", 0)):
         # the measure of the model: a run ends where the orientation changes by 15 degrees
         # or more along the line; only runs between two such boundaries count
-        complete = linear_intercept(crossing[axis], axes, axis, built, complete=True, skip=small)
+        complete = linear_intercept(
+            crossing[axis], axes, axis, built, complete=True, skip=small
+        )
         every = linear_intercept(np.where(small, -1, crossing[axis]), axes, axis, built)
         out[f"intercept_complete_{name}_um"] = complete["mean"]
         out[f"runs_complete_{name}"] = complete["intercepts"]
@@ -136,9 +173,12 @@ def reduce(source: Path, step: int) -> dict[str, float]:
     q = quats[kept].astype(float)
     w, x, y, zq = q[:, 0], q[:, 1], q[:, 2], q[:, 3]
     axis_in_crystal = np.stack(
-        [2 * (x * zq - w * y), 2 * (y * zq + w * x), w * w - x * x - y * y + zq * zq], axis=1
+        [2 * (x * zq - w * y), 2 * (y * zq + w * x), w * w - x * x - y * y + zq * zq],
+        axis=1,
     )
-    reduced = np.sort(np.abs(axis_in_crystal), axis=1)  # the direction in the standard triangle
+    reduced = np.sort(
+        np.abs(axis_in_crystal), axis=1
+    )  # the direction in the standard triangle
     out["fibre_100"] = float(np.mean(reduced[:, 2] >= np.cos(np.radians(15.0))))
     # The full-constraint Taylor factor for tension along an axis depends on the crystal
     # direction of the axis only: tabulate it over the triangle and look it up
@@ -146,9 +186,21 @@ def reduce(source: Path, step: int) -> dict[str, float]:
 
     n = 6000
     k = np.arange(n) + 0.5
-    polar, azimuth = np.arccos(1.0 - k / n), np.pi * (1.0 + 5.0**0.5) * k  # upper half sphere
+    polar, azimuth = (
+        np.arccos(1.0 - k / n),
+        np.pi * (1.0 + 5.0**0.5) * k,
+    )  # upper half sphere
     table = np.sort(
-        np.abs(np.stack([np.sin(polar) * np.cos(azimuth), np.sin(polar) * np.sin(azimuth), np.cos(polar)], axis=1)),
+        np.abs(
+            np.stack(
+                [
+                    np.sin(polar) * np.cos(azimuth),
+                    np.sin(polar) * np.sin(azimuth),
+                    np.cos(polar),
+                ],
+                axis=1,
+            )
+        ),
         axis=1,
     )
     identity = np.eye(3)[None]
@@ -160,7 +212,9 @@ def reduce(source: Path, step: int) -> dict[str, float]:
     built_volume = np.bincount(ids, minlength=volume.size) * voxel
     chosen = np.nonzero(built_volume > 0.0)[0]
     out["grains"] = float(chosen.size)
-    out["grain_equivalent_diameter_median_um"] = float(np.median((6.0 * volume[chosen] / np.pi) ** (1.0 / 3.0)))
+    out["grain_equivalent_diameter_median_um"] = float(
+        np.median((6.0 * volume[chosen] / np.pi) ** (1.0 / 3.0))
+    )
     out["largest_grain_volume_share"] = float(built_volume.max() / built_volume.sum())
     out["built_volume_mm3"] = float(built.sum() * voxel * 1.0e-9)
     out["small_grain_volume_share"] = float((built & small).sum() / built.sum())
@@ -179,7 +233,11 @@ def main() -> None:
     rows = []
     for step in steps:
         row = reduce(root / VOLUME, step)
-        d = (row["intercept_complete_x_um"] * row["intercept_complete_y_um"] * row["intercept_complete_bd_um"]) ** (1.0 / 3.0)
+        d = (
+            row["intercept_complete_x_um"]
+            * row["intercept_complete_y_um"]
+            * row["intercept_complete_bd_um"]
+        ) ** (1.0 / 3.0)
         row["d_complete_um"] = d
         rows.append(row)
         print({k: (round(v, 4) if isinstance(v, float) else v) for k, v in row.items()})
@@ -195,7 +253,12 @@ def main() -> None:
             writer = csv.DictWriter(fh, fieldnames=list(rows[0]))
             writer.writeheader()
             for row in rows:
-                writer.writerow({k: (f"{v:.5g}" if isinstance(v, float) else v) for k, v in row.items()})
+                writer.writerow(
+                    {
+                        k: (f"{v:.5g}" if isinstance(v, float) else v)
+                        for k, v in row.items()
+                    }
+                )
         print("wrote", path.relative_to(REPO))
 
 

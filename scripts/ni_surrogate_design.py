@@ -26,6 +26,7 @@ specimens are not in the design: they are the held-out test of the surrogate.
 
 Usage: ni_surrogate_design.py DESIGN.i
 """
+
 from __future__ import annotations
 
 import csv
@@ -84,23 +85,74 @@ def main(argv):
         tmean = tm0 + (tm1 - tm0) * u[i, 3]
         taper = tp0 + (tp1 - tp0) * u[i, 4]
         t = [tmean + taper * (k - 3) / 4.0 for k in range(1, 6)]
-        rows.append({"specimen": f"S{i + 1:02d}", "phi1_deg": round(phi1, 2), "Phi_deg": round(Phi, 2), "phi2_deg": round(phi2, 2),
-                     "t_mean_mm": round(tmean, 4), "t_taper_mm": round(taper, 4), **{f"t{k + 1}_mm": round(t[k], 4) for k in range(5)}})
+        rows.append(
+            {
+                "specimen": f"S{i + 1:02d}",
+                "phi1_deg": round(phi1, 2),
+                "Phi_deg": round(Phi, 2),
+                "phi2_deg": round(phi2, 2),
+                "t_mean_mm": round(tmean, 4),
+                "t_taper_mm": round(taper, 4),
+                **{f"t{k + 1}_mm": round(t[k], 4) for k in range(5)},
+            }
+        )
     with (out / "design.csv").open("w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
+        w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
     with (out / "orientations.csv").open("w", newline="") as fh:
-        fh.write("# Synthetic single-crystal orientations of the surrogate design (scripts/ni_surrogate_design.py),\n# Bunge Euler angles (deg), uniform over the rotation group; format of data/extracted/ni_table1_orientations.csv.\n")
-        w = csv.DictWriter(fh, fieldnames=["group", "phi1_deg", "Phi_deg", "phi2_deg", "max_schmid"]); w.writeheader()
-        w.writerows({"group": r["specimen"], "phi1_deg": r["phi1_deg"], "Phi_deg": r["Phi_deg"], "phi2_deg": r["phi2_deg"], "max_schmid": ""} for r in rows)
+        fh.write(
+            "# Synthetic single-crystal orientations of the surrogate design (scripts/ni_surrogate_design.py),\n# Bunge Euler angles (deg), uniform over the rotation group; format of data/extracted/ni_table1_orientations.csv.\n"
+        )
+        w = csv.DictWriter(
+            fh, fieldnames=["group", "phi1_deg", "Phi_deg", "phi2_deg", "max_schmid"]
+        )
+        w.writeheader()
+        w.writerows(
+            {
+                "group": r["specimen"],
+                "phi1_deg": r["phi1_deg"],
+                "Phi_deg": r["Phi_deg"],
+                "phi2_deg": r["phi2_deg"],
+                "max_schmid": "",
+            }
+            for r in rows
+        )
     with (out / "thickness.csv").open("w", newline="") as fh:
-        fh.write("# Synthetic gage thickness profiles of the surrogate design (mean + linear taper over the five\n# stations); format of data/extracted/ni_table2_thickness.csv.\n")
-        w = csv.DictWriter(fh, fieldnames=["specimen", "group", "variant", "t1_mm", "t2_mm", "t3_mm", "t4_mm", "t5_mm"]); w.writeheader()
-        w.writerows({"specimen": r["specimen"], "group": r["specimen"], "variant": "lhs", **{f"t{k}_mm": r[f"t{k}_mm"] for k in range(1, 6)}} for r in rows)
+        fh.write(
+            "# Synthetic gage thickness profiles of the surrogate design (mean + linear taper over the five\n# stations); format of data/extracted/ni_table2_thickness.csv.\n"
+        )
+        w = csv.DictWriter(
+            fh,
+            fieldnames=[
+                "specimen",
+                "group",
+                "variant",
+                "t1_mm",
+                "t2_mm",
+                "t3_mm",
+                "t4_mm",
+                "t5_mm",
+            ],
+        )
+        w.writeheader()
+        w.writerows(
+            {
+                "specimen": r["specimen"],
+                "group": r["specimen"],
+                "variant": "lhs",
+                **{f"t{k}_mm": r[f"t{k}_mm"] for k in range(1, 6)},
+            }
+            for r in rows
+        )
+
     # mesh deck: the real mesh deck with the thickness table and the output root replaced; every
     # path relative to the written deck, so the design travels to the compute host unchanged
     def rel(path: Path) -> str:
         r = os.path.relpath(path, out)
-        return r if r.startswith(".") else "./" + r   # scripts/ni_study.py re-bases "./" and "../" values
+        return (
+            r if r.startswith(".") else "./" + r
+        )  # scripts/ni_study.py re-bases "./" and "../" values
 
     mesh_src = _resolve(_str(d["mesh_deck"]), deck)
     mt = mesh_src.read_text().split("\n")
@@ -119,25 +171,44 @@ def main(argv):
         elif k in ("planform",):
             ln = f"  {k:<15} = {rel(_resolve(ln.split('=', 1)[1].split('#')[0].strip(), mesh_src))}"
         keep.append(ln)
-    (out / "mesh.i").write_text("# Meshes of the surrogate design's synthetic specimens (written by scripts/ni_surrogate_design.py).\n" + "\n".join(keep).strip() + "\n")
+    (out / "mesh.i").write_text(
+        "# Meshes of the surrogate design's synthetic specimens (written by scripts/ni_surrogate_design.py).\n"
+        + "\n".join(keep).strip()
+        + "\n"
+    )
     # study deck for the FE runs
     base = _resolve(_str(d["study_base"]), deck)
-    cases = "".join(f"  [./{r['specimen']}]\n    group        = {r['specimen']}\n    specimen     = {r['specimen']}\n    orientations = {rel(out / 'orientations.csv')}\n"
-                    f"    thickness    = {rel(out / 'thickness.csv')}\n    mesh         = {rel(mesh_dir / r['specimen'] / 'mesh.e')}\n  []\n" for r in rows)
-    (out / "study.i").write_text(f"""# FE runs of the surrogate design's {n} synthetic specimens (written by scripts/ni_surrogate_design.py;
+    cases = "".join(
+        f"  [./{r['specimen']}]\n    group        = {r['specimen']}\n    specimen     = {r['specimen']}\n    orientations = {rel(out / 'orientations.csv')}\n"
+        f"    thickness    = {rel(out / 'thickness.csv')}\n    mesh         = {rel(mesh_dir / r['specimen'] / 'mesh.e')}\n  []\n"
+        for r in rows
+    )
+    (
+        out / "study.i"
+    ).write_text(f"""# FE runs of the surrogate design's {n} synthetic specimens (written by scripts/ni_surrogate_design.py;
 # author 2026-10-25): the carried CP+PFD set of the base deck, one case per sample. Driver scripts/ni_study.py.
 [Study]
   base         = {rel(base)}
-  out_root     = {rel(out / 'runs')}
-  concurrent   = {int(d.get('concurrent', 6))}
+  out_root     = {rel(out / "runs")}
+  concurrent   = {int(d.get("concurrent", 6))}
   include_base = false
 []
 [Cases]
 {cases}[]
 """)
-    print(f"wrote {n} samples under {out}: design.csv, orientations.csv, thickness.csv, mesh.i, study.i")
+    print(
+        f"wrote {n} samples under {out}: design.csv, orientations.csv, thickness.csv, mesh.i, study.i"
+    )
     t = np.array([[r[f"t{k}_mm"] for k in range(1, 6)] for r in rows])
-    print("thickness range %.3f-%.3f mm; Phi range %.0f-%.0f deg" % (t.min(), t.max(), min(r["Phi_deg"] for r in rows), max(r["Phi_deg"] for r in rows)))
+    print(
+        "thickness range %.3f-%.3f mm; Phi range %.0f-%.0f deg"
+        % (
+            t.min(),
+            t.max(),
+            min(r["Phi_deg"] for r in rows),
+            max(r["Phi_deg"] for r in rows),
+        )
+    )
     return 0
 
 

@@ -34,6 +34,7 @@ Usage:
 The deck (decks/crystallization/reference/*.i) names the material, the functions and the
 undercoolings; the script writes CSV tables (and the radial profiles) to its out_dir.
 """
+
 from __future__ import annotations
 
 import csv
@@ -54,7 +55,10 @@ K_B = 1.380649e-23  # J/K (exact, SI 2019)
 # ---------------------------------------------------------------------------------------
 WELLS = {
     # standard PF, GL bcc, dynamic tanh: quartic
-    "quartic": (lambda u: 0.25 * u**2 * (1 - u) ** 2, lambda u: 0.5 * u * (1 - u) * (1 - 2 * u)),
+    "quartic": (
+        lambda u: 0.25 * u**2 * (1 - u) ** 2,
+        lambda u: 0.5 * u * (1 - u) * (1 - 2 * u),
+    ),
     # GL fcc: g = phi^2 (1 - phi^2)^2 / 6
     "gl_fcc": (
         lambda u: u**2 * (1 - u**2) ** 2 / 6.0,
@@ -62,7 +66,10 @@ WELLS = {
     ),
 }
 INTERPOLATIONS = {
-    "standard": (lambda u: u**3 * (10 - 15 * u + 6 * u**2), lambda u: 30 * u**2 * (1 - u) ** 2),
+    "standard": (
+        lambda u: u**3 * (10 - 15 * u + 6 * u**2),
+        lambda u: 30 * u**2 * (1 - u) ** 2,
+    ),
     "gl_bcc": (lambda u: u**3 * (4 - 3 * u), lambda u: 12 * u**2 * (1 - u)),
     "gl_fcc": (lambda u: u**4 * (3 - 2 * u**2), lambda u: 12 * u**3 * (1 - u**2)),
     "tanh": (lambda u: u**2 * (3 - 2 * u), lambda u: 6 * u * (1 - u)),
@@ -87,7 +94,9 @@ class Model:
 def well_integrals(well: str) -> tuple[float, float]:
     """I_g = int_0^1 sqrt(g), J_g = int_0.1^0.9 dphi / sqrt(g)."""
     g = WELLS[well][0]
-    i_g = quad(lambda u: math.sqrt(max(g(u), 0.0)), 0.0, 1.0, epsabs=1e-13, epsrel=1e-13)[0]
+    i_g = quad(
+        lambda u: math.sqrt(max(g(u), 0.0)), 0.0, 1.0, epsabs=1e-13, epsrel=1e-13
+    )[0]
     j_g = quad(lambda u: 1.0 / math.sqrt(g(u)), 0.1, 0.9, epsabs=1e-13, epsrel=1e-13)[0]
     return i_g, j_g
 
@@ -99,8 +108,12 @@ def calibrate(gamma: float, d1090: float, well: str, interp: str) -> Model:
     eps^2 = gamma d / (I_g J_g),  w = gamma J_g / (2 d I_g).
     """
     i_g, j_g = well_integrals(well)
-    return Model(eps2=gamma * d1090 / (i_g * j_g), w=gamma * j_g / (2.0 * d1090 * i_g),
-                 well=well, interp=interp)
+    return Model(
+        eps2=gamma * d1090 / (i_g * j_g),
+        w=gamma * j_g / (2.0 * d1090 * i_g),
+        well=well,
+        interp=interp,
+    )
 
 
 # ---------------------------------------------------------------------------------------
@@ -128,12 +141,26 @@ def _shoot(phi0: float, big_d: float, well: str, interp: str, dim: int, r_max: f
 
     over.terminal = True
     over.direction = -1.0
-    return solve_ivp(rhs, (0.0, r_max), [phi0, 0.0], events=(under, over), method="DOP853",
-                     rtol=1e-11, atol=1e-13, dense_output=True, first_step=1e-6)
+    return solve_ivp(
+        rhs,
+        (0.0, r_max),
+        [phi0, 0.0],
+        events=(under, over),
+        method="DOP853",
+        rtol=1e-11,
+        atol=1e-13,
+        dense_output=True,
+        first_step=1e-6,
+    )
 
 
-def critical_nucleus(big_d: float, well: str = "quartic", interp: str = "standard", dim: int = 3,
-                     n_out: int = 4001):
+def critical_nucleus(
+    big_d: float,
+    well: str = "quartic",
+    interp: str = "standard",
+    dim: int = 3,
+    n_out: int = 4001,
+):
     """Scaled critical nucleus for D = Delta_f / w < 0.
 
     Returns r (in delta_s), phi(r), the scaled barrier W* / (S_dim delta_s^dim w) and the
@@ -151,7 +178,9 @@ def critical_nucleus(big_d: float, well: str = "quartic", interp: str = "standar
     # upper bracket: the solid minimum of g + D p (may sit slightly off 1 for some p)
     hi = us[np.argmin(e)]
     hi = hi - 1e-15 if hi < 1.0 else 1.0 - 1e-16
-    r_cnt = (dim - 1) * well_integrals(well)[0] * 2.0 / abs(big_d)  # 2 gamma / |Delta f| scaled
+    r_cnt = (
+        (dim - 1) * well_integrals(well)[0] * 2.0 / abs(big_d)
+    )  # 2 gamma / |Delta f| scaled
     r_max = max(60.0, 6.0 * r_cnt)
     sol = None
     for _ in range(200):
@@ -244,17 +273,32 @@ def nickel_tables(deck: dict, out_dir: Path) -> None:
                 else:
                     w_cnt = math.pi * gamma_t**2 / abs(delta_f)  # per unit length
                 kt = K_B * temp
-                rows.append({
-                    "well": well, "interpolation": interp, "temperature_scaling": scaling,
-                    "dim": dim, "reduced_undercooling": x, "T_K": temp,
-                    "delta_f_J_m3": delta_f, "w_J_m3": w_t, "eps2_J_m": eps2_t,
-                    "delta_s_m": model.delta_s, "D": big_d, "phi_center": phi0,
-                    "W_star_J": w_star, "W_star_over_kT": w_star / kt,
-                    "R_equimolar_m": r_e, "W_cnt_J": w_cnt, "W_cnt_over_kT": w_cnt / kt,
-                    "R_cnt_m": r_cnt,
-                })
+                rows.append(
+                    {
+                        "well": well,
+                        "interpolation": interp,
+                        "temperature_scaling": scaling,
+                        "dim": dim,
+                        "reduced_undercooling": x,
+                        "T_K": temp,
+                        "delta_f_J_m3": delta_f,
+                        "w_J_m3": w_t,
+                        "eps2_J_m": eps2_t,
+                        "delta_s_m": model.delta_s,
+                        "D": big_d,
+                        "phi_center": phi0,
+                        "W_star_J": w_star,
+                        "W_star_over_kT": w_star / kt,
+                        "R_equimolar_m": r_e,
+                        "W_cnt_J": w_cnt,
+                        "W_cnt_over_kT": w_cnt / kt,
+                        "R_cnt_m": r_cnt,
+                    }
+                )
                 profiles[f"{well}:{interp}:{scaling}:{x:g}"] = {
-                    "r_m": (r[::20] * model.delta_s).tolist(), "phi": u[::20].tolist()}
+                    "r_m": (r[::20] * model.delta_s).tolist(),
+                    "phi": u[::20].tolist(),
+                }
     with (out_dir / "nucleus_table.csv").open("w", newline="") as fh:
         wr = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
         wr.writeheader()
@@ -262,18 +306,23 @@ def nickel_tables(deck: dict, out_dir: Path) -> None:
     (out_dir / "nucleus_profiles.json").write_text(json.dumps(profiles))
     base = calibrate(gamma_eq, d1090, "quartic", "standard")
     summary = {
-        "eps2_J_per_m": base.eps2, "w_J_per_m3": base.w, "delta_s_m": base.delta_s,
+        "eps2_J_per_m": base.eps2,
+        "w_J_per_m3": base.w,
+        "delta_s_m": base.delta_s,
         "gamma_check_J_per_m2": math.sqrt(base.eps2) / 6.0 * math.sqrt(base.w / 2.0),
         "d_10_90_check_m": 2.0 * math.log(9.0) * base.delta_s,
-        "H_f_over_v_m_J_per_m3": h_f / v_m, "v_m_m3_per_mol": v_m,
+        "H_f_over_v_m_J_per_m3": h_f / v_m,
+        "v_m_m3_per_mol": v_m,
     }
     (out_dir / "model_parameters.json").write_text(json.dumps(summary, indent=2))
     print(json.dumps(summary, indent=2))
     for row in rows:
-        print(f"{row['well']:8s} {row['interpolation']:9s} {row['temperature_scaling']:12s} "
-              f"x={row['reduced_undercooling']:.3f} W*/kT={row['W_star_over_kT']:8.2f} "
-              f"CNT={row['W_cnt_over_kT']:8.2f} R_e={row['R_equimolar_m'] * 1e10:6.2f} A "
-              f"phi0={row['phi_center']:.6f}")
+        print(
+            f"{row['well']:8s} {row['interpolation']:9s} {row['temperature_scaling']:12s} "
+            f"x={row['reduced_undercooling']:.3f} W*/kT={row['W_star_over_kT']:8.2f} "
+            f"CNT={row['W_cnt_over_kT']:8.2f} R_e={row['R_equimolar_m'] * 1e10:6.2f} A "
+            f"phi0={row['phi_center']:.6f}"
+        )
 
 
 # ---------------------------------------------------------------------------------------
@@ -290,7 +339,9 @@ def front_speed(big_d: float, well: str = "quartic", interp: str = "standard") -
     dg = WELLS[well][1]
     dp = INTERPOLATIONS[interp][1]
     h = 1e-6
-    s1 = 2.0 * ((dg(1.0) - dg(1.0 - h)) / h + big_d * (dp(1.0) - dp(1.0 - h)) / h)  # S'(1)
+    s1 = 2.0 * (
+        (dg(1.0) - dg(1.0 - h)) / h + big_d * (dp(1.0) - dp(1.0 - h)) / h
+    )  # S'(1)
 
     def outcome(c: float) -> int:
         lam = 0.5 * (-c + math.sqrt(c * c + 4.0 * s1))
@@ -310,8 +361,15 @@ def front_speed(big_d: float, well: str = "quartic", interp: str = "standard") -
 
         turn.terminal = True
         turn.direction = 1.0
-        sol = solve_ivp(rhs, (0.0, 400.0), [1.0 - a, -a * lam], events=(cross, turn),
-                        method="DOP853", rtol=1e-11, atol=1e-14)
+        sol = solve_ivp(
+            rhs,
+            (0.0, 400.0),
+            [1.0 - a, -a * lam],
+            events=(cross, turn),
+            method="DOP853",
+            rtol=1e-11,
+            atol=1e-14,
+        )
         return -1 if len(sol.t_events[0]) > 0 else 1  # -1: overshoot (c too small)
 
     lo, hi = 0.0, 5.0
@@ -333,16 +391,30 @@ def front_table(deck: dict, out_dir: Path) -> None:
     rows = []
     for x in (float(v) for v in study["reduced_undercoolings"].split()):
         for interp in study["interpolations"].split():
-            model = calibrate(float(mat["gamma_eq"]), float(mat["d_10_90"]), "quartic", interp)
+            model = calibrate(
+                float(mat["gamma_eq"]), float(mat["d_10_90"]), "quartic", interp
+            )
             ratio = 1.0 - x
             w_t = model.w * ratio
             delta_f = -float(mat["H_f"]) * x / v_m
             c = front_speed(delta_f / w_t, "quartic", interp)
             # nm per unit time for M = 1 in (nm, aJ, GPa) units
             v = c * model.delta_s * 1e9 * (w_t * 1e-9) / 2.0
-            closed = -6.0 * delta_f * 1e-9 * model.delta_s * 1e9 if interp == "tanh" else float("nan")
-            rows.append({"reduced_undercooling": x, "interpolation": interp, "D": delta_f / w_t,
-                         "c_scaled": c, "v_nm_per_time": v, "v_closed_form": closed})
+            closed = (
+                -6.0 * delta_f * 1e-9 * model.delta_s * 1e9
+                if interp == "tanh"
+                else float("nan")
+            )
+            rows.append(
+                {
+                    "reduced_undercooling": x,
+                    "interpolation": interp,
+                    "D": delta_f / w_t,
+                    "c_scaled": c,
+                    "v_nm_per_time": v,
+                    "v_closed_form": closed,
+                }
+            )
             print(f"x={x:.3f} {interp:9s} c={c:.8f} v={v:.6f} closed={closed:.6f}")
     with (out_dir / "front_table.csv").open("w", newline="") as fh:
         wr = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))

@@ -25,6 +25,7 @@ and 10-90 % thickness 5.410 sigma (`reported_text`), Eq. 10-11 of the paper.
 Usage: python3 scripts/cryst_hard_sphere_reference.py            (prints and writes the table)
 Writes results/crystallization/hard_sphere/reference.csv and reference_profiles.npz.
 """
+
 from __future__ import annotations
 
 import csv
@@ -43,21 +44,37 @@ GAMMA, D1090 = 0.6133, 5.410
 
 def z_fluid(y):
     return (1 + y + y**2 - 0.67825 * y**3 - y**4 - 0.5 * y**5 - 1.7 * y**6) / (
-        1 - 3 * y + 3 * y**2 - 1.04305 * y**3)
+        1 - 3 * y + 3 * y**2 - 1.04305 * y**3
+    )
 
 
 def z_solid(y):
     """Hall's polynomial fit for the fcc solid (his Eq. 13), beta = 4 (1 - phi/phi_cp)."""
     beta = 4.0 * (1.0 - y / ETA_CP)
-    return ((12.0 - 3.0 * beta) / beta + 2.557696 + 0.1253077 * beta + 0.1762393 * beta**2
-            - 1.053308 * beta**3 + 2.818621 * beta**4 - 2.921934 * beta**5 + 1.118413 * beta**6)
+    return (
+        (12.0 - 3.0 * beta) / beta
+        + 2.557696
+        + 0.1253077 * beta
+        + 0.1762393 * beta**2
+        - 1.053308 * beta**3
+        + 2.818621 * beta**4
+        - 2.921934 * beta**5
+        + 1.118413 * beta**6
+    )
 
 
 def z_solid_rational(y):
     """Hall's rational solid form (not the one the paper used; kept for the comparison)."""
     xi = ETA_CP - y
-    return (1 + y + y**2 - 0.67825 * y**3 - y**4 - 0.5 * y**5
-            - 6.028 * np.exp(xi * (7.9 - 3.9 * xi)) * y**6) / (1 - 3 * y + 3 * y**2 - 1.04305 * y**3)
+    return (
+        1
+        + y
+        + y**2
+        - 0.67825 * y**3
+        - y**4
+        - 0.5 * y**5
+        - 6.028 * np.exp(xi * (7.9 - 3.9 * xi)) * y**6
+    ) / (1 - 3 * y + 3 * y**2 - 1.04305 * y**3)
 
 
 class Bulk:
@@ -66,7 +83,9 @@ class Bulk:
     def __init__(self, z, lo: float, hi: float, n: int = 20001) -> None:
         self.phi = np.linspace(lo, hi, n)
         zz = z(self.phi)
-        a = cumulative_trapezoid(zz / self.phi, self.phi, initial=0.0)  # d rho/rho = d phi/phi
+        a = cumulative_trapezoid(
+            zz / self.phi, self.phi, initial=0.0
+        )  # d rho/rho = d phi/phi
         self._a = CubicSpline(self.phi, a)
         self._z = z
         self.shift = 0.0
@@ -92,7 +111,9 @@ SOL = Bulk(z_solid, 0.30, 0.70)
 # Coexistence: the liquid at the paper's 0.494; the solid at equal pressure (0.5466 with these
 # two equations of state; the paper prints 0.546), and the solid constant from equal chemical
 # potential there. Fixing mu at 0.546 instead leaves a pressure mismatch and gives W* = 22.
-PHI_S_COEX = float(brentq(lambda y: SOL.pressure(y) - LIQ.pressure(PHI_L_COEX), 0.50, 0.60))
+PHI_S_COEX = float(
+    brentq(lambda y: SOL.pressure(y) - LIQ.pressure(PHI_L_COEX), 0.50, 0.60)
+)
 SOL.shift = float(LIQ.mu(PHI_L_COEX) - SOL.mu(PHI_S_COEX))
 
 
@@ -134,7 +155,12 @@ class Slaved:
         m = np.linspace(0.0, 1.0, n)
         phi = slaved_phi(m, self.mu_inf)
         pm = p_fun(m)
-        excess = (1 - pm) * SOL.f(phi) + pm * LIQ.f(phi) - self.mu_inf * 6.0 * phi / np.pi + self.p_inf
+        excess = (
+            (1 - pm) * SOL.f(phi)
+            + pm * LIQ.f(phi)
+            - self.mu_inf * 6.0 * phi / np.pi
+            + self.p_inf
+        )
         self.phi = CubicSpline(m, phi)
         self.excess = CubicSpline(m, excess)
         self.force = CubicSpline(m, dp_fun(m) * (LIQ.f(phi) - SOL.f(phi)))
@@ -178,8 +204,15 @@ def nucleus(phi_inf: float, b: float, w: float, r_max: float = 80.0):
 
     def shoot(m0):
         f0, r0 = force(m0), 1e-3
-        return solve_ivp(rhs, [r0, r_max], [m0 + f0 * r0**2 / 6, f0 * r0 / 3], events=[over, back],
-                         rtol=1e-10, atol=1e-13, dense_output=True)
+        return solve_ivp(
+            rhs,
+            [r0, r_max],
+            [m0 + f0 * r0**2 / 6, f0 * r0 / 3],
+            events=[over, back],
+            rtol=1e-10,
+            atol=1e-13,
+            dense_output=True,
+        )
 
     lo, hi = 0.0, 0.995  # m(0): too small overshoots m = 1, too large turns back
     for _ in range(50):
@@ -201,7 +234,12 @@ def nucleus(phi_inf: float, b: float, w: float, r_max: float = 80.0):
 # Interface data of the paper (p. 3; `reported_text`): free energy in kT/sigma^2 and 10-90 %
 # thickness in sigma for three orientations, and their average, which the paper uses for the
 # headline barrier.
-INTERFACES = {"average": (0.6133, 5.410), "111": (0.58, 5.94), "110": (0.64, 4.75), "100": (0.62, 5.54)}
+INTERFACES = {
+    "average": (0.6133, 5.410),
+    "111": (0.58, 5.94),
+    "110": (0.64, 4.75),
+    "100": (0.62, 5.54),
+}
 VOLUME_FRACTIONS = (0.5207, 0.5240, 0.5277, 0.5310, 0.5343, 0.5400, 0.5500)
 
 
@@ -209,36 +247,73 @@ def main() -> None:
     global GAMMA, D1090
     out = ROOT / "results/crystallization/hard_sphere"
     out.mkdir(parents=True, exist_ok=True)
-    print(f"coexistence: phi_L {PHI_L_COEX}, phi_S {PHI_S_COEX:.4f}, pressure {LIQ.pressure(PHI_L_COEX):.3f} "
-          "(paper: 0.494, 0.546, 11.81)")
+    print(
+        f"coexistence: phi_L {PHI_L_COEX}, phi_S {PHI_S_COEX:.4f}, pressure {LIQ.pressure(PHI_L_COEX):.3f} "
+        "(paper: 0.494, 0.546, 11.81)"
+    )
     rows, profiles = [], {}
     for interface, (GAMMA, D1090) in INTERFACES.items():
         b, w = calibrate()
-        print(f"interface {interface}: gamma {GAMMA}, d10-90 {D1090} -> b = {b:.5f} kT/sigma, w = {w:.5f} kT/sigma^3")
+        print(
+            f"interface {interface}: gamma {GAMMA}, d10-90 {D1090} -> b = {b:.5f} kT/sigma, w = {w:.5f} kT/sigma^3"
+        )
         profiles[f"b_{interface}"], profiles[f"w_{interface}"] = b, w
         for phi_inf in VOLUME_FRACTIONS:
             mu_inf, p_inf = float(LIQ.mu(phi_inf)), float(LIQ.pressure(phi_inf))
             grid = np.linspace(0.45, 0.69, 4001)
             gain = LIQ.f(phi_inf) + mu_inf * 6 / np.pi * (grid - phi_inf) - SOL.f(grid)
-            d_omega = float(gain.max())  # driving force per volume of the classical droplet
+            d_omega = float(
+                gain.max()
+            )  # driving force per volume of the classical droplet
             w_star, r, m, phi = nucleus(phi_inf, b, w)
-            rows.append({"interface": interface, "gamma": GAMMA, "d1090": D1090, "b": b, "w": w,
-                         "phi_inf": phi_inf, "mu_inf": mu_inf, "pressure_inf": p_inf, "driving_force": d_omega,
-                         "W_cnt": 16 * np.pi / 3 * GAMMA**3 / d_omega**2, "W_pft": w_star,
-                         "m_center": float(m[0]), "phi_center": float(phi[0]),
-                         "phi_solid_equal_mu": float(slaved_phi(0.0, mu_inf)[0]),
-                         "phi_solid_equal_pressure": float(brentq(lambda y: SOL.pressure(y) - p_inf, 0.5, 0.69))})
+            rows.append(
+                {
+                    "interface": interface,
+                    "gamma": GAMMA,
+                    "d1090": D1090,
+                    "b": b,
+                    "w": w,
+                    "phi_inf": phi_inf,
+                    "mu_inf": mu_inf,
+                    "pressure_inf": p_inf,
+                    "driving_force": d_omega,
+                    "W_cnt": 16 * np.pi / 3 * GAMMA**3 / d_omega**2,
+                    "W_pft": w_star,
+                    "m_center": float(m[0]),
+                    "phi_center": float(phi[0]),
+                    "phi_solid_equal_mu": float(slaved_phi(0.0, mu_inf)[0]),
+                    "phi_solid_equal_pressure": float(
+                        brentq(lambda y: SOL.pressure(y) - p_inf, 0.5, 0.69)
+                    ),
+                }
+            )
             profiles[f"{interface}_{phi_inf:.4f}"] = np.vstack([r, m, phi])
-            print("  " + " ".join(f"{k}={v:.5g}" for k, v in rows[-1].items() if k in
-                                  ("phi_inf", "driving_force", "W_cnt", "W_pft", "m_center", "phi_center",
-                                   "phi_solid_equal_pressure")))
+            print(
+                "  "
+                + " ".join(
+                    f"{k}={v:.5g}"
+                    for k, v in rows[-1].items()
+                    if k
+                    in (
+                        "phi_inf",
+                        "driving_force",
+                        "W_cnt",
+                        "W_pft",
+                        "m_center",
+                        "phi_center",
+                        "phi_solid_equal_pressure",
+                    )
+                )
+            )
     with (out / "reference.csv").open("w", newline="") as fh:
         wr = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
         wr.writeheader()
         wr.writerows(rows)
     np.savez(out / "reference_profiles.npz", **profiles)
-    print("paper: W*/kT = 40.63 at phi_inf = 0.5207 (average interface); "
-          "phi_S = 0.5796, 0.5875, 0.5948 at 0.5207, 0.5277, 0.5343")
+    print(
+        "paper: W*/kT = 40.63 at phi_inf = 0.5207 (average interface); "
+        "phi_S = 0.5796, 0.5875, 0.5948 at 0.5207, 0.5277, 0.5343"
+    )
 
 
 if __name__ == "__main__":

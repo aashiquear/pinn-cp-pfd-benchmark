@@ -18,6 +18,7 @@ Usage: python3 scripts/cryst_binary_reference.py <deck.i>
 The deck gives grid, steps, supersaturation, anisotropy, seed and output cadence; the script
 writes <out_dir>/frames.npz (phi and c at the saved steps) and history.csv.
 """
+
 from __future__ import annotations
 
 import csv
@@ -108,10 +109,20 @@ def run(deck: dict, out_dir: Path) -> None:
         return (np.roll(a, -1, 0) - np.roll(a, 1, 0)) / (2 * dx)
 
     def lap(a):
-        return (np.roll(a, 1, 0) + np.roll(a, -1, 0) + np.roll(a, 1, 1) + np.roll(a, -1, 1) - 4 * a) / dx**2
+        return (
+            np.roll(a, 1, 0)
+            + np.roll(a, -1, 0)
+            + np.roll(a, 1, 1)
+            + np.roll(a, -1, 1)
+            - 4 * a
+        ) / dx**2
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    frames_phi, frames_c, frame_steps = [phi.astype(np.float32)], [c.astype(np.float32)], [0]
+    frames_phi, frames_c, frame_steps = (
+        [phi.astype(np.float32)],
+        [c.astype(np.float32)],
+        [0],
+    )
     rows = []
     t0 = time.time()
     for step in range(1, steps + 1):
@@ -132,35 +143,64 @@ def run(deck: dict, out_dir: Path) -> None:
         q = k["q_f"] * p1(phi) + k["q_w"] * g1(phi)
         new_c = c.copy()
         for axis in (0, 1):
-            phi_n, c_n, q_n = np.roll(phi, -1, axis), np.roll(c, -1, axis), np.roll(q, -1, axis)
+            phi_n, c_n, q_n = (
+                np.roll(phi, -1, axis),
+                np.roll(c, -1, axis),
+                np.roll(q, -1, axis),
+            )
             lam = p0(0.5 * (phi + phi_n))
             cf = 0.5 * (c + c_n)
-            flux = lam * ((c_n - c) - cf * (1.0 - cf) * 0.5 * (q + q_n) * (phi_n - phi)) / dx
+            flux = (
+                lam
+                * ((c_n - c) - cf * (1.0 - cf) * 0.5 * (q + q_n) * (phi_n - phi))
+                / dx
+            )
             new_c += dt / dx * (flux - np.roll(flux, 1, axis))
         new_phi = phi + dt * rhs
         if noise_phi > 0.0:
-            new_phi += noise_phi * p0(np.clip(phi, 0, 1)) * rng.standard_normal(phi.shape)
+            new_phi += (
+                noise_phi * p0(np.clip(phi, 0, 1)) * rng.standard_normal(phi.shape)
+            )
         phi, c = new_phi, new_c
         if step % save_every == 0 or step == steps:
             solid = float(np.mean(1.0 - phi))
-            rows.append({"step": step, "t": step * dt, "solid_fraction": solid,
-                         "equivalent_radius_dx": float(np.sqrt(solid * n * n / np.pi)),
-                         "solute_drift": float(c.sum() / solute0 - 1.0),
-                         "phi_min": float(phi.min()), "phi_max": float(phi.max()),
-                         "c_min": float(c.min()), "c_max": float(c.max())})
+            rows.append(
+                {
+                    "step": step,
+                    "t": step * dt,
+                    "solid_fraction": solid,
+                    "equivalent_radius_dx": float(np.sqrt(solid * n * n / np.pi)),
+                    "solute_drift": float(c.sum() / solute0 - 1.0),
+                    "phi_min": float(phi.min()),
+                    "phi_max": float(phi.max()),
+                    "c_min": float(c.min()),
+                    "c_max": float(c.max()),
+                }
+            )
             frames_phi.append(phi.astype(np.float32))
             frames_c.append(c.astype(np.float32))
             frame_steps.append(step)
             if not np.isfinite(phi).all():
                 raise SystemExit(f"non-finite field at step {step}")
-    np.savez_compressed(out_dir / "frames.npz", phi=np.array(frames_phi), c=np.array(frames_c),
-                        steps=np.array(frame_steps), dx=dx, dt=dt, c_inf=c_inf, c_l=k["c_l"], c_s=k["c_s"])
+    np.savez_compressed(
+        out_dir / "frames.npz",
+        phi=np.array(frames_phi),
+        c=np.array(frames_c),
+        steps=np.array(frame_steps),
+        dx=dx,
+        dt=dt,
+        c_inf=c_inf,
+        c_l=k["c_l"],
+        c_s=k["c_s"],
+    )
     with (out_dir / "history.csv").open("w", newline="") as fh:
         wr = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
         wr.writeheader()
         wr.writerows(rows)
-    print(f"{steps} steps on {n}x{n} in {time.time() - t0:.0f} s; c_l {k['c_l']:.6f} c_s {k['c_s']:.6f} "
-          f"c_inf {c_inf:.6f}; last: {rows[-1]}")
+    print(
+        f"{steps} steps on {n}x{n} in {time.time() - t0:.0f} s; c_l {k['c_l']:.6f} c_s {k['c_s']:.6f} "
+        f"c_inf {c_inf:.6f}; last: {rows[-1]}"
+    )
 
 
 def main() -> None:

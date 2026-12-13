@@ -42,6 +42,7 @@ Pipeline deck blocks (see decks/polycrystal_plate/*.i for a filled example):
 
 Usage: polycrystal_plate.py DECK.i STAGE [STAGE ...]   (STAGE in label orient deck curve all)
 """
+
 from __future__ import annotations
 
 import csv
@@ -57,15 +58,33 @@ from scipy import ndimage
 STUDY = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(STUDY / "scripts"))
 
-TEMPLATES = {"y": STUDY / "decks/polycrystal_plate/cpfe_plate_template.i",
-             "x": STUDY / "decks/polycrystal_plate/cpfe_plate_x_template.i"}
+TEMPLATES = {
+    "y": STUDY / "decks/polycrystal_plate/cpfe_plate_template.i",
+    "x": STUDY / "decks/polycrystal_plate/cpfe_plate_x_template.i",
+}
 MECH_KEYS = {
     # pipeline key -> template placeholder
-    "C11": "C11", "C12": "C12", "C44": "C44", "mu": "MU", "gamma0": "GAMMA0",
-    "nexp": "NEXP", "tau_c0": "TAUC0", "q_lat": "QLAT", "alpha0": "ALPHA0",
-    "burgers": "BURGERS", "rho0": "RHO0", "k1": "K1", "y_c": "YC",
-    "strain": "STRAIN", "t_end": "TEND", "n_steps": "NSTEPS", "nx": "NX", "ny": "NY",
-    "thickness": "THICKNESS", "newton_tol": "NEWTONTOL", "newton_rel_tol": "NEWTONRELTOL",
+    "C11": "C11",
+    "C12": "C12",
+    "C44": "C44",
+    "mu": "MU",
+    "gamma0": "GAMMA0",
+    "nexp": "NEXP",
+    "tau_c0": "TAUC0",
+    "q_lat": "QLAT",
+    "alpha0": "ALPHA0",
+    "burgers": "BURGERS",
+    "rho0": "RHO0",
+    "k1": "K1",
+    "y_c": "YC",
+    "strain": "STRAIN",
+    "t_end": "TEND",
+    "n_steps": "NSTEPS",
+    "nx": "NX",
+    "ny": "NY",
+    "thickness": "THICKNESS",
+    "newton_tol": "NEWTONTOL",
+    "newton_rel_tol": "NEWTONRELTOL",
     "max_cutbacks": "MAXCUTBACKS",
 }
 
@@ -80,7 +99,9 @@ def read_pipeline_deck(path: Path) -> dict:
     cfg = Translator().translate(ir)
     for key in ("growth", "labeling", "orientations", "mechanics"):
         if key not in cfg:
-            raise SystemExit(f"{path}: pipeline deck is missing the [{key.capitalize()}] block")
+            raise SystemExit(
+                f"{path}: pipeline deck is missing the [{key.capitalize()}] block"
+            )
     return cfg
 
 
@@ -90,7 +111,9 @@ def _resolve(p: str, deck: Path) -> Path:
 
 
 # --------------------------------------------------------------------------- vtk
-def read_legacy_vtk_points_scalars(path: Path, prefix: str = "eta_") -> tuple[np.ndarray, np.ndarray]:
+def read_legacy_vtk_points_scalars(
+    path: Path, prefix: str = "eta_"
+) -> tuple[np.ndarray, np.ndarray]:
     """Read POINTS and the ``SCALARS <prefix>k`` point arrays of a legacy ASCII VTK.
 
     Returns ``(points (n, 3), eta (n, k))``. Only what PINNACLE's writer emits
@@ -114,7 +137,7 @@ def read_legacy_vtk_points_scalars(path: Path, prefix: str = "eta_") -> tuple[np
             i = j
             continue
         if tok and tok[0] == "SCALARS" and tok[1].startswith(prefix):
-            k = int(tok[1][len(prefix):])
+            k = int(tok[1][len(prefix) :])
             j = i + 1
             if lines[j].startswith("LOOKUP_TABLE"):
                 j += 1
@@ -144,7 +167,9 @@ def _grid_from_points(points: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.nd
 
 
 # --------------------------------------------------------------------------- label
-def label_grains(eta_grid: np.ndarray, threshold: float, min_cells: int) -> tuple[np.ndarray, int]:
+def label_grains(
+    eta_grid: np.ndarray, threshold: float, min_cells: int
+) -> tuple[np.ndarray, int]:
     """Grain ids on the grid: connected components within each argmax colour."""
     col = np.argmax(eta_grid, axis=-1)
     val = np.max(eta_grid, axis=-1)
@@ -163,7 +188,9 @@ def label_grains(eta_grid: np.ndarray, threshold: float, min_cells: int) -> tupl
             nxt += 1
     # Fill unlabelled cells (diffuse boundaries, specks) from the nearest labelled cell.
     if (gid < 0).any():
-        idx = ndimage.distance_transform_edt(gid < 0, return_distances=False, return_indices=True)
+        idx = ndimage.distance_transform_edt(
+            gid < 0, return_distances=False, return_indices=True
+        )
         gid = gid[tuple(idx)]
     return gid, nxt
 
@@ -180,7 +207,9 @@ def stage_label(cfg: dict, deck: Path, out: Path) -> dict:
     eta_grid = np.zeros((nx, ny, eta.shape[1]))
     eta_grid.reshape(nx * ny, -1)[flat] = eta
     lab = cfg["labeling"]
-    gid, n = label_grains(eta_grid, float(lab.get("threshold", 0.5)), int(lab.get("min_cells", 4)))
+    gid, n = label_grains(
+        eta_grid, float(lab.get("threshold", 0.5)), int(lab.get("min_cells", 4))
+    )
     hx, hy = float(xs[1] - xs[0]), float(ys[1] - ys[0])
     out.mkdir(parents=True, exist_ok=True)
     np.savez(out / "grains.npz", gid=gid, xs=xs, ys=ys)
@@ -188,11 +217,18 @@ def stage_label(cfg: dict, deck: Path, out: Path) -> dict:
     areas = np.bincount(gid.ravel(), minlength=n) * hx * hy
     rec = {
         "growth_run_dir": str(run_dir),
-        "growth_deck": str(_resolve(str(growth.get("deck", "")), deck)) if growth.get("deck") else None,
-        "grid": [nx, ny], "h_um": [hx, hy], "n_order_params": int(eta.shape[1]),
+        "growth_deck": str(_resolve(str(growth.get("deck", "")), deck))
+        if growth.get("deck")
+        else None,
+        "grid": [nx, ny],
+        "h_um": [hx, hy],
+        "n_order_params": int(eta.shape[1]),
         "n_grains": int(n),
-        "grain_area_um2": {"min": float(areas.min()), "median": float(np.median(areas)),
-                           "max": float(areas.max())},
+        "grain_area_um2": {
+            "min": float(areas.min()),
+            "median": float(np.median(areas)),
+            "max": float(areas.max()),
+        },
         "equivalent_diameter_um_median": float(np.sqrt(4 * np.median(areas) / np.pi)),
         "morphology": morph,
     }
@@ -228,7 +264,9 @@ def stage_orient(cfg: dict, deck: Path, out: Path) -> dict:
         rows = list(csv.DictReader(src.open()))
         if len(rows) < n:
             raise SystemExit(f"{src}: {len(rows)} orientations for {n} grains")
-        euler = np.array([[float(r["phi1"]), float(r["Phi"]), float(r["phi2"])] for r in rows[:n]])
+        euler = np.array(
+            [[float(r["phi1"]), float(r["Phi"]), float(r["phi2"])] for r in rows[:n]]
+        )
         seed = f"file:{src}"
     else:
         seed = int(ocfg["seed"])
@@ -239,17 +277,34 @@ def stage_orient(cfg: dict, deck: Path, out: Path) -> dict:
         w = csv.writer(fh)
         w.writerow(["grain_id", "phi1", "Phi", "phi2"])
         for g in range(n):
-            w.writerow([g, f"{euler[g,0]:.6f}", f"{euler[g,1]:.6f}", f"{euler[g,2]:.6f}"])
+            w.writerow(
+                [g, f"{euler[g, 0]:.6f}", f"{euler[g, 1]:.6f}", f"{euler[g, 2]:.6f}"]
+            )
     with (out / "orientations_points.csv").open("w", newline="") as fh:
-        fh.write(f"# One row per growth-grid node; orientation seed {seed}; z at mid-thickness.\n")
+        fh.write(
+            f"# One row per growth-grid node; orientation seed {seed}; z at mid-thickness.\n"
+        )
         w = csv.writer(fh)
         w.writerow(["x", "y", "z", "phi1", "Phi", "phi2", "grain_id"])
         for i, x in enumerate(xs):
             for j, y in enumerate(ys):
                 g = int(gid[i, j])
-                w.writerow([f"{x:.6f}", f"{y:.6f}", f"{zmid:.6f}",
-                            f"{euler[g,0]:.6f}", f"{euler[g,1]:.6f}", f"{euler[g,2]:.6f}", g])
-    rec = {"n_grains": n, "orientation_seed": seed, "point_file": str(out / "orientations_points.csv")}
+                w.writerow(
+                    [
+                        f"{x:.6f}",
+                        f"{y:.6f}",
+                        f"{zmid:.6f}",
+                        f"{euler[g, 0]:.6f}",
+                        f"{euler[g, 1]:.6f}",
+                        f"{euler[g, 2]:.6f}",
+                        g,
+                    ]
+                )
+    rec = {
+        "n_grains": n,
+        "orientation_seed": seed,
+        "point_file": str(out / "orientations_points.csv"),
+    }
     (out / "orient.json").write_text(json.dumps(rec, indent=1))
     print(json.dumps(rec, indent=1))
     return rec
@@ -283,16 +338,19 @@ def _utilities_block(cfg: dict) -> str:
 def stage_deck(cfg: dict, deck: Path, out: Path) -> Path:
     mech = dict(cfg["mechanics"])
     src = TEMPLATES[str(mech.get("load_axis", "y")).lower()].read_text()
-    sub = {"OUTDIR": str(out / "solver"), "POINTFILE": "orientations_points.csv",
-           "LINEAR": str(mech.get("linear_method", "direct")),
-           "SNAPSHOTS": str(int(mech.get("snapshots_every", 0))),
-           "CORRECTOR": str(mech.get("corrector", "newton")),
-           "CORRECTORTOL": f"{float(mech.get('corrector_tol', 0.05)):.12g}",
-           "REJECTRATIO": f"{float(mech.get('predictor_reject_ratio', 10.0)):.12g}",
-           "KINEMATICS": str(mech.get("kinematics", "legacy")),
-           "BACKEND": str(mech.get("backend", "numpy")),
-           "STATEUPDATE": str(mech.get("state_update", "explicit")),
-           "UTILITIES": _utilities_block(cfg)}
+    sub = {
+        "OUTDIR": str(out / "solver"),
+        "POINTFILE": "orientations_points.csv",
+        "LINEAR": str(mech.get("linear_method", "direct")),
+        "SNAPSHOTS": str(int(mech.get("snapshots_every", 0))),
+        "CORRECTOR": str(mech.get("corrector", "newton")),
+        "CORRECTORTOL": f"{float(mech.get('corrector_tol', 0.05)):.12g}",
+        "REJECTRATIO": f"{float(mech.get('predictor_reject_ratio', 10.0)):.12g}",
+        "KINEMATICS": str(mech.get("kinematics", "legacy")),
+        "BACKEND": str(mech.get("backend", "numpy")),
+        "STATEUPDATE": str(mech.get("state_update", "explicit")),
+        "UTILITIES": _utilities_block(cfg),
+    }
     for key, ph in MECH_KEYS.items():
         if key not in mech:
             raise SystemExit(f"[Mechanics] is missing '{key}'")
@@ -304,8 +362,10 @@ def stage_deck(cfg: dict, deck: Path, out: Path) -> Path:
     if leftover:
         raise SystemExit(f"unsubstituted placeholders: {leftover}")
     path = out / "cpfe.i"
-    header = (f"# Generated by scripts/polycrystal_plate.py from {deck.relative_to(STUDY) if deck.is_relative_to(STUDY) else deck}\n"
-              f"# (stage 'deck'). Do not edit; edit the pipeline deck and regenerate.\n")
+    header = (
+        f"# Generated by scripts/polycrystal_plate.py from {deck.relative_to(STUDY) if deck.is_relative_to(STUDY) else deck}\n"
+        f"# (stage 'deck'). Do not edit; edit the pipeline deck and regenerate.\n"
+    )
     path.write_text(header + src)
     print(f"wrote {path}")
     return path
@@ -316,7 +376,7 @@ def stage_curve(cfg: dict, deck: Path, out: Path) -> dict:
     """Nominal stress-strain from the CP executioner's per-step history."""
     hist = out / "solver" / "solver_history.csv"
     if not hist.exists():
-        raise SystemExit(f"{hist} not found: run `pinnacle run {out/'cpfe.i'}` first")
+        raise SystemExit(f"{hist} not found: run `pinnacle run {out / 'cpfe.i'}` first")
     rows = list(csv.DictReader(hist.open()))
     mech = cfg["mechanics"]
     strain_max = float(mech["strain"])
@@ -336,7 +396,9 @@ def stage_curve(cfg: dict, deck: Path, out: Path) -> dict:
         if not ok:
             # A failed step advances the load without the state; every later
             # row is an elastic artifact. Stop at the first failure.
-            print(f"stopping at the first failed step {r['step']} (load factor {r['load_factor']})")
+            print(
+                f"stopping at the first failed step {r['step']} (load factor {r['load_factor']})"
+            )
             break
         lam = float(r["load_factor"])
         # Engineering stress = force / original area. The mean Cauchy stress
@@ -350,13 +412,21 @@ def stage_curve(cfg: dict, deck: Path, out: Path) -> dict:
         if tl and r.get(reac) not in (None, ""):
             # total-Lagrangian balance: the reaction is the force, so force / A0 is exact
             eng = abs(float(r[reac])) / section
-        rec = {"step": int(float(r["step"])), "load_factor": lam,
-               "nominal_strain": lam * strain_max, "load_axis": axis,
-               "axial_stress": float(r[f"mean_stress_{comp}"]),
-               "eng_stress": eng,
-               "cutbacks": int(float(r.get("cutbacks", 0) or 0))}
+        rec = {
+            "step": int(float(r["step"])),
+            "load_factor": lam,
+            "nominal_strain": lam * strain_max,
+            "load_axis": axis,
+            "axial_stress": float(r[f"mean_stress_{comp}"]),
+            "eng_stress": eng,
+            "cutbacks": int(float(r.get("cutbacks", 0) or 0)),
+        }
         for k, v in r.items():
-            if k.startswith("mean_stress") or k.startswith("mean_strain") or k == "time":
+            if (
+                k.startswith("mean_stress")
+                or k.startswith("mean_strain")
+                or k == "time"
+            ):
                 rec[k] = float(v)
         recs.append(rec)
     if not recs:
@@ -366,7 +436,7 @@ def stage_curve(cfg: dict, deck: Path, out: Path) -> dict:
         w = csv.DictWriter(fh, fieldnames=cols)
         w.writeheader()
         w.writerows(recs)
-    print(f"wrote {out/'results.csv'} ({len(recs)} steps; columns {cols})")
+    print(f"wrote {out / 'results.csv'} ({len(recs)} steps; columns {cols})")
     return {"n_steps": len(recs), "columns": cols}
 
 
@@ -381,7 +451,12 @@ def main(argv: list[str]) -> int:
     cfg = read_pipeline_deck(deck)
     out = _resolve(str(cfg["mechanics"]["out_dir"]), deck)
     for st in stages:
-        {"label": stage_label, "orient": stage_orient, "deck": stage_deck, "curve": stage_curve}[st](cfg, deck, out)
+        {
+            "label": stage_label,
+            "orient": stage_orient,
+            "deck": stage_deck,
+            "curve": stage_curve,
+        }[st](cfg, deck, out)
     return 0
 
 

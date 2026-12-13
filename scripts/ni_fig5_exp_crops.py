@@ -10,6 +10,7 @@ up beside the strip, so that the scale stays complete. Written as ``<spec>_exp.p
 
 Usage: ni_fig5_exp_crops.py
 """
+
 import sys
 from pathlib import Path
 
@@ -17,7 +18,9 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent / "data/digitized/ni_fig5_panels"
-SAT = 120  # a pixel with max-min RGB above this is colored (the DIC field, the color bar)
+SAT = (
+    120  # a pixel with max-min RGB above this is colored (the DIC field, the color bar)
+)
 
 
 def _saturation(a: np.ndarray) -> np.ndarray:
@@ -66,7 +69,16 @@ def main(argv):
         out.paste((0, 0, 0), (x0, 0, im.width, top))
         out.paste(block, (x0, center - block.height // 2))
         out.save(p.with_name(p.stem + "_exp.png"))
-        print("wrote", p.with_name(p.stem + "_exp.png").name, "strip rows", L["strip"], "bar", L["bar"], "height", top)
+        print(
+            "wrote",
+            p.with_name(p.stem + "_exp.png").name,
+            "strip rows",
+            L["strip"],
+            "bar",
+            L["bar"],
+            "height",
+            top,
+        )
     return 0
 
 

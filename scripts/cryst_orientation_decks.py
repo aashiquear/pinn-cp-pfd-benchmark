@@ -8,6 +8,7 @@ The base deck is decks/crystallization/orientation/c3_fig4c_s0.8_chi54_fem.i.
 
 Usage: python3 scripts/cryst_orientation_decks.py        (writes decks/.../orientation/series/)
 """
+
 from __future__ import annotations
 
 import re
@@ -21,10 +22,32 @@ C_L, C_S = 0.466219, 0.399112
 # (S, s0, chi_l, steps): the step count keeps the crystal inside the 500 x 500 box
 STEPS = {0.7: 2600, 0.8: 2000, 0.9: 1500, 1.0: 1300}
 SERIES = {
-    "supersaturation": [(0.7, 0.1, 360), (0.8, 0.1, 360), (0.9, 0.1, 360), (1.0, 0.1, 360)],
-    "anisotropy": [(0.8, 0.0, 360), (0.8, 0.025, 360), (0.8, 0.05, 360), (0.8, 0.1, 360)],
-    "mobility_s0.8": [(0.8, 0.1, 360), (0.8, 0.1, 180), (0.8, 0.1, 108), (0.8, 0.1, 54), (0.8, 0.1, 18)],
-    "mobility_s1.0": [(1.0, 0.1, 360), (1.0, 0.1, 240), (1.0, 0.1, 180), (1.0, 0.1, 108), (1.0, 0.1, 54)],
+    "supersaturation": [
+        (0.7, 0.1, 360),
+        (0.8, 0.1, 360),
+        (0.9, 0.1, 360),
+        (1.0, 0.1, 360),
+    ],
+    "anisotropy": [
+        (0.8, 0.0, 360),
+        (0.8, 0.025, 360),
+        (0.8, 0.05, 360),
+        (0.8, 0.1, 360),
+    ],
+    "mobility_s0.8": [
+        (0.8, 0.1, 360),
+        (0.8, 0.1, 180),
+        (0.8, 0.1, 108),
+        (0.8, 0.1, 54),
+        (0.8, 0.1, 18),
+    ],
+    "mobility_s1.0": [
+        (1.0, 0.1, 360),
+        (1.0, 0.1, 240),
+        (1.0, 0.1, 180),
+        (1.0, 0.1, 108),
+        (1.0, 0.1, 54),
+    ],
 }
 
 
@@ -52,16 +75,33 @@ def deck(s: float, s0: float, chi: float, member_of: list[str]) -> str:
     text = "\n".join(text.split("\n")[3:])
     text = head + text
     text = sub(text, r"c_inf = [0-9.]+;", f"c_inf = {c_inf:.6f};")
-    text = sub(text, r"every 100 steps\.", f"every {steps // 20} steps.") if "every 100 steps." in text else text
-    text = sub(text, r"^# EXPECTED RESULT\..*$",
-               "# EXPECTED RESULT. See the series table of the Part IV report (orientation-field model, "
-               "\"What to expect when the parameters change\").")
-    text = sub(text, r"output_dir = .*", f"output_dir = results/crystallization/orientation/series/{name(s, s0, chi)}")
-    text = sub(text, r"expression = 0\.399112\+[0-9.]+\*",
-               f"expression = {C_S:.6f}+{c_inf - C_S:.6f}*")
+    text = (
+        sub(text, r"every 100 steps\.", f"every {steps // 20} steps.")
+        if "every 100 steps." in text
+        else text
+    )
+    text = sub(
+        text,
+        r"^# EXPECTED RESULT\..*$",
+        "# EXPECTED RESULT. See the series table of the Part IV report (orientation-field model, "
+        '"What to expect when the parameters change").',
+    )
+    text = sub(
+        text,
+        r"output_dir = .*",
+        f"output_dir = results/crystallization/orientation/series/{name(s, s0, chi)}",
+    )
+    text = sub(
+        text,
+        r"expression = 0\.399112\+[0-9.]+\*",
+        f"expression = {C_S:.6f}+{c_inf - C_S:.6f}*",
+    )
     text = sub(text, r"anisotropy_strength  = .*", f"anisotropy_strength  = {s0:g}")
-    text = sub(text, r"mobility_liquid    = .*",
-               f"mobility_liquid    = {chi:g}       # chi_l (360 in the paper)")
+    text = sub(
+        text,
+        r"mobility_liquid    = .*",
+        f"mobility_liquid    = {chi:g}       # chi_l (360 in the paper)",
+    )
     text = sub(text, r"n_steps         = \d+", f"n_steps         = {steps}")
     text = sub(text, r"snapshots_every = \d+", f"snapshots_every = {steps // 20}")
     text = text.replace("2000 steps, field series", f"{steps} steps, field series")
@@ -97,7 +137,10 @@ def fibril_deck(s: float, x: float, delta0: float, member_of: list[str]) -> str:
         "# ASSUMED beyond the header below: chi_l = 360 (not stated for this figure).\n"
     )
     text = head + "\n".join(text.split("\n")[3:])
-    text = text.replace("orientation in units of 2 pi / 4:", "orientation in units of 2 pi / 2 (two-fold crystal):")
+    text = text.replace(
+        "orientation in units of 2 pi / 4:",
+        "orientation in units of 2 pi / 2 (two-fold crystal):",
+    )
     text = text.replace(
         "#     s = 1 + s0 cos(4 vartheta - 2 pi theta),  F(u) = |sin(pi u)| (u < 1/2),  u = xi0 |grad theta|",
         "#     s = 1 (isotropic); the phi equation is multiplied by M(vartheta, theta);\n"
@@ -105,23 +148,48 @@ def fibril_deck(s: float, x: float, delta0: float, member_of: list[str]) -> str:
         "#     both 1 beyond; u = xi0 |grad theta|",
     )
     text = sub(text, r"c_inf = [0-9.]+;", f"c_inf = {c_inf:.6f};")
-    text = sub(text, r"^# EXPECTED RESULT\..*$",
-               "# EXPECTED RESULT. See the series table of the Part IV report (fibrillar growth, "
-               "\"What to expect when the parameters change\").")
-    text = sub(text, r"output_dir = .*", f"output_dir = results/crystallization/orientation/fibril/{fibril_name(s, x, delta0)}")
-    text = sub(text, r"expression = 0\.399112\+[0-9.]+\*", f"expression = {C_S:.6f}+{c_inf - C_S:.6f}*")
-    text = sub(text, r"inside   = 0\.0", "inside   = 0.1666667     # 30 degrees in units of pi")
+    text = sub(
+        text,
+        r"^# EXPECTED RESULT\..*$",
+        "# EXPECTED RESULT. See the series table of the Part IV report (fibrillar growth, "
+        '"What to expect when the parameters change").',
+    )
+    text = sub(
+        text,
+        r"output_dir = .*",
+        f"output_dir = results/crystallization/orientation/fibril/{fibril_name(s, x, delta0)}",
+    )
+    text = sub(
+        text,
+        r"expression = 0\.399112\+[0-9.]+\*",
+        f"expression = {C_S:.6f}+{c_inf - C_S:.6f}*",
+    )
+    text = sub(
+        text, r"inside   = 0\.0", "inside   = 0.1666667     # 30 degrees in units of pi"
+    )
     text = sub(text, r"anisotropy_strength  = .*", "anisotropy_strength  = 0.0")
-    text = sub(text, r"anisotropy_mode      = 4",
-               "anisotropy_mode      = 2\n"
-               f"    kinetic_anisotropy_strength = {delta0:g}     # delta0 (paper: 0.995)\n"
-               "    kinetic_anisotropy_mode     = 2")
-    text = sub(text, r"orientation          = theta .*", "orientation          = theta      # each grain has its frame")
+    text = sub(
+        text,
+        r"anisotropy_mode      = 4",
+        "anisotropy_mode      = 2\n"
+        f"    kinetic_anisotropy_strength = {delta0:g}     # delta0 (paper: 0.995)\n"
+        "    kinetic_anisotropy_mode     = 2",
+    )
+    text = sub(
+        text,
+        r"orientation          = theta .*",
+        "orientation          = theta      # each grain has its frame",
+    )
     for _ in range(2):  # the coupling kernel and the flux kernel
-        text = sub(text, r"branch_fraction    = 0\.0.*\n(\s*)branch_n           = 0\.5",
-                   f"branch_fraction    = {x:g}        # x: weight of the branching energy F0\n"
-                   "\\1branch_m           = 3.0\n\\1branch_n           = 0.5")
-    text = sub(text, r"mobility_liquid    = .*", "mobility_liquid    = 360       # chi_l")
+        text = sub(
+            text,
+            r"branch_fraction    = 0\.0.*\n(\s*)branch_n           = 0\.5",
+            f"branch_fraction    = {x:g}        # x: weight of the branching energy F0\n"
+            "\\1branch_m           = 3.0\n\\1branch_n           = 0.5",
+        )
+    text = sub(
+        text, r"mobility_liquid    = .*", "mobility_liquid    = 360       # chi_l"
+    )
     text = sub(text, r"n_steps         = \d+", f"n_steps         = {steps}")
     text = sub(text, r"snapshots_every = \d+", f"snapshots_every = {steps // 20}")
     text = text.replace("2000 steps, field series", f"{steps} steps, field series")
@@ -151,7 +219,9 @@ def gallery_deck(panel: str) -> str:
     s, s0, delta0, x, angle, m_phi, chi, n_paper = GALLERY[panel]
     FIBRIL_STEPS.setdefault(s, GALLERY_STEPS[s])
     text = fibril_deck(s, x, delta0, ["gallery"])
-    m = 180.0 / (2.0 * angle) if angle else 3.0  # minimum of F0 at 1/(2m) of the 180 degree period
+    m = (
+        180.0 / (2.0 * angle) if angle else 3.0
+    )  # minimum of F0 at 1/(2m) of the 180 degree period
     # with s0 >= 0.5 the gradient term is up to (1 + s0)^2 times stiffer: half the step
     halve = s0 >= 0.5
     steps = FIBRIL_STEPS[s] * (2 if halve else 1)
@@ -160,38 +230,74 @@ def gallery_deck(panel: str) -> str:
         "# (granasy 2005 spherulites), conditions of its Table II (reported_table):\n"
         f"# S = {s:g}; two-fold anisotropy of the interface free energy s0 = {s0:g} and of the kinetic\n"
         f"# coefficient delta0 = {delta0:g}; branching weight x = {x:g}"
-        + (f" with a preferred misorientation of {angle} degrees (m = {m:g})" if angle else " (no branching minimum)")
+        + (
+            f" with a preferred misorientation of {angle} degrees (m = {m:g})"
+            if angle
+            else " (no branching minimum)"
+        )
         + f";\n# phase-field mobility m_phi = {m_phi:g}; orientational mobility chi_l = {chi:g}.\n"
         f"# The paper's grid is {n_paper} x {n_paper}; here 500 x 500 (the step count is not printed).\n"
         "# Seed crystal at 30 degrees (theta = 1/6): ASSUMED.\n"
-        + ("# ASSUMED for stability of the explicit step with this strong anisotropy: half the time step\n"
-           "# of the other cases (2.375e-6) and twice the steps.\n" if halve else "")
+        + (
+            "# ASSUMED for stability of the explicit step with this strong anisotropy: half the time step\n"
+            "# of the other cases (2.375e-6) and twice the steps.\n"
+            if halve
+            else ""
+        )
     )
     text = head + "\n".join(text.split("\n")[7:])
-    text = text.replace("#     s = 1 (isotropic); the phi equation is multiplied by M(vartheta, theta);",
-                        "#     s = 1 + s0 cos(2 vartheta - 2 pi theta); the phi equation is multiplied by\n"
-                        "#     m_phi M(vartheta, theta), M = 1 + delta0 cos(2 vartheta - 2 pi theta);")
-    text = sub(text, r"output_dir = .*", f"output_dir = results/crystallization/orientation/gallery/c6_fig10{panel}_fem")
+    text = text.replace(
+        "#     s = 1 (isotropic); the phi equation is multiplied by M(vartheta, theta);",
+        "#     s = 1 + s0 cos(2 vartheta - 2 pi theta); the phi equation is multiplied by\n"
+        "#     m_phi M(vartheta, theta), M = 1 + delta0 cos(2 vartheta - 2 pi theta);",
+    )
+    text = sub(
+        text,
+        r"output_dir = .*",
+        f"output_dir = results/crystallization/orientation/gallery/c6_fig10{panel}_fem",
+    )
     text = sub(text, r"anisotropy_strength  = 0\.0", f"anisotropy_strength  = {s0:g}")
-    text = text.replace("    mobility             = 1.0\n    gradient_coefficient = 1.0",
-                        f"    mobility             = {m_phi:g}\n    gradient_coefficient = 1.0")
-    text, count = re.subn(r"(strength           = 1900\.0.*\n\s*)mobility           = 1\.0", rf"\g<1>mobility           = {m_phi:g}", text)
+    text = text.replace(
+        "    mobility             = 1.0\n    gradient_coefficient = 1.0",
+        f"    mobility             = {m_phi:g}\n    gradient_coefficient = 1.0",
+    )
+    text, count = re.subn(
+        r"(strength           = 1900\.0.*\n\s*)mobility           = 1\.0",
+        rf"\g<1>mobility           = {m_phi:g}",
+        text,
+    )
     assert count == 1, "coupling mobility"
-    text, count = re.subn(r"(concentration = c\n\s*)mobility      = 1\.0", rf"\g<1>mobility      = {m_phi:g}", text)
+    text, count = re.subn(
+        r"(concentration = c\n\s*)mobility      = 1\.0",
+        rf"\g<1>mobility      = {m_phi:g}",
+        text,
+    )
     assert count == 1, "bulk mobility"
     text = text.replace("branch_m           = 3.0", f"branch_m           = {m:g}")
-    text = sub(text, r"mobility_liquid    = .*", f"mobility_liquid    = {chi:g}       # chi_l (Table II)")
+    text = sub(
+        text,
+        r"mobility_liquid    = .*",
+        f"mobility_liquid    = {chi:g}       # chi_l (Table II)",
+    )
     text = sub(text, r"n_steps         = \d+", f"n_steps         = {steps}")
     text = sub(text, r"snapshots_every = \d+", f"snapshots_every = {steps // 20}")
     if halve:
         text = sub(text, r"dt              = 4\.75e-6", "dt              = 2.375e-6")
-        text = sub(text, r"subcycles       = 'theta 20'", "subcycles       = 'theta 10'")
+        text = sub(
+            text, r"subcycles       = 'theta 20'", "subcycles       = 'theta 10'"
+        )
         # the noise amplitudes are increments per step: keep the increment per unit time
         text = sub(text, r"amplitude    = 1578\.7", "amplitude    = 2232.6")
-        text = sub(text, r"amplitude             = 23679\.0", "amplitude             = 33487.2")
-    if chi > 360:  # the orientation sub-step is limited by chi_l: keep chi_l x sub-step at the standard value
+        text = sub(
+            text, r"amplitude             = 23679\.0", "amplitude             = 33487.2"
+        )
+    if (
+        chi > 360
+    ):  # the orientation sub-step is limited by chi_l: keep chi_l x sub-step at the standard value
         n_sub = int(round((10 if halve else 20) * chi / 360.0))
-        text, count = re.subn(r"subcycles       = 'theta \d+'", f"subcycles       = 'theta {n_sub}'", text)
+        text, count = re.subn(
+            r"subcycles       = 'theta \d+'", f"subcycles       = 'theta {n_sub}'", text
+        )
         assert count == 1, "subcycles"
     return text
 
@@ -200,7 +306,11 @@ def gallery_deck(panel: str) -> str:
 # no branching minimum) against the same run with orientation pinning centres (foreign
 # particles of fixed random orientation; 6.25 % of the nodes, the density of the 2000 x 2000
 # run of Fig. 11 of the paper) and against a run with the orientational mobility reduced by 5.
-PINNING = {"needle": (360.0, 0.0), "particles": (360.0, 0.0625), "low_mobility": (72.0, 0.0)}
+PINNING = {
+    "needle": (360.0, 0.0),
+    "particles": (360.0, 0.0625),
+    "low_mobility": (72.0, 0.0),
+}
 
 
 def pinning_deck(kind: str, s: float = 0.85) -> str:
@@ -211,19 +321,31 @@ def pinning_deck(kind: str, s: float = 0.85) -> str:
         "# (right block) of (granasy 2005 spherulites) and Fig. 6 of (granasy 2006 review).\n"
         f"# Variant '{kind}': supersaturation S = {s:g}; two-fold kinetic coefficient with\n"
         f"# delta0 = 0.995; no branching minimum (x = 0); chi_l = {chi:g}"
-        + (f"; orientation pinning centres on {100 * fraction:g} % of the nodes\n"
-           "# (random nodes that keep their initial, random orientation: foreign particles)." if fraction
-           else ".")
+        + (
+            f"; orientation pinning centres on {100 * fraction:g} % of the nodes\n"
+            "# (random nodes that keep their initial, random orientation: foreign particles)."
+            if fraction
+            else "."
+        )
         + "\n# reported_text: kinetic anisotropy 99.5 %, k = 2, isotropic interface free energy, 250,000\n"
         "# single-pixel pinning centres on 2000 x 2000 (6.25 %), mobility reduced by 5 in the third run.\n"
         "# assumed: S (not printed), the grid (500 x 500), the seed at 30 degrees, the step count.\n"
     )
     text = head + "\n".join(text.split("\n")[7:])
-    text = sub(text, r"output_dir = .*", f"output_dir = results/crystallization/orientation/pinning/e4_{kind}_fem")
-    text = sub(text, r"mobility_liquid    = .*", f"mobility_liquid    = {chi:g}       # chi_l")
+    text = sub(
+        text,
+        r"output_dir = .*",
+        f"output_dir = results/crystallization/orientation/pinning/e4_{kind}_fem",
+    )
+    text = sub(
+        text, r"mobility_liquid    = .*", f"mobility_liquid    = {chi:g}       # chi_l"
+    )
     if fraction:
-        text = sub(text, r"(  subcycles       = 'theta 20'.*\n)",
-                   rf"\g<1>  pinned_fraction = 'theta {fraction:g}'   # orientation pinning centres\n  pinning_seed    = 7\n")
+        text = sub(
+            text,
+            r"(  subcycles       = 'theta 20'.*\n)",
+            rf"\g<1>  pinned_fraction = 'theta {fraction:g}'   # orientation pinning centres\n  pinning_seed    = 7\n",
+        )
     return text
 
 

@@ -14,6 +14,7 @@ hybrid with 150 training iterations (`*_hybrid150_seed0.i`).
 Mesh, initial condition, materials, kernels, boundary conditions and postprocessors are those
 of the FE deck, so the three routes are compared on one discretisation.
 """
+
 from __future__ import annotations
 
 import re
@@ -82,33 +83,62 @@ def derive(fe_name: str, route: str, seed: int = 0) -> tuple[str, str]:
     model2 = "model2" in fe_name
     head, body = text.split("[Global]", 1)
     body = "[Global]" + body
-    head = head.replace("(FE route)", {"pinn": "(PINN route)", "hybrid": "(PINN+FEM route)",
-                                        "newton": "(FE control, plain Newton)"}[route])
+    head = head.replace(
+        "(FE route)",
+        {
+            "pinn": "(PINN route)",
+            "hybrid": "(PINN+FEM route)",
+            "newton": "(FE control, plain Newton)",
+        }[route],
+    )
     cut = head.index("# HOW IT IS SOLVED")
-    head = head[:cut] + HOW[route].format(
-        fe_deck=f"{fe_name}.i", control=f"{stem}_newton.i",
-        deflated="the wall layer, `deflation_function = layer`" if model2 else "the liquid phi = 0",
-    ) + "\n"
+    head = (
+        head[:cut]
+        + HOW[route].format(
+            fe_deck=f"{fe_name}.i",
+            control=f"{stem}_newton.i",
+            deflated="the wall layer, `deflation_function = layer`"
+            if model2
+            else "the liquid phi = 0",
+        )
+        + "\n"
+    )
     body = body.replace(f"walls/{fe_name}", f"walls/{name}")
     if route != "newton":
         body = body.replace("backend    = numpy", "backend    = torch")
         body = re.sub(r"(  seed       = )\d+", rf"\g<1>{seed}", body)
     if model2 and route != "newton":
-        body = body.replace("  # window of the constrained amount", "  # the wall layer of the "
-                            "melting point: the stationary state without a nucleus (deflated)\n"
-                            "  [./layer]\n    kind       = parsed\n"
-                            "    expression = 1/(1+0.5*exp(y))\n  []\n"
-                            "  # window of the constrained amount (used by the FE deck only)", 1)
+        body = body.replace(
+            "  # window of the constrained amount",
+            "  # the wall layer of the "
+            "melting point: the stationary state without a nucleus (deflated)\n"
+            "  [./layer]\n    kind       = parsed\n"
+            "    expression = 1/(1+0.5*exp(y))\n  []\n"
+            "  # window of the constrained amount (used by the FE deck only)",
+            1,
+        )
     deflation = "  deflation_function = layer\n" if model2 else ""
     start, end = body.index("[Executioner]"), body.index("[Postprocessors]")
     if route == "pinn":
-        block = "[Executioner]\n" + PINN.format(iters=150, deflation=deflation, seed=seed) + "[]\n\n"
+        block = (
+            "[Executioner]\n"
+            + PINN.format(iters=150, deflation=deflation, seed=seed)
+            + "[]\n\n"
+        )
     elif route == "hybrid":
-        inner = "".join("  " + line + "\n" for line in PINN.format(
-            iters=40, deflation=deflation, seed=seed).splitlines())
+        inner = "".join(
+            "  " + line + "\n"
+            for line in PINN.format(
+                iters=40, deflation=deflation, seed=seed
+            ).splitlines()
+        )
         fem = "".join("  " + line + "\n" for line in NEWTON.splitlines())
-        block = ("[Executioner]\n  type = pf_pinn_fem_hybrid\n  [./pinn]\n" + inner + "  []\n"
-                 "  [./fem]\n" + fem + "  []\n[]\n\n")
+        block = (
+            "[Executioner]\n  type = pf_pinn_fem_hybrid\n  [./pinn]\n"
+            + inner
+            + "  []\n"
+            "  [./fem]\n" + fem + "  []\n[]\n\n"
+        )
     else:
         block = "[Executioner]\n" + NEWTON + "[]\n\n"
     return name, head + body[:start] + block + body[end:]
@@ -128,10 +158,17 @@ def main() -> None:
     # 20 K: the 40-iteration predictor leaves Newton outside the basin; the same deck with the
     # training length of the PINN route
     name, text = derive("b1_wall_model2_dT020_nucleus_fem", "hybrid", 0)
-    written.append((name.replace("_hybrid_", "_hybrid150_"),
-                    text.replace(name, name.replace("_hybrid_", "_hybrid150_"))
-                    .replace("lbfgs_iters        = 40", "lbfgs_iters        = 150")
-                    .replace("trained for 40 L-BFGS iterations only", "trained for 150 L-BFGS iterations")))
+    written.append(
+        (
+            name.replace("_hybrid_", "_hybrid150_"),
+            text.replace(name, name.replace("_hybrid_", "_hybrid150_"))
+            .replace("lbfgs_iters        = 40", "lbfgs_iters        = 150")
+            .replace(
+                "trained for 40 L-BFGS iterations only",
+                "trained for 150 L-BFGS iterations",
+            ),
+        )
+    )
     for name, text in written:
         (DIR / f"{name}.i").write_text(text)
     print("wrote", len(written), "decks:", " ".join(n for n, _ in written))

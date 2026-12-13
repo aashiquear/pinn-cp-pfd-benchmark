@@ -64,7 +64,12 @@ def main() -> None:
         except json.JSONDecodeError:
             node[keys[-1]] = value
     os.chdir(deck.parent)
-    report: dict = {"deck": deck.name, "ranks": ranks, "devices": devices, "transport": transport}
+    report: dict = {
+        "deck": deck.name,
+        "ranks": ranks,
+        "devices": devices,
+        "transport": transport,
+    }
     single = None
     if single_too:
         runner = Runner(copy.deepcopy(cfg))
@@ -75,7 +80,13 @@ def main() -> None:
         report["elements"] = int(runner.model.composed.mesh.n_elements)
         del runner
     tic = time.time()
-    out = run_decomposed(copy.deepcopy(cfg), ranks=ranks, devices=devices, partition=partition, transport=transport)
+    out = run_decomposed(
+        copy.deepcopy(cfg),
+        ranks=ranks,
+        devices=devices,
+        partition=partition,
+        transport=transport,
+    )
     report["parts_wall_with_start_s"] = round(time.time() - tic, 2)
     report["parts_wall_s"] = max(r["wall_s"] for r in out["ranks"])
     report["elements"] = out["n_elements"]
@@ -85,7 +96,10 @@ def main() -> None:
             if values is None or name not in single:
                 continue
             reference = np.asarray(single[name], dtype=float)
-            row = {"shape_single": list(reference.shape), "shape_parts": list(values.shape)}
+            row = {
+                "shape_single": list(reference.shape),
+                "shape_parts": list(values.shape),
+            }
             if reference.shape == values.shape:
                 row["largest_value"] = float(np.abs(reference).max())
                 row["largest_difference"] = float(np.abs(reference - values).max())
@@ -95,17 +109,41 @@ def main() -> None:
         history = history if isinstance(history, list) else next(iter(history.values()))
 
         def numbers(row: dict) -> dict:
-            flat = {k: v for k, v in row.items() if isinstance(v, (int, float)) and not isinstance(v, bool)}
+            flat = {
+                k: v
+                for k, v in row.items()
+                if isinstance(v, (int, float)) and not isinstance(v, bool)
+            }
             for service, values in (row.get("services") or {}).items():
-                flat.update({f"{service}.{k}": v for k, v in values.items() if isinstance(v, (int, float))})
+                flat.update(
+                    {
+                        f"{service}.{k}": v
+                        for k, v in values.items()
+                        if isinstance(v, (int, float))
+                    }
+                )
             return flat
 
         report["steps"] = [len(history), len(out["history"])]
         report["last_row_single"] = numbers(history[-1])
         report["last_row_parts"] = numbers(out["history"][-1])
     report["rank_stats"] = [
-        {k: r.get(k) for k in ("rank", "device", "device_index", "elements", "shared_nodes", "exchanges",
-                               "linear_solves", "linear_iterations", "device_peak_bytes", "build_s", "wall_s")}
+        {
+            k: r.get(k)
+            for k in (
+                "rank",
+                "device",
+                "device_index",
+                "elements",
+                "shared_nodes",
+                "exchanges",
+                "linear_solves",
+                "linear_iterations",
+                "device_peak_bytes",
+                "build_s",
+                "wall_s",
+            )
+        }
         for r in out["ranks"]
     ]
     print("PARTS-CHECK " + json.dumps(report))

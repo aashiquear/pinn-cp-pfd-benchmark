@@ -10,6 +10,7 @@ calibration figures (scripts/ni_calibration_figures.py):
 
 Usage: ni_mesh_figures.py decks/ni/figures/mesh_figures.i
 """
+
 from __future__ import annotations
 
 import sys
@@ -25,7 +26,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ni_calibration_figures import box, exp_marker, read_curve, read_markers  # noqa: E402
 from report_figures import _resolve, _str  # noqa: E402
 
-MESH_COLORS = {"h040": "#1f4e9c", "h020": "#d1495b", "h010": "#00798c", "h020z2": "#edae49"}
+MESH_COLORS = {
+    "h040": "#1f4e9c",
+    "h020": "#d1495b",
+    "h010": "#00798c",
+    "h020z2": "#edae49",
+}
 
 
 def read_deck(path: Path) -> dict:
@@ -49,18 +55,30 @@ def main(argv):
     f, meshes = cfg["figures"], cfg["mesh"]
     import ni_calibration_figures as ncf
 
-    ncf.CUT_AT_CUTBACK = str(f.get("cut_at_first_cutback", "true")).lower() in ("true", "1", "yes")
+    ncf.CUT_AT_CUTBACK = str(f.get("cut_at_first_cutback", "true")).lower() in (
+        "true",
+        "1",
+        "yes",
+    )
     out = _resolve(_str(f["out_dir"]), deck)
     out.mkdir(parents=True, exist_ok=True)
     ex, ey = read_markers(_resolve(_str(f["markers"]), deck))
-    curves = {n: read_curve(_resolve(_str(m["results"]), deck)) for n, m in meshes.items()}
+    curves = {
+        n: read_curve(_resolve(_str(m["results"]), deck)) for n, m in meshes.items()
+    }
 
     fig, ax = plt.subplots(figsize=(6.2, 4.4), dpi=int(f["dpi"]))
     for n, m in meshes.items():
         e, s, _cut = curves[n]
         ls = "--" if int(m["layers"]) > 1 else "-"
-        ax.plot(e, s, ls, color=MESH_COLORS.get(n, "#555"), lw=1.7,
-                label="%s, gage cell %.1f mm" % (_str(m["label"]), float(m["h"])))
+        ax.plot(
+            e,
+            s,
+            ls,
+            color=MESH_COLORS.get(n, "#555"),
+            lw=1.7,
+            label="%s, gage cell %.1f mm" % (_str(m["label"]), float(m["h"])),
+        )
     exp_marker(ax, ex, ey)
     box(ax, f, max([ey.max()] + [c[1].max() for c in curves.values()]))
     ax.legend(loc="upper left", frameon=False)
@@ -79,13 +97,21 @@ def main(argv):
                 continue
             val = float(np.interp(eps, e, s))
             if int(m["layers"]) > 1:
-                ax.plot(float(m["h"]), val, markers[k % 4], mfc="white", color="#555", ms=7)
+                ax.plot(
+                    float(m["h"]), val, markers[k % 4], mfc="white", color="#555", ms=7
+                )
             else:
                 hs.append(float(m["h"]))
                 ss.append(val)
         order = np.argsort(hs)
-        ax.plot(np.array(hs)[order], np.array(ss)[order], "-" + markers[k % 4], lw=1.4, ms=5,
-                label=r"$\varepsilon$ = %g%%" % eps)
+        ax.plot(
+            np.array(hs)[order],
+            np.array(ss)[order],
+            "-" + markers[k % 4],
+            lw=1.4,
+            ms=5,
+            label=r"$\varepsilon$ = %g%%" % eps,
+        )
     ax.plot([], [], "o", mfc="white", color="#555", label="h020, two layers (open)")
     ax.set_xscale("log", base=2)
     ax.set_xticks([0.1, 0.2, 0.4])

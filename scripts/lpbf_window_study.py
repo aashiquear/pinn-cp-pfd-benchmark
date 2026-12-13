@@ -73,7 +73,9 @@ def note_tables() -> dict[str, list[list[str]]]:
 
 
 def clean(cell: str) -> str:
-    cell = cell.replace("–", "").replace("−", "-").replace(",", "") if cell != "–" else ""
+    cell = (
+        cell.replace("–", "").replace("−", "-").replace(",", "") if cell != "–" else ""
+    )
     return cell.strip()
 
 
@@ -92,13 +94,21 @@ def cmd_tables() -> None:
             writer.writerow(header)
             for row in rows:
                 if name in ("element_size_check.csv", "full_build_cost.csv"):
-                    cells = [c.replace(",", "") if re.fullmatch(r"[\d,]+", c) else c for c in row]
+                    cells = [
+                        c.replace(",", "") if re.fullmatch(r"[\d,]+", c) else c
+                        for c in row
+                    ]
                 elif name == "patches_free_surface.csv":
-                    cells = [clean(c) if i < 12 or i in (13, 14) else c for i, c in enumerate(row)]
+                    cells = [
+                        clean(c) if i < 12 or i in (13, 14) else c
+                        for i, c in enumerate(row)
+                    ]
                 else:
                     cells = [clean(c) for c in row]
                 if len(cells) != len(header):
-                    raise SystemExit(f"{name}: {len(cells)} cells for {len(header)} columns: {row}")
+                    raise SystemExit(
+                        f"{name}: {len(cells)} cells for {len(header)} columns: {row}"
+                    )
                 writer.writerow(cells)
         print(f"wrote {path.relative_to(REPO)}: {len(rows)} rows")
 
@@ -115,7 +125,10 @@ def rms_ln(pairs: list[tuple[float, float]]) -> float:
 def cmd_check() -> None:
     tracks = read("tracks_ambench.csv")
     with open(REPO / "data/lpbf/in718/k1_single_tracks.csv", encoding="utf-8") as fh:
-        nist = {r["line"]: r for r in csv.DictReader(l for l in fh if not l.startswith('"#'))}
+        nist = {
+            r["line"]: r
+            for r in csv.DictReader(l for l in fh if not l.startswith('"#'))
+        }
     worst = 0.0
     for row in tracks:
         ref = nist[row["line"]]
@@ -124,12 +137,22 @@ def cmd_check() -> None:
             abs(float(row["depth_measured_um"]) - float(ref["depth_um"])),
             abs(float(row["width_measured_um"]) - float(ref["width_um"])),
         )
-    print(f"measured values of the note against the NIST workbook values: largest difference {worst:.2f} um")
-    depth = rms_ln([(float(r["depth_um"]), float(r["depth_measured_um"])) for r in tracks])
-    width = rms_ln([(float(r["width_um"]), float(r["width_measured_um"])) for r in tracks])
-    print(f"rms of ln(computed / measured): depth {depth:.3f} (note: 0.151), width {width:.3f} (note: 0.122)")
+    print(
+        f"measured values of the note against the NIST workbook values: largest difference {worst:.2f} um"
+    )
+    depth = rms_ln(
+        [(float(r["depth_um"]), float(r["depth_measured_um"])) for r in tracks]
+    )
+    width = rms_ln(
+        [(float(r["width_um"]), float(r["width_measured_um"])) for r in tracks]
+    )
+    print(
+        f"rms of ln(computed / measured): depth {depth:.3f} (note: 0.151), width {width:.3f} (note: 0.122)"
+    )
     pct = lambda key: math.sqrt(sum(float(r[key]) ** 2 for r in tracks) / len(tracks))  # noqa: E731
-    print(f"rms error in percent: depth {pct('depth_error_pct'):.1f}, width {pct('width_error_pct'):.1f}")
+    print(
+        f"rms error in percent: depth {pct('depth_error_pct'):.1f}, width {pct('width_error_pct'):.1f}"
+    )
     patches = [r for r in read("patches_conduction.csv") if r["relative_density_pct"]]
     hit = 0
     for r in patches:
@@ -141,18 +164,29 @@ def cmd_check() -> None:
         f"measured density: {hit} of {len(patches)} (note: 18 of 19)"
     )
     lof = [r for r in patches if r["reported"] == "LOF"]
-    ratios = [(100.0 - float(r["relative_density_pct"])) / float(r["unmelted_pct"]) for r in lof]
+    ratios = [
+        (100.0 - float(r["relative_density_pct"])) / float(r["unmelted_pct"])
+        for r in lof
+    ]
     print(
         "measured porosity over computed unmelted share at the lack-of-fusion points: "
         + ", ".join(f"{r['deck']} {x:.1f}" for r, x in zip(lof, ratios))
     )
     cost = read("tracks_window.csv")
     walls = sorted(float(r["wall_s"]) for r in cost)
-    print(f"window tracks: {len(cost)} runs, wall {walls[0]:.0f} to {walls[-1]:.0f} s, sum {sum(walls) / 3600:.2f} h")
+    print(
+        f"window tracks: {len(cost)} runs, wall {walls[0]:.0f} to {walls[-1]:.0f} s, sum {sum(walls) / 3600:.2f} h"
+    )
     walls = [float(r["wall_s"]) for r in read("patches_conduction.csv")]
     print(f"conduction patches: {len(walls)} runs, sum {sum(walls) / 3600:.2f} h")
-    walls = [float(m.group(1)) for r in read("patches_free_surface.csv") if (m := re.match(r"(\d+) s", r["note"]))]
-    print(f"free-surface patches that finished: {len(walls)} runs, sum {sum(walls) / 3600:.1f} h")
+    walls = [
+        float(m.group(1))
+        for r in read("patches_free_surface.csv")
+        if (m := re.match(r"(\d+) s", r["note"]))
+    ]
+    print(
+        f"free-surface patches that finished: {len(walls)} runs, sum {sum(walls) / 3600:.1f} h"
+    )
 
 
 def cmd_figures() -> None:
@@ -165,19 +199,37 @@ def cmd_figures() -> None:
     plt.rcParams.update({"font.size": 9, "axes.grid": True, "grid.alpha": 0.3})
     tracks = read("tracks_ambench.csv")
     with open(REPO / "data/lpbf/in718/k1_single_tracks.csv", encoding="utf-8") as fh:
-        nist = {r["line"]: r for r in csv.DictReader(l for l in fh if not l.startswith('"#'))}
+        nist = {
+            r["line"]: r
+            for r in csv.DictReader(l for l in fh if not l.startswith('"#'))
+        }
     # figure 1: the seven AM Bench tracks
     fig, axes = plt.subplots(1, 2, figsize=(8.2, 3.6))
-    for ax, key, label in ((axes[0], "depth", "pool depth"), (axes[1], "width", "pool width")):
+    for ax, key, label in (
+        (axes[0], "depth", "pool depth"),
+        (axes[1], "width", "pool width"),
+    ):
         measured = [float(r[f"{key}_measured_um"]) for r in tracks]
         computed = [float(r[f"{key}_um"]) for r in tracks]
         sd = [float(nist[r["line"]][f"{key}_sd_um"]) for r in tracks]
         low, high = 0.9 * min(measured + computed), 1.08 * max(measured + computed)
         ax.plot([low, high], [low, high], color="0.3", lw=0.8)
-        ax.fill_between([low, high], [0.9 * low, 0.9 * high], [1.1 * low, 1.1 * high], color="0.85", lw=0)
+        ax.fill_between(
+            [low, high],
+            [0.9 * low, 0.9 * high],
+            [1.1 * low, 1.1 * high],
+            color="0.85",
+            lw=0,
+        )
         ax.errorbar(measured, computed, xerr=sd, fmt="o", color="C0", ms=5, capsize=2)
         for r, x, y in zip(tracks, measured, computed):
-            ax.annotate(r["line"], (x, y), textcoords="offset points", xytext=(5, -9), fontsize=8)
+            ax.annotate(
+                r["line"],
+                (x, y),
+                textcoords="offset points",
+                xytext=(5, -9),
+                fontsize=8,
+            )
         ax.set_xlabel(f"measured {label} (um), NIST AMB2022-03")
         ax.set_ylabel(f"computed {label} (um), free surface, 10 um")
         ax.set_xlim(low, high)
@@ -201,7 +253,9 @@ def cmd_figures() -> None:
     )
     spot = [float(r["d4sigma_um"]) for r in window]
     for index, (ax, (key, label, log)) in enumerate(zip(axes.ravel(), panels)):
-        points = ax.scatter(ke, [float(r[key]) for r in window], c=spot, cmap="viridis", s=22)
+        points = ax.scatter(
+            ke, [float(r[key]) for r in window], c=spot, cmap="viridis", s=22
+        )
         if index >= 2:
             ax.set_xlabel("keyhole number Ke (absorptivity 0.70, as in the note)")
         ax.set_ylabel(label)
@@ -215,12 +269,20 @@ def cmd_figures() -> None:
                 ax.set_yticks([60, 100, 200, 400, 600])
                 ax.yaxis.set_major_formatter(ScalarFormatter())
                 ax.yaxis.set_minor_formatter(plt.NullFormatter())
-    fig.colorbar(points, ax=axes.ravel().tolist(), label="beam diameter D4sigma (um)", shrink=0.8)
+    fig.colorbar(
+        points, ax=axes.ravel().tolist(), label="beam diameter D4sigma (um)", shrink=0.8
+    )
     fig.savefig(FIG / "window_tracks_keyhole_number.png", dpi=200)
     plt.close(fig)
     # figure 3: conduction patches, unmelted share against measured porosity and overlap index
     patches = read("patches_conduction.csv")
-    style = {"LOF": ("C3", "s"), "dense": ("C0", "o"), "keyhole": ("C1", "^"), "cracks": ("C4", "D"), "": ("0.5", "x")}
+    style = {
+        "LOF": ("C3", "s"),
+        "dense": ("C0", "o"),
+        "keyhole": ("C1", "^"),
+        "cracks": ("C4", "D"),
+        "": ("0.5", "x"),
+    }
     fig, axes = plt.subplots(1, 2, figsize=(8.6, 3.7))
     for name, (color, marker) in style.items():
         chosen = [r for r in patches if r["reported"] == name]
@@ -229,13 +291,19 @@ def cmd_figures() -> None:
         axes[0].scatter(
             [float(r["overlap_index"]) for r in chosen],
             [max(float(r["unmelted_pct"]), 2e-3) for r in chosen],
-            color=color, marker=marker, s=24, label=name or "variation (no report)",
+            color=color,
+            marker=marker,
+            s=24,
+            label=name or "variation (no report)",
         )
         dense = [r for r in chosen if r["relative_density_pct"]]
         axes[1].scatter(
             [100.0 - float(r["relative_density_pct"]) for r in dense],
             [max(float(r["unmelted_pct"]), 2e-3) for r in dense],
-            color=color, marker=marker, s=24, label=name,
+            color=color,
+            marker=marker,
+            s=24,
+            label=name,
         )
     axes[0].axvline(1.0, color="0.3", lw=0.8)
     axes[0].set_xlabel("overlap index (H/W)^2 + (t/D)^2 of the computed pool")
@@ -256,7 +324,13 @@ def cmd_figures() -> None:
     # figure 4: cost
     fig, axes = plt.subplots(1, 2, figsize=(8.2, 3.4))
     gpus, seconds = [1, 4, 8], [7.09, 1.73, 0.79]
-    axes[0].plot(gpus, [seconds[0] / s for s in seconds], "o-", color="C0", label="measured (note)")
+    axes[0].plot(
+        gpus,
+        [seconds[0] / s for s in seconds],
+        "o-",
+        color="C0",
+        label="measured (note)",
+    )
     axes[0].plot(gpus, gpus, color="0.3", lw=0.8, label="ideal")
     axes[0].set_xlabel("GPUs (H200), 5 um free-surface deck, 2.0 M elements")
     axes[0].set_ylabel("speed-up over one GPU")
@@ -268,11 +342,22 @@ def cmd_figures() -> None:
     axes[1].set_xscale("log")
     axes[1].set_xlabel("days on 8 GPUs for the 12-layer reference box (extrapolated)")
     for name, value in zip(names, days):
-        axes[1].annotate(f"{value:g}", (value, name), textcoords="offset points", xytext=(3, -3), fontsize=8)
+        axes[1].annotate(
+            f"{value:g}",
+            (value, name),
+            textcoords="offset points",
+            xytext=(3, -3),
+            fontsize=8,
+        )
     fig.tight_layout()
     fig.savefig(FIG / "window_cost.png", dpi=200)
     plt.close(fig)
-    for name in ("window_tracks_ambench", "window_tracks_keyhole_number", "window_patches_lack_of_fusion", "window_cost"):
+    for name in (
+        "window_tracks_ambench",
+        "window_tracks_keyhole_number",
+        "window_patches_lack_of_fusion",
+        "window_cost",
+    ):
         print("wrote", (FIG / f"{name}.png").relative_to(REPO))
 
 

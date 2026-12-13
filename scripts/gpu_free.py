@@ -25,8 +25,14 @@ def cards() -> list[tuple[int, str, float, float]]:
     """(index, name, free GB, total GB) of every card."""
     if shutil.which("nvidia-smi"):
         out = subprocess.run(
-            ["nvidia-smi", "--query-gpu=index,name,memory.free,memory.total", "--format=csv,noheader,nounits"],
-            capture_output=True, text=True, check=True,
+            [
+                "nvidia-smi",
+                "--query-gpu=index,name,memory.free,memory.total",
+                "--format=csv,noheader,nounits",
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
         ).stdout
         rows = []
         for line in out.strip().splitlines():
@@ -36,7 +42,12 @@ def cards() -> list[tuple[int, str, float, float]]:
     if shutil.which("rocm-smi"):
         import json
 
-        out = subprocess.run(["rocm-smi", "--showmeminfo", "vram", "--json"], capture_output=True, text=True, check=True).stdout
+        out = subprocess.run(
+            ["rocm-smi", "--showmeminfo", "vram", "--json"],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
         rows = []
         for key, entry in sorted(json.loads(out).items()):
             if not key.startswith("card"):
@@ -54,12 +65,16 @@ def main() -> None:
     rows = cards()
     for index, name, free, total in rows:
         mark = "free enough" if free >= need else "busy"
-        print(f"cuda:{index}  {name:28s} {free:7.1f} GB free of {total:6.1f} GB   {mark}")
+        print(
+            f"cuda:{index}  {name:28s} {free:7.1f} GB free of {total:6.1f} GB   {mark}"
+        )
     chosen = sorted((r for r in rows if r[2] >= need), key=lambda r: -r[2])[:most]
     if not chosen:
         raise SystemExit(f"no card has {need:g} GB free.")
     devices = " ".join(f"cuda:{r[0]}" for r in sorted(chosen))
-    print(f'\n{len(chosen)} card(s) with at least {need:g} GB free:\n  global.rank_devices="{devices}"')
+    print(
+        f'\n{len(chosen)} card(s) with at least {need:g} GB free:\n  global.rank_devices="{devices}"'
+    )
 
 
 if __name__ == "__main__":

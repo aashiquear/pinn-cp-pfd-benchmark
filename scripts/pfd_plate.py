@@ -71,6 +71,7 @@ Stages:
 
 Usage: pfd_plate.py PIPELINE.i deck|run|curve|all
 """
+
 from __future__ import annotations
 
 import csv
@@ -178,16 +179,39 @@ def stage_deck(pl: dict, pipe: Path) -> Path:
     if pred == "none":
         sub["UTILITIES"] = ""
     elif pred == "linear":
-        sub["UTILITIES"] = "[Utilities]\n  [./predictor]\n    kind         = load_step_predictor\n    mode         = linear\n    warmup_steps = 2\n  []\n[]\n"
+        sub["UTILITIES"] = (
+            "[Utilities]\n  [./predictor]\n    kind         = load_step_predictor\n    mode         = linear\n    warmup_steps = 2\n  []\n[]\n"
+        )
     elif pred == "fem_solver_grain":
-        sub["UTILITIES"] = "\n".join([
-            "[Utilities]", "  [./predictor]", "    kind             = load_step_predictor", "    mode             = fem_residual",
-            "    baseline         = linear", "    warmup_steps     = 2", "    backend          = torch",
-            f"    device           = {pl.get('predictor_device', 'auto')}", f"    use_gpu          = {_bool(pl.get('predictor_gpu', True))}",
-            "    precision        = float64", "    hidden_layers    = 3", "    neurons          = 64", "    activation       = tanh",
-            "    fourier_features = false", "    epochs_initial   = 5", "    epochs_per_step  = 4", "    lr               = 1",
-            "    optimizer        = lbfgs", f"    residual_target  = {_num(pl.get('predictor_target', 0.05))}", "    reset_each_step  = false",
-            "    seed             = 0", "    node_features    = 'orientation grain_boundary'", "  []", "[]", ""])
+        sub["UTILITIES"] = "\n".join(
+            [
+                "[Utilities]",
+                "  [./predictor]",
+                "    kind             = load_step_predictor",
+                "    mode             = fem_residual",
+                "    baseline         = linear",
+                "    warmup_steps     = 2",
+                "    backend          = torch",
+                f"    device           = {pl.get('predictor_device', 'auto')}",
+                f"    use_gpu          = {_bool(pl.get('predictor_gpu', True))}",
+                "    precision        = float64",
+                "    hidden_layers    = 3",
+                "    neurons          = 64",
+                "    activation       = tanh",
+                "    fourier_features = false",
+                "    epochs_initial   = 5",
+                "    epochs_per_step  = 4",
+                "    lr               = 1",
+                "    optimizer        = lbfgs",
+                f"    residual_target  = {_num(pl.get('predictor_target', 0.05))}",
+                "    reset_each_step  = false",
+                "    seed             = 0",
+                "    node_features    = 'orientation grain_boundary'",
+                "  []",
+                "[]",
+                "",
+            ]
+        )
     else:
         raise SystemExit(f"predictor = {pred}: use none, linear or fem_solver_grain")
     if mech == "j2":
@@ -196,16 +220,42 @@ def stage_deck(pl: dict, pipe: Path) -> Path:
         entry = fit["laws"][law]
         sub.update({"E": _num(fit["E_MPa"]), "NU": _num(fit["nu"]), "HARDENING": law})
         if law == "power":
-            sub.update({"SIGMAY0": _num(entry["sigma_y0_MPa"]), "KHARD": _num(entry["K_MPa"]), "NHARD": _num(entry["n"]),
-                        "ALPHAPOINTS": "[]", "SIGMAPOINTS": "[]"})
+            sub.update(
+                {
+                    "SIGMAY0": _num(entry["sigma_y0_MPa"]),
+                    "KHARD": _num(entry["K_MPa"]),
+                    "NHARD": _num(entry["n"]),
+                    "ALPHAPOINTS": "[]",
+                    "SIGMAPOINTS": "[]",
+                }
+            )
         else:
-            sub.update({"SIGMAY0": _num(entry["yield_stress_points"][0]), "KHARD": "0.0", "NHARD": "1.0",
-                        "ALPHAPOINTS": _list(entry["plastic_strain_points"]), "SIGMAPOINTS": _list(entry["yield_stress_points"])})
+            sub.update(
+                {
+                    "SIGMAY0": _num(entry["yield_stress_points"][0]),
+                    "KHARD": "0.0",
+                    "NHARD": "1.0",
+                    "ALPHAPOINTS": _list(entry["plastic_strain_points"]),
+                    "SIGMAPOINTS": _list(entry["yield_stress_points"]),
+                }
+            )
     else:
         sub["POINTFILE"] = rel(_resolve(str(pl["points"]), pipe))
-        for key, name in (("C11", "C11"), ("C12", "C12"), ("C44", "C44"), ("MU", "mu"), ("GAMMA0", "gamma0"), ("NEXP", "nexp"),
-                          ("TAUC0", "tau_c0"), ("QLAT", "q_lat"), ("ALPHA0", "alpha0"), ("BURGERS", "burgers"),
-                          ("RHO0", "rho0"), ("K1", "k1"), ("YC", "y_c")):
+        for key, name in (
+            ("C11", "C11"),
+            ("C12", "C12"),
+            ("C44", "C44"),
+            ("MU", "mu"),
+            ("GAMMA0", "gamma0"),
+            ("NEXP", "nexp"),
+            ("TAUC0", "tau_c0"),
+            ("QLAT", "q_lat"),
+            ("ALPHA0", "alpha0"),
+            ("BURGERS", "burgers"),
+            ("RHO0", "rho0"),
+            ("K1", "k1"),
+            ("YC", "y_c"),
+        ):
             sub[key] = _num(pl[name])
     src = TEMPLATES[mech].read_text()
     for k, v in sub.items():
@@ -214,8 +264,18 @@ def stage_deck(pl: dict, pipe: Path) -> Path:
     if leftover:
         raise SystemExit(f"unsubstituted placeholders: {leftover}")
     (out / "pfd.i").write_text(src)
-    (out / "case.json").write_text(json.dumps({"pipeline": str(pipe), "mechanics": mech, "substitutions": sub,
-                                              "plate": {k: v for k, v in pl.items()}}, indent=1, default=str))
+    (out / "case.json").write_text(
+        json.dumps(
+            {
+                "pipeline": str(pipe),
+                "mechanics": mech,
+                "substitutions": sub,
+                "plate": {k: v for k, v in pl.items()},
+            },
+            indent=1,
+            default=str,
+        )
+    )
     print("wrote", out / "pfd.i")
     return out
 
@@ -226,9 +286,23 @@ def _capped(cmd: list, cap_gb: float):
     the run at the cap) when systemd-run works, else an address-space rlimit."""
     if cap_gb <= 0:
         return cmd, None
-    if shutil.which("systemd-run") and subprocess.run(
-            ["systemd-run", "--user", "--scope", "-q", "true"], capture_output=True, check=False).returncode == 0:
-        return ["systemd-run", "--user", "--scope", "-q", f"-pMemoryMax={cap_gb:g}G", "-pMemorySwapMax=0"] + cmd, None
+    if (
+        shutil.which("systemd-run")
+        and subprocess.run(
+            ["systemd-run", "--user", "--scope", "-q", "true"],
+            capture_output=True,
+            check=False,
+        ).returncode
+        == 0
+    ):
+        return [
+            "systemd-run",
+            "--user",
+            "--scope",
+            "-q",
+            f"-pMemoryMax={cap_gb:g}G",
+            "-pMemorySwapMax=0",
+        ] + cmd, None
     cap = int(cap_gb * 1024**3)
     return cmd, lambda: resource.setrlimit(resource.RLIMIT_AS, (cap, cap))
 
@@ -242,7 +316,12 @@ def stage_run(pl: dict, pipe: Path) -> None:
         print("exists, skipping run:", out / "solver" / "summary.json")
         return
     threads = str(int(pl.get("threads", 2)))
-    env = dict(os.environ, OMP_NUM_THREADS=threads, MKL_NUM_THREADS=threads, PYTHONFAULTHANDLER="1")
+    env = dict(
+        os.environ,
+        OMP_NUM_THREADS=threads,
+        MKL_NUM_THREADS=threads,
+        PYTHONFAULTHANDLER="1",
+    )
     # Memory cap per run (memory_cap_gb, 0 = none): a runaway allocation after
     # a backward-Euler fallback once took 52 GB and froze the host (docs/10
     # §10). The cap is on resident memory (a cgroup scope, systemd-run): an
@@ -250,11 +329,17 @@ def stage_run(pl: dict, pipe: Path) -> None:
     # barely touch, and failed runs at 6 GB resident (docs/12 §4.3).
     cmd, limit = _capped([PINNACLE, "run", "pfd.i"], float(pl.get("memory_cap_gb", 16)))
     with (out / "run.log").open("w") as log:
-        rc = subprocess.run(cmd, cwd=out, stdout=log, stderr=subprocess.STDOUT, env=env,
-                            preexec_fn=limit).returncode
+        rc = subprocess.run(
+            cmd,
+            cwd=out,
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            env=env,
+            preexec_fn=limit,
+        ).returncode
     (out / "run_exit.txt").write_text(f"{rc}\n")
     ckpts = _checkpoints(out)
-    for c in (ckpts if rc == 0 else ckpts[:-1]):
+    for c in ckpts if rc == 0 else ckpts[:-1]:
         c.unlink()
     print("pinnacle run exit", rc, "->", out)
 
@@ -284,36 +369,61 @@ def stage_curve(pl: dict, pipe: Path) -> dict:
         if not ckpts:
             raise SystemExit(f"{out}: the run did not finish and left no checkpoint")
         with ckpts[-1].open("rb") as fh:
-            rows = [{k: ("" if v is None else str(float(v)) if isinstance(v, (bool, int, float, np.floating, np.integer)) else str(v))
-                     for k, v in r.items()} for r in pickle.load(fh)["history"]]
+            rows = [
+                {
+                    k: (
+                        ""
+                        if v is None
+                        else str(float(v))
+                        if isinstance(v, (bool, int, float, np.floating, np.integer))
+                        else str(v)
+                    )
+                    for k, v in r.items()
+                }
+                for r in pickle.load(fh)["history"]
+            ]
         print("run died: curve from", ckpts[-1].name)
     else:
-        rows = [r for r in csv.DictReader(hist.open()) if r.get("executioner", r.get("kind", "")) in ("", "staggered", "monolithic")]
-    rows = [r for r in rows if "step_factor" in r and r["step_factor"] not in ("", "nan")]
+        rows = [
+            r
+            for r in csv.DictReader(hist.open())
+            if r.get("executioner", r.get("kind", ""))
+            in ("", "staggered", "monolithic")
+        ]
+    rows = [
+        r for r in rows if "step_factor" in r and r["step_factor"] not in ("", "nan")
+    ]
     strain = float(pl.get("strain", 0.2))
     area = float(pl.get("height", 50.0)) * float(pl.get("thickness", 1.0))
     thr = float(pl.get("damage_threshold", 0.8))
     res = []
     for r in rows:
         lf = _f(r, "load_factor", _f(r, "step_factor"))
-        res.append({
-            "step": int(float(r["step"])),
-            "nominal_strain": lf * strain,
-            "time": _f(r, "time", lf * float(pl.get("t_end", 200.0))),
-            "eng_stress": _f(r, "reaction_x") / area,
-            "mean_stress_xx": _f(r, "mean_stress_00"),   # PINNACLE indexes tensor entries 00, 01, ..., 22
-            "max_damage": _f(r, "max_damage"),
-            "max_element_damage": _f(r, "max_element_damage"),
-            "nodes_above": int(_f(r, "nodes_above_threshold", 0)),
-            "elements_above": int(_f(r, "elements_above_threshold", 0)),
-            "alternations": int(_f(r, "iterations", 0)),
-            "newton_iterations": int(_f(r, "mech_iterations", 0)),
-            "converged": int(_converged(r.get("converged", "1"))),
-            "mech_converged": int(_converged(r.get("mech_converged", "1"))),
-        })
+        res.append(
+            {
+                "step": int(float(r["step"])),
+                "nominal_strain": lf * strain,
+                "time": _f(r, "time", lf * float(pl.get("t_end", 200.0))),
+                "eng_stress": _f(r, "reaction_x") / area,
+                "mean_stress_xx": _f(
+                    r, "mean_stress_00"
+                ),  # PINNACLE indexes tensor entries 00, 01, ..., 22
+                "max_damage": _f(r, "max_damage"),
+                "max_element_damage": _f(r, "max_element_damage"),
+                "nodes_above": int(_f(r, "nodes_above_threshold", 0)),
+                "elements_above": int(_f(r, "elements_above_threshold", 0)),
+                "alternations": int(_f(r, "iterations", 0)),
+                "newton_iterations": int(_f(r, "mech_iterations", 0)),
+                "converged": int(_converged(r.get("converged", "1"))),
+                "mech_converged": int(_converged(r.get("mech_converged", "1"))),
+            }
+        )
     with (out / "results.csv").open("w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(res[0])); w.writeheader(); w.writerows(res)
-    e = np.array([x["nominal_strain"] for x in res]); s = np.array([x["eng_stress"] for x in res])
+        w = csv.DictWriter(fh, fieldnames=list(res[0]))
+        w.writeheader()
+        w.writerows(res)
+    e = np.array([x["nominal_strain"] for x in res])
+    s = np.array([x["eng_stress"] for x in res])
     first_node = next((x for x in res if x["nodes_above"] > 0), None)
     first_elem = next((x for x in res if x["elements_above"] > 0), None)
     ok = np.isfinite(s)
@@ -323,12 +433,17 @@ def stage_curve(pl: dict, pipe: Path) -> dict:
         "damage_threshold": thr,
         "peak_eng_stress": float(np.nanmax(s)) if ok.any() else None,
         "strain_at_peak": float(e[np.nanargmax(s)]) if ok.any() else None,
-        "fracture_energy_MPa": float(np.trapezoid(s[ok], e[ok])) if ok.sum() > 1 else None,
-        "final_strain": float(e[-1]), "final_eng_stress": float(s[-1]), "final_max_damage": res[-1]["max_damage"],
+        "fracture_energy_MPa": float(np.trapezoid(s[ok], e[ok]))
+        if ok.sum() > 1
+        else None,
+        "final_strain": float(e[-1]),
+        "final_eng_stress": float(s[-1]),
+        "final_max_damage": res[-1]["max_damage"],
         "stopped_early": len(res) < int(pl.get("n_steps", 256)),
         "mechanics_failed": int(any(not x["mech_converged"] for x in res)),
         "run_died": died,
-        "steps": len(res), "steps_converged": int(sum(x["converged"] for x in res)),
+        "steps": len(res),
+        "steps_converged": int(sum(x["converged"] for x in res)),
         "newton_iterations": int(sum(x["newton_iterations"] for x in res)),
         "alternations": int(sum(x["alternations"] for x in res)),
     }
@@ -339,8 +454,10 @@ def stage_curve(pl: dict, pipe: Path) -> dict:
 
 def main(argv):
     if len(argv) < 3:
-        print(__doc__); return 2
-    pipe = Path(argv[1]).resolve(); pl = read_pipeline(pipe)
+        print(__doc__)
+        return 2
+    pipe = Path(argv[1]).resolve()
+    pl = read_pipeline(pipe)
     stages = ["deck", "run", "curve"] if argv[2] == "all" else argv[2:]
     for st in stages:
         {"deck": stage_deck, "run": stage_run, "curve": stage_curve}[st](pl, pipe)

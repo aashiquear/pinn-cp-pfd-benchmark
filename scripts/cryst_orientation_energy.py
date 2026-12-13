@@ -14,6 +14,7 @@ Usage: python3 scripts/cryst_orientation_energy.py
 Writes figures/crystallization/c1_orientation_energy.png and
 results/crystallization/orientation/c1_features.csv (reference values, no PINNACLE run).
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -25,8 +26,16 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-plt.rcParams.update({"font.size": 10, "axes.grid": False, "savefig.dpi": 200, "axes.linewidth": 0.8,
-                     "legend.frameon": False, "mathtext.fontset": "cm"})
+plt.rcParams.update(
+    {
+        "font.size": 10,
+        "axes.grid": False,
+        "savefig.dpi": 200,
+        "axes.linewidth": 0.8,
+        "legend.frameon": False,
+        "mathtext.fontset": "cm",
+    }
+)
 
 
 def f_ori(u: np.ndarray, m: float, n: float, x: float) -> np.ndarray:
@@ -48,10 +57,12 @@ def main() -> None:
     i_min = np.where(mid)[0][np.argmin(f[mid])]
     out = ROOT / "results/crystallization/orientation"
     out.mkdir(parents=True, exist_ok=True)
-    rows = [("local maximum", angle[i_max], f[i_max], "about 20 deg (caption)"),
-            ("metastable minimum", angle[i_min], f[i_min], "30 deg (caption)"),
-            ("value at 90 deg", 90.0, f[-1], "1 (axis of the figure)"),
-            ("value at 0 deg", 0.0, f[0], "0")]
+    rows = [
+        ("local maximum", angle[i_max], f[i_max], "about 20 deg (caption)"),
+        ("metastable minimum", angle[i_min], f[i_min], "30 deg (caption)"),
+        ("value at 90 deg", 90.0, f[-1], "1 (axis of the figure)"),
+        ("value at 0 deg", 0.0, f[0], "0"),
+    ]
     with (out / "c1_features.csv").open("w") as fh:
         fh.write("feature,angle_deg,f_ori_over_HT_2xi0,published\n")
         for r in rows:
@@ -60,12 +71,17 @@ def main() -> None:
     fig, ax = plt.subplots(figsize=(4.4, 3.4))
     ax.plot(angle, f, color="black", lw=1.2, label=r"$k=2,\ m=3,\ n=1/2,\ x=0.2$")
     for mm, col in ((1.0, "#1f4e79"), (2.0, "#c0392b")):
-        ax.plot(angle, f_ori(u, mm, n, x), color=col, lw=0.9, ls="--", label=rf"$m={mm:g}$")
-    ax.set_xlim(0, 90); ax.set_ylim(0, 1.2)
+        ax.plot(
+            angle, f_ori(u, mm, n, x), color=col, lw=0.9, ls="--", label=rf"$m={mm:g}$"
+        )
+    ax.set_xlim(0, 90)
+    ax.set_ylim(0, 1.2)
     ax.set_xlabel(r"$\xi_0|\nabla\theta|\,2\pi/k$ (deg)")
     ax.set_ylabel(r"$f_{ori}$ $[HT/2\xi_0]$")
     ax.legend(loc="lower right", fontsize=8)
-    fig.savefig(ROOT / "figures/crystallization/c1_orientation_energy.png", bbox_inches="tight")
+    fig.savefig(
+        ROOT / "figures/crystallization/c1_orientation_energy.png", bbox_inches="tight"
+    )
     print("wrote figures/crystallization/c1_orientation_energy.png")
 
 

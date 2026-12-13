@@ -7,6 +7,7 @@ first); b and w are the calibrated values that script prints and stores.
 
 Usage: python3 scripts/cryst_hard_sphere_decks.py
 """
+
 from __future__ import annotations
 
 import csv
@@ -193,16 +194,35 @@ def main() -> None:
         phi_inf, interface = float(row["phi_inf"]), row["interface"]
         b, w = float(row["b"]), float(row["w"])
         r, m, phi = profiles[f"{interface}_{phi_inf:.4f}"]
-        (amp, radius, width), _ = curve_fit(droplet, r, m, p0=[1 - m[0], r[np.argmin(abs(m - 0.5 * (1 + m[0])))], 2.5])
+        (amp, radius, width), _ = curve_fit(
+            droplet, r, m, p0=[1 - m[0], r[np.argmin(abs(m - 0.5 * (1 + m[0])))], 2.5]
+        )
         name = f"f1_nucleus_{interface}_phi{phi_inf:.4f}_fem"
-        paper = ("\n#   Paper: W* = 40.63 kT (`reported_text`)."
-                 if abs(phi_inf - 0.5207) < 1e-9 and interface == "average" else "")
+        paper = (
+            "\n#   Paper: W* = 40.63 kT (`reported_text`)."
+            if abs(phi_inf - 0.5207) < 1e-9 and interface == "average"
+            else ""
+        )
         r_max = 60.0
-        text = TEMPLATE.format(phi_inf=phi_inf, b=b, w=w, w_star=float(row["W_pft"]), m0=float(m[0]),
-                               phi0=float(phi[0]), paper=paper, name=name, r_max=r_max,
-                               divisions=int(r_max / 0.025), amp=amp, radius=radius, width=width,
-                               dphi=float(phi[0] - phi_inf) * amp / (1 - m[0]),
-                               gamma=float(row["gamma"]), d1090=float(row["d1090"]), interface=interface)
+        text = TEMPLATE.format(
+            phi_inf=phi_inf,
+            b=b,
+            w=w,
+            w_star=float(row["W_pft"]),
+            m0=float(m[0]),
+            phi0=float(phi[0]),
+            paper=paper,
+            name=name,
+            r_max=r_max,
+            divisions=int(r_max / 0.025),
+            amp=amp,
+            radius=radius,
+            width=width,
+            dphi=float(phi[0] - phi_inf) * amp / (1 - m[0]),
+            gamma=float(row["gamma"]),
+            d1090=float(row["d1090"]),
+            interface=interface,
+        )
         (OUT / f"{name}.i").write_text(text)
     print(len(rows), "decks in", OUT.relative_to(ROOT))
 

@@ -12,9 +12,14 @@ A4 (first step), ``decks/twin/A4_mg_twin_lamella_thickening.i``: a seeded {10-12
 Mg plate pulled along the c axis. The twin fraction that removes the stress is the lever rule
 elongation / (H eps0_yy), eps0_yy the y-y component of the twin strain.
 
+A4 (second step), ``decks/twin/A4_mg_twin_nucleation_at_boundary.i``: the same plate without
+a twin, pulled at a constant rate. Nuclei form at random on a band, with a rate that rises
+as (G / G0)^20 with the driving force G = sigma : eps0; before the event the plate is
+elastic and G is known in closed form.
+
 Usage: python scripts/twin_phase_field_check.py [--no-run]
 Writes results/twin/A2_A4_summary.csv and figures/twin/A2_twin_boundary_shear_strip.png,
-figures/twin/A4_mg_twin_lamella_thickening.png.
+figures/twin/A4_mg_twin_lamella_thickening.png, figures/twin/A4_mg_twin_nucleation_at_boundary.png.
 """
 
 from __future__ import annotations
@@ -35,6 +40,9 @@ from pinnacle.materials.twin_geometry import twin_system
 
 ROOT = Path(__file__).resolve().parents[1]
 A2, A4 = "A2_twin_boundary_shear_strip", "A4_mg_twin_lamella_thickening"
+A4N = "A4_mg_twin_nucleation_at_boundary"
+# A4N, as in the deck: plate 40 x 60 um, top at 0.5 um/s, threshold 40 MPa, band at y = 30 um
+RATE_N, THRESHOLD_N, BAND_N, YOUNG, POISSON = 0.5, 40.0, 30.0, 48490.0, 0.2897
 # A2, as in the deck (dimensionless)
 GAMMA, TOP, START, MOBILITY, KAPPA, WELL, MU, HEIGHT = (
     0.1,
@@ -92,9 +100,9 @@ def main() -> None:
         "--no-run", action="store_true", help="only evaluate existing results"
     )
     args = parser.parse_args()
-    wall = {A2: float("nan"), A4: float("nan")}
+    wall = {A2: float("nan"), A4: float("nan"), A4N: float("nan")}
     if not args.no_run:
-        wall = {case: run(case) for case in (A2, A4)}
+        wall = {case: run(case) for case in (A2, A4, A4N)}
     rows: list[tuple[str, str, float, float]] = []
     figures = ROOT / "figures" / "twin"
     figures.mkdir(parents=True, exist_ok=True)
@@ -219,13 +227,114 @@ def main() -> None:
     fig.savefig(figures / f"{A4}.png", dpi=200)
     plt.close(fig)
 
+    # ---- A4, second step: nucleation at a boundary band
+    h = history(A4N)
+    force_rate = (
+        eps_yy * YOUNG / (1.0 - POISSON**2) * RATE_N / PLATE_Y
+    )  # MPa/s, elastic plate
+    first = int(np.argmax(h["eta_max"] > 1.0e-6))  # the step that inserted the nucleus
+    t_before = h["t"][first] - h["dt"][first]
+    lever = RATE_N * h["t"] / (PLATE_Y * eps_yy)
+    nodes, eta = read_vtk_scalar(
+        ROOT / "results" / "twin" / A4N / "fields.vtk", "field_eta"
+    )
+    # mid-plane of the lamella: weighted mean of the distance along the twin-plane normal
+    along = nodes[:, 0] * n_s[0] + nodes[:, 1] * n_s[1]
+    middle = float(np.sum(along * eta) / np.sum(eta))
+    x_on_band = (middle - BAND_N * n_s[1]) / n_s[0]  # where that plane meets the band
+    rows += [
+        (
+            A4N,
+            "driving force per second before the event, MPa/s",
+            float("nan"),
+            force_rate,
+        ),
+        (
+            A4N,
+            "time at which the threshold is reached, s",
+            float("nan"),
+            THRESHOLD_N / force_rate,
+        ),
+        (A4N, "start of the step with the first event, s", t_before, float("nan")),
+        (
+            A4N,
+            "driving force at the event over the threshold",
+            force_rate * t_before / THRESHOLD_N,
+            1.0,
+        ),
+        (A4N, "largest eta before the event", h["eta_max"][:first].max(), 0.0),
+        (
+            A4N,
+            "x where the lamella mid-plane meets the band y = 30 um",
+            x_on_band,
+            float("nan"),
+        ),
+        (
+            A4N,
+            "largest eta farther than 20 um from the lamella mid-plane",
+            eta[np.abs(along - middle) > 20.0].max(),
+            0.0,
+        ),
+        (A4N, "twin fraction at the end", h["eta_mean"][-1], lever[-1]),
+        (
+            A4N,
+            "share of nodes with 0.3 < eta < 0.7",
+            float(np.mean((eta > 0.3) & (eta < 0.7))),
+            float("nan"),
+        ),
+        (A4N, "end time, s", h["t"][-1], float("nan")),
+        (A4N, "steps not converged", float(np.sum(h["converged"] < 0.5)), 0.0),
+        (
+            A4N,
+            "largest number of Newton iterations",
+            h["newton_iters"].max(),
+            float("nan"),
+        ),
+        (A4N, "wall time, s", wall[A4N], float("nan")),
+    ]
+    fig, axes = plt.subplots(
+        1, 2, figsize=(9.0, 4.2), gridspec_kw={"width_ratios": [1.0, 1.3]}
+    )
+    nx = np.unique(nodes[:, 0]).size
+    image = axes[0].imshow(
+        eta.reshape(-1, nx),
+        origin="lower",
+        extent=(0, PLATE_X, 0, PLATE_Y),
+        cmap="viridis",
+        vmin=0,
+        vmax=1,
+    )
+    axes[0].axhspan(BAND_N - 1.5, BAND_N + 1.5, color="w", alpha=0.25, lw=0)
+    axes[0].set_xlabel("x (um)")
+    axes[0].set_ylabel("y (um), c axis and load")
+    axes[0].set_title("eta at the end; light band: where nuclei may form", fontsize=9)
+    fig.colorbar(image, ax=axes[0], fraction=0.046)
+    axes[1].plot(h["t"], lever, "k-", lw=1.2, label="lever rule (stress-free)")
+    axes[1].plot(h["t"], h["eta_mean"], color="tab:blue", label="PINNACLE, mean of eta")
+    axes[1].axvline(
+        THRESHOLD_N / force_rate,
+        color="gray",
+        ls=":",
+        lw=0.9,
+        label="threshold reached",
+    )
+    axes[1].axvline(t_before, color="tab:red", ls="--", lw=0.9, label="first event")
+    axes[1].set_xlabel("time (s)")
+    axes[1].set_ylabel("twin volume fraction")
+    axes[1].legend(frameon=False, fontsize=8)
+    fig.tight_layout()
+    fig.savefig(figures / f"{A4N}.png", dpi=200)
+    plt.close(fig)
+
     out = ROOT / "results" / "twin" / "A2_A4_summary.csv"
     with out.open("w", newline="") as handle:
         writer = csv.writer(handle)
         writer.writerow(["case", "quantity", "pinnacle", "reference"])
         writer.writerows(rows)
     for case, name, value, reference in rows:
-        print(f"{case[:2]}  {name:62s} {value:14.6g} {reference:14.6g}")
+        print(
+            f"{case[:2] + ('n' if case == A4N else ' ')}  {name:62s} {value:14.6g} {reference:14.6g}"
+        )
 
 
 if __name__ == "__main__":

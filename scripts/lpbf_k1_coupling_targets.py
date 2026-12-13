@@ -51,8 +51,20 @@ def main() -> None:
             "# provenance: derived by scripts/lpbf_k1_coupling_targets.py from the NIST record (not in this repository)\n"
         )
         writer = csv.writer(handle)
-        writer.writerow(["line", "power_W", "speed_mm_s", "d4sigma_um", "tracks", "duration_ms", "coupling",
-                         "sd_tracks", "sd_time", "coupling_first_half_ms"])
+        writer.writerow(
+            [
+                "line",
+                "power_W",
+                "speed_mm_s",
+                "d4sigma_um",
+                "tracks",
+                "duration_ms",
+                "coupling",
+                "sd_tracks",
+                "sd_time",
+                "coupling_first_half_ms",
+            ]
+        )
         for line, power, speed, spot in CASES:
             means, spreads, early, duration = [], [], [], 0.0
             for repeat in (1, 2, 3):
@@ -63,9 +75,20 @@ def main() -> None:
                 spreads.append(value[steady].std())
                 early.append(value[time <= 0.5].mean())
                 duration = float(time[-1])
-            writer.writerow([line, f"{power:g}", f"{speed:g}", f"{spot:g}", 3, f"{duration:.2f}",
-                             f"{np.mean(means):.4f}", f"{np.std(means, ddof=1):.4f}", f"{np.mean(spreads):.4f}",
-                             f"{np.mean(early):.4f}"])
+            writer.writerow(
+                [
+                    line,
+                    f"{power:g}",
+                    f"{speed:g}",
+                    f"{spot:g}",
+                    3,
+                    f"{duration:.2f}",
+                    f"{np.mean(means):.4f}",
+                    f"{np.std(means, ddof=1):.4f}",
+                    f"{np.mean(spreads):.4f}",
+                    f"{np.mean(early):.4f}",
+                ]
+            )
     print(out.read_text())
 
 

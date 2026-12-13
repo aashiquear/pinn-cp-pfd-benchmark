@@ -18,6 +18,7 @@ Measures at the first saved frame with a crystalline fraction above 1 %:
                       contact angle of 90 degrees)
   in the liquid       all others
 """
+
 from __future__ import annotations
 
 import csv
@@ -54,14 +55,27 @@ def logical(nodes: np.ndarray):
 
 
 def main() -> None:
-    plt.rcParams.update({"font.size": 9, "savefig.dpi": 200, "axes.linewidth": 0.8, "mathtext.fontset": "cm"})
-    runs = sorted(p for p in RES.glob("e5_rough_wall_std*_fem") if (p / "fields.pvd").exists())
+    plt.rcParams.update(
+        {
+            "font.size": 9,
+            "savefig.dpi": 200,
+            "axes.linewidth": 0.8,
+            "mathtext.fontset": "cm",
+        }
+    )
+    runs = sorted(
+        p for p in RES.glob("e5_rough_wall_std*_fem") if (p / "fields.pvd").exists()
+    )
     rows = []
     shown: dict[str, int] = {}  # the figure shows the first run of every noise level
     for run in runs:
         shown.setdefault(re.search(r"_std([0-9.]+)_", run.name).group(1), len(shown))
-    fig_row = {next(r.name for r in runs if f"_std{k}_" in r.name): v for k, v in shown.items()}
-    fig, axes = plt.subplots(len(shown), 4, figsize=(13.0, 1.9 * len(shown) + 0.4), squeeze=False)
+    fig_row = {
+        next(r.name for r in runs if f"_std{k}_" in r.name): v for k, v in shown.items()
+    }
+    fig, axes = plt.subplots(
+        len(shown), 4, figsize=(13.0, 1.9 * len(shown) + 0.4), squeeze=False
+    )
     for i, run in enumerate(runs):
         std = float(re.search(r"_std([0-9.]+)_", run.name).group(1))
         files = series_files(run)
@@ -100,24 +114,61 @@ def main() -> None:
                     ridge += 1
             elif r_site >= nr - 3 or c_site <= 2 or c_site >= nc - 3:
                 other_wall += 1
-        steps = np.linspace(0, len(list(csv.DictReader((run / "solver_history.csv").open()))), len(files)).round()
-        rows.append({"run": run.name, "noise_std": std, "frame_step": int(steps[k0]),
-                     "crystalline_fraction": fractions[k0], "crystals": count, "on_rough_wall": on_wall,
-                     "in_groove": groove, "on_ridge": ridge, "on_flat_walls": other_wall,
-                     "in_the_liquid": count - on_wall - other_wall})
+        steps = np.linspace(
+            0,
+            len(list(csv.DictReader((run / "solver_history.csv").open()))),
+            len(files),
+        ).round()
+        rows.append(
+            {
+                "run": run.name,
+                "noise_std": std,
+                "frame_step": int(steps[k0]),
+                "crystalline_fraction": fractions[k0],
+                "crystals": count,
+                "on_rough_wall": on_wall,
+                "in_groove": groove,
+                "on_ridge": ridge,
+                "on_flat_walls": other_wall,
+                "in_the_liquid": count - on_wall - other_wall,
+            }
+        )
         picks = [k for k in (k0 - 1, k0, k0 + 1, k0 + 2) if 0 <= k < len(frames)]
         for ax, k in zip(axes[fig_row[run.name]] if run.name in fig_row else [], picks):
-            ax.pcolormesh(X, Y, frames[k], cmap="gray", vmin=0, vmax=1, shading="gouraud", rasterized=True)
+            ax.pcolormesh(
+                X,
+                Y,
+                frames[k],
+                cmap="gray",
+                vmin=0,
+                vmax=1,
+                shading="gouraud",
+                rasterized=True,
+            )
             ax.fill_between(X[0], wall, wall.min() - 4, color="#c8553d", lw=0)
-            ax.set_aspect("equal"); ax.set_xticks([]); ax.set_yticks([])
-            ax.set_title(f"noise {std:g}, step {int(steps[k])}, X = {fractions[k]:.2f}", fontsize=8)
+            ax.set_aspect("equal")
+            ax.set_xticks([])
+            ax.set_yticks([])
+            ax.set_title(
+                f"noise {std:g}, step {int(steps[k])}, X = {fractions[k]:.2f}",
+                fontsize=8,
+            )
         gfig, gax = plt.subplots(figsize=(5.2, 2.8))
-        mesh = gax.pcolormesh(X, Y, frames[0], cmap="gray", vmin=0, vmax=1, shading="gouraud")
+        mesh = gax.pcolormesh(
+            X, Y, frames[0], cmap="gray", vmin=0, vmax=1, shading="gouraud"
+        )
         gax.fill_between(X[0], wall, wall.min() - 4, color="#c8553d", lw=0)
-        gax.set_aspect("equal"); gax.set_xticks([]); gax.set_yticks([])
+        gax.set_aspect("equal")
+        gax.set_xticks([])
+        gax.set_yticks([])
         last = next((k for k, f in enumerate(fractions) if f > 0.98), len(frames) - 1)
-        FuncAnimation(gfig, lambda k, mesh=mesh, frames=frames: (mesh.set_array(frames[k].ravel()),),
-                      frames=last + 1).save(FIG / f"e5_rough_wall_{run.name}.gif", writer=PillowWriter(fps=3), dpi=80)
+        FuncAnimation(
+            gfig,
+            lambda k, mesh=mesh, frames=frames: (mesh.set_array(frames[k].ravel()),),
+            frames=last + 1,
+        ).save(
+            FIG / f"e5_rough_wall_{run.name}.gif", writer=PillowWriter(fps=3), dpi=80
+        )
         plt.close(gfig)
     fig.tight_layout()
     fig.savefig(FIG / "e5_rough_wall.png", bbox_inches="tight")
@@ -126,10 +177,32 @@ def main() -> None:
         wr = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
         wr.writeheader()
         wr.writerows(rows)
-    tot = {k: sum(r[k] for r in rows) for k in ('crystals', 'on_rough_wall', 'in_groove', 'on_ridge', 'on_flat_walls', 'in_the_liquid')}
-    print('total', tot, 'wall rows share of the nodes', 3.0 / nr, 'groove share of the wall', float((wall < mid).mean()))
+    tot = {
+        k: sum(r[k] for r in rows)
+        for k in (
+            "crystals",
+            "on_rough_wall",
+            "in_groove",
+            "on_ridge",
+            "on_flat_walls",
+            "in_the_liquid",
+        )
+    }
+    print(
+        "total",
+        tot,
+        "wall rows share of the nodes",
+        3.0 / nr,
+        "groove share of the wall",
+        float((wall < mid).mean()),
+    )
     for r in rows:
-        print(" ".join(f"{k}={v:.3g}" if isinstance(v, float) else f"{k}={v}" for k, v in r.items()))
+        print(
+            " ".join(
+                f"{k}={v:.3g}" if isinstance(v, float) else f"{k}={v}"
+                for k, v in r.items()
+            )
+        )
     print("wrote figures/crystallization/e5_rough_wall.png")
 
 

@@ -70,8 +70,16 @@ def integrate(mat, backend, F_of_t, t_end, n_steps, state=None):
     """Explicit-Euler drive of the material point along a prescribed F(t)."""
     st = {k: v for k, v in (state or mat.initial_state()).items()}
     dt = t_end / n_steps
-    out = {"t": [], "F11": [], "sig11": [], "sig22": [], "sig33": [],
-           "rho_mean": [], "tau_c_max": [], "gdot_absmax": []}
+    out = {
+        "t": [],
+        "F11": [],
+        "sig11": [],
+        "sig22": [],
+        "sig33": [],
+        "rho_mean": [],
+        "tau_c_max": [],
+        "gdot_absmax": [],
+    }
     for i in range(n_steps + 1):
         t = i * dt
         F = backend.tensor(np.ascontiguousarray(F_of_t(t)))
@@ -85,7 +93,9 @@ def integrate(mat, backend, F_of_t, t_end, n_steps, state=None):
         out["sig33"].append(float(sig[2, 2]))
         out["rho_mean"].append(float(np.mean(backend.to_numpy(st["rho"]))))
         out["tau_c_max"].append(float(np.max(backend.to_numpy(info["tau_c"]))))
-        out["gdot_absmax"].append(float(np.max(np.abs(backend.to_numpy(info["gamma_dot"])))))
+        out["gdot_absmax"].append(
+            float(np.max(np.abs(backend.to_numpy(info["gamma_dot"]))))
+        )
         st = st_new
     return {k: np.asarray(v) for k, v in out.items()}, st
 
@@ -107,8 +117,12 @@ def group_paths(backend, edot=1.0e-3, e_max=0.02, n_steps=400):
     res = {}
 
     res["monotonic"] = integrate(
-        make_material(backend), backend,
-        F_isochoric_uniaxial(lambda t: edot * t), t_end, n_steps)[0]
+        make_material(backend),
+        backend,
+        F_isochoric_uniaxial(lambda t: edot * t),
+        t_end,
+        n_steps,
+    )[0]
 
     def unload_reload(t):
         # load to e_max, unload to e_max/2, reload to e_max
@@ -120,14 +134,20 @@ def group_paths(backend, edot=1.0e-3, e_max=0.02, n_steps=400):
         return e_max * (0.5 + 2.0 * (f - 0.75))
 
     res["unload_reload"] = integrate(
-        make_material(backend), backend,
-        F_isochoric_uniaxial(unload_reload), t_end, n_steps)[0]
+        make_material(backend),
+        backend,
+        F_isochoric_uniaxial(unload_reload),
+        t_end,
+        n_steps,
+    )[0]
 
     def F_biaxial(t):
         lam = 1.0 + edot * t
         return np.diag([lam, lam, 1.0 / lam**2])
 
-    res["biaxial"] = integrate(make_material(backend), backend, F_biaxial, t_end, n_steps)[0]
+    res["biaxial"] = integrate(
+        make_material(backend), backend, F_biaxial, t_end, n_steps
+    )[0]
 
     def F_nonproportional(t):
         # axial extension first, then shear at fixed axial stretch (an L-path)
@@ -139,7 +159,8 @@ def group_paths(backend, edot=1.0e-3, e_max=0.02, n_steps=400):
         return Fm
 
     res["nonproportional"] = integrate(
-        make_material(backend), backend, F_nonproportional, t_end, n_steps)[0]
+        make_material(backend), backend, F_nonproportional, t_end, n_steps
+    )[0]
     return res
 
 
@@ -149,8 +170,13 @@ def group_numerics(backend, edot=1.0e-3, e_max=0.01):
     ref = None
     conv = []
     for n in (100, 200, 400, 800, 1600, 3200):
-        r, st = integrate(make_material(backend), backend,
-                          F_isochoric_uniaxial(lambda t: edot * t), t_end, n)
+        r, st = integrate(
+            make_material(backend),
+            backend,
+            F_isochoric_uniaxial(lambda t: edot * t),
+            t_end,
+            n,
+        )
         val = (r["sig11"][-1], r["rho_mean"][-1])
         if ref is not None:
             conv.append({"n_steps": n, "sig11": val[0], "rho_mean": val[1]})
@@ -169,7 +195,9 @@ def group_numerics(backend, edot=1.0e-3, e_max=0.01):
     # agreement of the two step sizes is the check that the update is smooth
     # and differentiable, which is what the PINN routes require of it.
     mat = make_material(backend)
-    _, st = integrate(mat, backend, F_isochoric_uniaxial(lambda t: edot * t), t_end, 400)
+    _, st = integrate(
+        mat, backend, F_isochoric_uniaxial(lambda t: edot * t), t_end, 400
+    )
     F0 = np.asarray(F_isochoric_uniaxial(lambda t: edot * t)(t_end))
 
     def sig11(Fm):
@@ -193,7 +221,9 @@ def group_numerics(backend, edot=1.0e-3, e_max=0.01):
         "observed_order_sig11": orders,
         "jacobian_max_abs": float(scale),
         "jacobian_step_doubling_max_diff": float(d),
-        "jacobian_relative_step_sensitivity": float(d / scale) if scale else float("nan"),
+        "jacobian_relative_step_sensitivity": float(d / scale)
+        if scale
+        else float("nan"),
     }
 
 
@@ -230,7 +260,9 @@ def group_c15(backend, n_grains=100, edot=1.0e-3, e_max=0.02, n_steps=150, seed=
     out = {}
 
     for name, over in (("latent", {}), ("self_only", {"q_lat": 0.0})):
-        mats = [make_material(backend, euler=tuple(eul[g]), **over) for g in range(n_grains)]
+        mats = [
+            make_material(backend, euler=tuple(eul[g]), **over) for g in range(n_grains)
+        ]
         states = [m.initial_state() for m in mats]
 
         def aggregate(lam_a, lam_t, sts):
@@ -251,11 +283,15 @@ def group_c15(backend, n_grains=100, edot=1.0e-3, e_max=0.02, n_steps=150, seed=
             # transverse stress vanishes: one unknown, because a Haar-uniform
             # texture is transversely isotropic on average.
             x0 = lam_t
-            f0 = 0.5 * (aggregate(lam_a, x0, states)[1, 1] + aggregate(lam_a, x0, states)[2, 2])
+            f0 = 0.5 * (
+                aggregate(lam_a, x0, states)[1, 1] + aggregate(lam_a, x0, states)[2, 2]
+            )
             x1 = x0 - 1.0e-4
             for _ in range(12):
-                f1 = 0.5 * (aggregate(lam_a, x1, states)[1, 1]
-                            + aggregate(lam_a, x1, states)[2, 2])
+                f1 = 0.5 * (
+                    aggregate(lam_a, x1, states)[1, 1]
+                    + aggregate(lam_a, x1, states)[2, 2]
+                )
                 if abs(f1) < 1.0e-6 * max(1.0, abs(f0)) or abs(f1 - f0) < 1.0e-30:
                     break
                 x2 = x1 - f1 * (x1 - x0) / (f1 - f0)
@@ -266,7 +302,9 @@ def group_c15(backend, n_grains=100, edot=1.0e-3, e_max=0.02, n_steps=150, seed=
             s_hist.append(float(sig[0, 0]))
             lat_hist.append(lam_t)
             if i < n_steps:
-                Fm = backend.tensor(np.ascontiguousarray(np.diag([lam_a, lam_t, lam_t])))
+                Fm = backend.tensor(
+                    np.ascontiguousarray(np.diag([lam_a, lam_t, lam_t]))
+                )
                 states = [m.compute(Fm, st, dt=dt)[1] for m, st in zip(mats, states)]
 
         e = np.asarray(e_hist)
@@ -277,31 +315,45 @@ def group_c15(backend, n_grains=100, edot=1.0e-3, e_max=0.02, n_steps=150, seed=
         idx = np.where((off < 0) & (e > 0.002))[0]
         m0 = make_material(backend, **over)
         out[name] = {
-            "tau_c_initial_MPa": float(np.max(backend.to_numpy(
-                m0.hardening.critical_stress(m0.initial_state()["rho"])))),
+            "tau_c_initial_MPa": float(
+                np.max(
+                    backend.to_numpy(
+                        m0.hardening.critical_stress(m0.initial_state()["rho"])
+                    )
+                )
+            ),
             "E_fit_GPa": float(E / 1000.0),
-            "nu_effective": float(-(lat_hist[len(lat_hist) // 20] - 1.0)
-                                  / max(e[len(e) // 20], 1e-12)),
+            "nu_effective": float(
+                -(lat_hist[len(lat_hist) // 20] - 1.0) / max(e[len(e) // 20], 1e-12)
+            ),
             "sigma_y_02_MPa": float(sig[idx[0]]) if len(idx) else float("nan"),
             "sigma_at_2pct_MPa": float(np.interp(0.02, e, sig)),
-            "max_abs_transverse_stress_MPa": float(abs(
-                aggregate(1.0 + e_max, lam_t, states)[1, 1])),
+            "max_abs_transverse_stress_MPa": float(
+                abs(aggregate(1.0 + e_max, lam_t, states)[1, 1])
+            ),
             "strain": e.tolist(),
             "stress_MPa": sig.tolist(),
         }
 
     out["_meta"] = {
-        "n_grains": n_grains, "strain_rate_per_s": edot, "seed": seed, "n_steps": n_steps,
-        "taylor_model": ("isostrain aggregate with the transverse constraint relaxed "
-                         "(lateral stretch solved for zero aggregate transverse stress); "
-                         "an upper bound on aggregate strength"),
+        "n_grains": n_grains,
+        "strain_rate_per_s": edot,
+        "seed": seed,
+        "n_steps": n_steps,
+        "taylor_model": (
+            "isostrain aggregate with the transverse constraint relaxed "
+            "(lateral stretch solved for zero aggregate transverse stress); "
+            "an upper bound on aggregate strength"
+        ),
     }
     return out
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--group", choices=["paths", "numerics", "c15", "all"], default="all")
+    ap.add_argument(
+        "--group", choices=["paths", "numerics", "c15", "all"], default="all"
+    )
     ap.add_argument("--n-grains", type=int, default=200)
     ap.add_argument("--strain-rate", type=float, default=1.0e-3)
     ap.add_argument("--out", default=".")
@@ -316,36 +368,51 @@ def main():
 
     if "paths" in want:
         r = group_paths(backend, edot=args.strain_rate)
-        np.savez(outdir / "mp_paths.npz", **{f"{k}_{f}": v[f] for k, v in r.items() for f in v})
+        np.savez(
+            outdir / "mp_paths.npz",
+            **{f"{k}_{f}": v[f] for k, v in r.items() for f in v},
+        )
         for k, v in r.items():
-            print(f"path {k:16s} sig11 final {v['sig11'][-1]:9.3f} MPa   "
-                  f"rho_mean {v['rho_mean'][-1]:9.2f} um^-2   "
-                  f"tau_c_max {v['tau_c_max'][-1]:8.3f} MPa   "
-                  f"monotone_rho={bool(np.all(np.diff(v['rho_mean']) >= -1e-12))}")
+            print(
+                f"path {k:16s} sig11 final {v['sig11'][-1]:9.3f} MPa   "
+                f"rho_mean {v['rho_mean'][-1]:9.2f} um^-2   "
+                f"tau_c_max {v['tau_c_max'][-1]:8.3f} MPa   "
+                f"monotone_rho={bool(np.all(np.diff(v['rho_mean']) >= -1e-12))}"
+            )
 
     if "numerics" in want:
         r = group_numerics(backend, edot=args.strain_rate)
         (outdir / "mp_numerics.json").write_text(json.dumps(r, indent=1))
         print("\nrefinement (sig11 error vs finest):")
         for c in r["refinement"]:
-            print(f"  n_steps {c['n_steps']:5d}  sig11 {c['sig11']:9.4f}  "
-                  f"err {c['sig11_err_vs_finest']:.3e}")
+            print(
+                f"  n_steps {c['n_steps']:5d}  sig11 {c['sig11']:9.4f}  "
+                f"err {c['sig11_err_vs_finest']:.3e}"
+            )
         print("  observed order:", [round(o, 3) for o in r["observed_order_sig11"]])
-        print(f"  jacobian max |dsig11/dF| = {r['jacobian_max_abs']:.4g} MPa, "
-              f"step-doubling relative sensitivity = {r['jacobian_relative_step_sensitivity']:.3e}")
+        print(
+            f"  jacobian max |dsig11/dF| = {r['jacobian_max_abs']:.4g} MPa, "
+            f"step-doubling relative sensitivity = {r['jacobian_relative_step_sensitivity']:.3e}"
+        )
 
     if "c15" in want:
         r = group_c15(backend, n_grains=args.n_grains, edot=args.strain_rate)
         (outdir / "mp_c15.json").write_text(json.dumps(r, indent=1))
-        print(f"\nC.15 Taylor average, {r['_meta']['n_grains']} random orientations, "
-              f"edot = {r['_meta']['strain_rate_per_s']:g}/s")
+        print(
+            f"\nC.15 Taylor average, {r['_meta']['n_grains']} random orientations, "
+            f"edot = {r['_meta']['strain_rate_per_s']:g}/s"
+        )
         for k in ("latent", "self_only"):
             d = r[k]
-            print(f"  {k:10s} tau_c(0) {d['tau_c_initial_MPa']:8.3f} MPa  "
-                  f"E {d['E_fit_GPa']:6.1f} GPa  sigma_y(0.2%) {d['sigma_y_02_MPa']:8.2f} MPa  "
-                  f"sigma(2%) {d['sigma_at_2pct_MPa']:8.2f} MPa")
-        print("  digitized Fig. 3: simulation sigma_y(0.2%) = 363.4 MPa, "
-              "experiment = 343.6 MPa, E = 72-76 GPa")
+            print(
+                f"  {k:10s} tau_c(0) {d['tau_c_initial_MPa']:8.3f} MPa  "
+                f"E {d['E_fit_GPa']:6.1f} GPa  sigma_y(0.2%) {d['sigma_y_02_MPa']:8.2f} MPa  "
+                f"sigma(2%) {d['sigma_at_2pct_MPa']:8.2f} MPa"
+            )
+        print(
+            "  digitized Fig. 3: simulation sigma_y(0.2%) = 363.4 MPa, "
+            "experiment = 343.6 MPa, E = 72-76 GPa"
+        )
     return 0
 
 

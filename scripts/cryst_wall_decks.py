@@ -9,6 +9,7 @@ Every deck written is a complete input: `pinnacle run <deck>`.
 
 Usage: python3 scripts/cryst_wall_decks.py
 """
+
 from __future__ import annotations
 
 import math
@@ -23,7 +24,9 @@ GAMMA = 1.0 / 12.0
 # Ni of (granasy 2007 heterogeneous): L / w(T_m) with w(T_m) = 12 gamma / delta
 T_M = 1728.0
 L_OVER_W = 2.666e9 / (12.0 * 0.364 / (2.0e-9 / (2.0 * math.log(9.0))))
-MODEL1 = range(10, 91, 10)  # 100 K: the constrained solve of the classical cap does not converge
+MODEL1 = range(
+    10, 91, 10
+)  # 100 K: the constrained solve of the classical cap does not converge
 MODEL2 = range(10, 81, 10)  # the layer loses stability at 92.0 K
 
 
@@ -33,25 +36,46 @@ def numbers(d_t: int) -> dict:
     lx = round(2.2 * radius / 5) * 5 + 10
     ly = round(1.3 * radius * (1 - math.cos(PSI)) / 5) * 5 + 15
     h = 0.25 if radius < 30 else 0.4
-    return {"D": big_d, "R": radius, "yc": radius * math.cos(PSI), "Lx": lx, "Ly": ly, "h": h,
-            "nx": int(round(lx / h)), "ny": int(round(ly / h)),
-            "wcap": GAMMA**2 / abs(big_d) * (PSI - math.sin(PSI) * math.cos(PSI))}
+    return {
+        "D": big_d,
+        "R": radius,
+        "yc": radius * math.cos(PSI),
+        "Lx": lx,
+        "Ly": ly,
+        "h": h,
+        "nx": int(round(lx / h)),
+        "ny": int(round(ly / h)),
+        "wcap": GAMMA**2 / abs(big_d) * (PSI - math.sin(PSI) * math.cos(PSI)),
+    }
 
 
 def model1(d_t: int, base: str, b: dict) -> str:
     n = numbers(d_t)
     t = base.replace("b1_wall_model1_dT040_fem", f"b1_wall_model1_dT{d_t:03d}_fem")
     t = t.replace("undercooling 40 K", f"undercooling {d_t} K")
-    t = t.replace(f"#       = {b['D']:.7f} at 40 K.", f"#       = {n['D']:.7f} at {d_t} K.")
-    t = t.replace(f"on [0, {b['Lx']}] x [0, {b['Ly']}]", f"on [0, {n['Lx']}] x [0, {n['Ly']}]")
-    t = t.replace(f"R = gamma / |Delta_f| = {b['R']:.4f} with its centre {b['yc']:.4f} below",
-                  f"R = gamma / |Delta_f| = {n['R']:.4f} with its centre {n['yc']:.4f} below")
+    t = t.replace(
+        f"#       = {b['D']:.7f} at 40 K.", f"#       = {n['D']:.7f} at {d_t} K."
+    )
+    t = t.replace(
+        f"on [0, {b['Lx']}] x [0, {b['Ly']}]", f"on [0, {n['Lx']}] x [0, {n['Ly']}]"
+    )
+    t = t.replace(
+        f"R = gamma / |Delta_f| = {b['R']:.4f} with its centre {b['yc']:.4f} below",
+        f"R = gamma / |Delta_f| = {n['R']:.4f} with its centre {n['yc']:.4f} below",
+    )
     assert f"= {n['R']:.4f} with its centre" in t
     t = t.replace(f"W_cap = {b['wcap']:.5f}.", f"W_cap = {n['wcap']:.5f}.")
-    t = t.replace(f"domain    = '0 0 {b['Lx']} {b['Ly']}'", f"domain    = '0 0 {n['Lx']} {n['Ly']}'")
-    t = t.replace(f"divisions = '{b['nx']} {b['ny']}'       # h = {b['h']} delta",
-                  f"divisions = '{n['nx']} {n['ny']}'       # h = {n['h']} delta")
-    t = t.replace(f"(y+{b['yc']:.4f})**2)-{b['R']:.4f})", f"(y+{n['yc']:.4f})**2)-{n['R']:.4f})")
+    t = t.replace(
+        f"domain    = '0 0 {b['Lx']} {b['Ly']}'",
+        f"domain    = '0 0 {n['Lx']} {n['Ly']}'",
+    )
+    t = t.replace(
+        f"divisions = '{b['nx']} {b['ny']}'       # h = {b['h']} delta",
+        f"divisions = '{n['nx']} {n['ny']}'       # h = {n['h']} delta",
+    )
+    t = t.replace(
+        f"(y+{b['yc']:.4f})**2)-{b['R']:.4f})", f"(y+{n['yc']:.4f})**2)-{n['R']:.4f})"
+    )
     t = t.replace(f"df = {b['D']:.7f}", f"df = {n['D']:.7f}")
     assert f"{b['D']:.7f}" not in t or d_t == 40
     return t
@@ -98,7 +122,7 @@ def model2(d_t: int, base: str, layer: bool) -> str:
     n = numbers(d_t)
     name = f"b1_wall_model2_dT{d_t:03d}_{'layer' if layer else 'nucleus'}_fem"
     body = model1(d_t, base, numbers(40))
-    body = body[body.index("[Global]"):]
+    body = body[body.index("[Global]") :]
     body = body.replace(f"b1_wall_model1_dT{d_t:03d}_fem", name)
     # wall: Dirichlet 2/3; right side natural
     i = body.index("[BCs]")
@@ -128,39 +152,60 @@ def model2(d_t: int, base: str, layer: bool) -> str:
     cap = f"0.5*(1-tanh((sqrt(x**2+(y+{n['yc']:.4f})**2)-{n['R']:.4f})/2))"
     # union of cap and layer without max(): 1 - (1 - cap)(1 - layer)
     expr = layer_expr if layer else f"1-(1-{cap})*(1-{layer_expr})"
-    body = re.sub(r"expression = 0\.5\*\(1-tanh[^\n]*", f"expression = {expr}", body, count=1)
-    body = body.replace("# circular cap of the classical radius (unquoted, no blanks)",
-                        "# wall layer of the melting point" + ("" if layer else
-                        ", with the circular cap of the classical radius on it"))
+    body = re.sub(
+        r"expression = 0\.5\*\(1-tanh[^\n]*", f"expression = {expr}", body, count=1
+    )
+    body = body.replace(
+        "# circular cap of the classical radius (unquoted, no blanks)",
+        "# wall layer of the melting point"
+        + ("" if layer else ", with the circular cap of the classical radius on it"),
+    )
     if layer:
-        body = body.replace("type            = pf_fem_saddle", "type            = pf_fem_transient")
+        body = body.replace(
+            "type            = pf_fem_saddle", "type            = pf_fem_transient"
+        )
     else:
         # The wall layer holds crystal-like order along the whole wall. The constrained
         # amount is therefore counted in a window around the nucleus only; with the total
         # amount the search finds the saddle of a uniformly thickened film instead.
-        body = body.replace("[ICs]", f"""  # window of the constrained amount: 1 around the nucleus, 0 beyond 1.5 R along the wall
+        body = body.replace(
+            "[ICs]",
+            f"""  # window of the constrained amount: 1 around the nucleus, 0 beyond 1.5 R along the wall
   [./window]
     kind       = parsed
-    expression = 0.5*(1-tanh((x-{1.5 * n['R']:.4f})/2))
+    expression = 0.5*(1-tanh((x-{1.5 * n["R"]:.4f})/2))
   []
 []
 
-[ICs]""".replace("  # window", "PLACEHOLDER  # window"), 1)
+[ICs]""".replace("  # window", "PLACEHOLDER  # window"),
+            1,
+        )
         body = body.replace("[]\n\nPLACEHOLDER", "")
-        body = body.replace("  type            = pf_fem_saddle",
-                            "  type            = pf_fem_saddle\n  constraint_weight = window")
+        body = body.replace(
+            "  type            = pf_fem_saddle",
+            "  type            = pf_fem_saddle\n  constraint_weight = window",
+        )
     # postprocessors: bulk free energy only
     i = body.index("  [./wall_energy]")
     j = body.index("[Output]")
     body = body[:i] + "[]\n\n" + body[j:]
-    head = M2_HEADER.format(dT=d_t, D=n["D"], Lx=n["Lx"], Ly=n["Ly"], wcap=n["wcap"],
-                            what=": the wall layer WITHOUT a nucleus (reference level)" if layer
-                            else ": the nucleus on the wall",
-                            solver="One backward-Euler step with dt = 1e12 (Newton on the stationary weak form; the layer is a minimum)"
-                            if layer else "`pf_fem_saddle` (Newton at a fixed amount of crystal, the amount moved until "
-                            "the constraint multiplier vanishes, then a plain Newton polish)",
-                            guess="the wall layer of the melting point" if layer else
-                            "that layer with the circular cap of the classical radius on it")
+    head = M2_HEADER.format(
+        dT=d_t,
+        D=n["D"],
+        Lx=n["Lx"],
+        Ly=n["Ly"],
+        wcap=n["wcap"],
+        what=": the wall layer WITHOUT a nucleus (reference level)"
+        if layer
+        else ": the nucleus on the wall",
+        solver="One backward-Euler step with dt = 1e12 (Newton on the stationary weak form; the layer is a minimum)"
+        if layer
+        else "`pf_fem_saddle` (Newton at a fixed amount of crystal, the amount moved until "
+        "the constraint multiplier vanishes, then a plain Newton polish)",
+        guess="the wall layer of the melting point"
+        if layer
+        else "that layer with the circular cap of the classical radius on it",
+    )
     return name, head + "\n" + body
 
 

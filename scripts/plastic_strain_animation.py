@@ -29,6 +29,7 @@ Driven by a deck (PINNACLE ``.i`` syntax):
 
 Usage: plastic_strain_animation.py decks/report/plastic_strain_animation.i
 """
+
 from __future__ import annotations
 
 import re
@@ -36,6 +37,7 @@ import sys
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.collections import PolyCollection
@@ -49,6 +51,7 @@ def read_deck(path: Path) -> dict:
     sys.path.insert(0, "/mnt/extended/projects/pinnacle/src")
     from pinnacle.io.i_parser import InputParser
     from pinnacle.io.translator import Translator
+
     cfg = Translator().translate(InputParser().parse(path.read_text()))
     for key in ("animation", "series"):
         if key not in cfg:
@@ -83,26 +86,39 @@ def read_vtk(path: Path) -> dict:
     while i < n:
         parts = tok[i].split()
         if not parts:
-            i += 1; continue
+            i += 1
+            continue
         key = parts[0]
         if key == "POINTS":
-            n_points = int(parts[1]); vals = []
+            n_points = int(parts[1])
+            vals = []
             i += 1
             while len(vals) < 3 * n_points:
-                vals.extend(float(v) for v in tok[i].split()); i += 1
-            out["nodes"] = np.asarray(vals).reshape(n_points, 3); continue
+                vals.extend(float(v) for v in tok[i].split())
+                i += 1
+            out["nodes"] = np.asarray(vals).reshape(n_points, 3)
+            continue
         if key == "CELLS":
-            n_cells = int(parts[1]); rows = []
+            n_cells = int(parts[1])
+            rows = []
             i += 1
             for _ in range(n_cells):
-                r = [int(v) for v in tok[i].split()]; rows.append(r[1:1 + r[0]]); i += 1
-            out["cells"] = np.asarray(rows); continue
+                r = [int(v) for v in tok[i].split()]
+                rows.append(r[1 : 1 + r[0]])
+                i += 1
+            out["cells"] = np.asarray(rows)
+            continue
         if key == "CELL_TYPES":
-            i += 1 + n_cells; continue
+            i += 1 + n_cells
+            continue
         if key == "POINT_DATA":
-            section = "point"; i += 1; continue
+            section = "point"
+            i += 1
+            continue
         if key == "CELL_DATA":
-            section = "cell"; i += 1; continue
+            section = "cell"
+            i += 1
+            continue
         if key in ("SCALARS", "VECTORS", "TENSORS"):
             name = parts[1]
             count = n_points if section == "point" else n_cells
@@ -112,9 +128,15 @@ def read_vtk(path: Path) -> dict:
                 i += 1
             vals = []
             while len(vals) < width * count:
-                vals.extend(float(v) for v in tok[i].split()); i += 1
-            arr = np.asarray(vals).reshape(count, width) if width > 1 else np.asarray(vals)
-            out[section][name] = arr; continue
+                vals.extend(float(v) for v in tok[i].split())
+                i += 1
+            arr = (
+                np.asarray(vals).reshape(count, width)
+                if width > 1
+                else np.asarray(vals)
+            )
+            out[section][name] = arr
+            continue
         i += 1
     return out
 
@@ -126,7 +148,9 @@ def series_files(d: Path) -> list[tuple[int, Path]]:
         if m:
             files.append((int(m.group(1)), p))
     if not files:
-        raise SystemExit(f"{d}: no fields_step*.vtk (did the deck set snapshots_every?)")
+        raise SystemExit(
+            f"{d}: no fields_step*.vtk (did the deck set snapshots_every?)"
+        )
     return files
 
 
@@ -136,13 +160,17 @@ def pvd_times(d: Path) -> dict[int, float]:
     if not p.exists():
         return {}
     out = {}
-    for m in re.finditer(r'timestep="([^"]+)"[^>]*file="fields_step(\d+)\.vtk"', p.read_text()):
+    for m in re.finditer(
+        r'timestep="([^"]+)"[^>]*file="fields_step(\d+)\.vtk"', p.read_text()
+    ):
         out[int(m.group(2))] = float(m.group(1))
     return out
 
 
 # --------------------------------------------------------------------------- draw
-def top_quads(nodes: np.ndarray, cells: np.ndarray, disp: np.ndarray, scale: float) -> np.ndarray:
+def top_quads(
+    nodes: np.ndarray, cells: np.ndarray, disp: np.ndarray, scale: float
+) -> np.ndarray:
     """In-plane quads of the HEX8 plate: the four nodes with the largest z, in cycle order."""
     xy = nodes[:, :2] + scale * disp[:, :2]
     quads = []
@@ -157,12 +185,15 @@ def top_quads(nodes: np.ndarray, cells: np.ndarray, disp: np.ndarray, scale: flo
 
 def main(argv):
     if len(argv) != 2:
-        print(__doc__); return 2
+        print(__doc__)
+        return 2
     deck = Path(argv[1]).resolve()
     cfg = read_deck(deck)
-    an = cfg["animation"]; series = cfg["series"]
+    an = cfg["animation"]
+    series = cfg["series"]
     strain_max = float(an.get("strain_max", 0.20))
-    vmax = float(an.get("vmax", 0.6)); scale = float(an.get("scale", 1.0))
+    vmax = float(an.get("vmax", 0.6))
+    scale = float(an.get("scale", 1.0))
     stills = _list(an.get("stills", "2 8 15 20"))
 
     # Load every series: frames keyed by step number.
@@ -173,11 +204,21 @@ def main(argv):
         frames = []
         for k, p in files:
             v = read_vtk(p)
-            frames.append({"index": k, "nodes": v["nodes"], "cells": v["cells"],
-                           "disp": v["point"]["displacement"],
-                           "peeq": v["cell"]["equivalent_plastic_strain"]})
+            frames.append(
+                {
+                    "index": k,
+                    "nodes": v["nodes"],
+                    "cells": v["cells"],
+                    "disp": v["point"]["displacement"],
+                    "peeq": v["cell"]["equivalent_plastic_strain"],
+                }
+            )
         lab = s.get("label", name)
-        lab = " ".join(str(x) for x in lab) if isinstance(lab, (list, tuple)) else str(lab)
+        lab = (
+            " ".join(str(x) for x in lab)
+            if isinstance(lab, (list, tuple))
+            else str(lab)
+        )
         loaded[name] = {"label": lab, "frames": frames}
     n_frames = min(len(v["frames"]) for v in loaded.values())
     # Nominal strain of frame j: the load factor is written in the history, but
@@ -186,7 +227,8 @@ def main(argv):
     strains = [strain_max * (j + 1) / n_frames for j in range(n_frames)]
 
     names = list(loaded)
-    ncol = 2; nrow = int(np.ceil(len(names) / ncol))
+    ncol = 2
+    nrow = int(np.ceil(len(names) / ncol))
     cmap = plt.get_cmap("viridis")
 
     def draw(j: int, fig_path: Path, dpi: int):
@@ -194,29 +236,48 @@ def main(argv):
         for ax, name in zip(np.ravel(axes), names):
             fr = loaded[name]["frames"][j]
             quads = top_quads(fr["nodes"], fr["cells"], fr["disp"], scale)
-            pc = PolyCollection(quads, array=fr["peeq"], cmap=cmap, edgecolors="face", linewidths=0.3)
+            pc = PolyCollection(
+                quads, array=fr["peeq"], cmap=cmap, edgecolors="face", linewidths=0.3
+            )
             pc.set_clim(0.0, vmax)
             ax.add_collection(pc)
-            ax.set_xlim(-2, 102 + 100 * strain_max * scale + 2); ax.set_ylim(-2, 52)
-            ax.set_aspect("equal"); ax.set_xticks([0, 50, 100]); ax.set_yticks([0, 25, 50])
+            ax.set_xlim(-2, 102 + 100 * strain_max * scale + 2)
+            ax.set_ylim(-2, 52)
+            ax.set_aspect("equal")
+            ax.set_xticks([0, 50, 100])
+            ax.set_yticks([0, 25, 50])
             ax.set_title(loaded[name]["label"], fontsize=9, loc="left")
-        for ax in np.ravel(axes)[len(names):]:
+        for ax in np.ravel(axes)[len(names) :]:
             ax.axis("off")
-        fig.suptitle(r"Equivalent plastic strain, $\varepsilon$ = %.1f%%" % (100 * strains[j]), fontsize=10)
+        fig.suptitle(
+            r"Equivalent plastic strain, $\varepsilon$ = %.1f%%" % (100 * strains[j]),
+            fontsize=10,
+        )
         cb = fig.colorbar(pc, ax=np.ravel(axes).tolist(), shrink=0.8, pad=0.02)
         cb.set_label(r"$\bar{\varepsilon}^p$")
-        fig.savefig(fig_path); plt.close(fig)
+        fig.savefig(fig_path)
+        plt.close(fig)
 
-    out_gif = _resolve(str(an["out_gif"]), deck); out_gif.parent.mkdir(parents=True, exist_ok=True)
-    tmp = out_gif.parent / "_frames"; tmp.mkdir(exist_ok=True)
+    out_gif = _resolve(str(an["out_gif"]), deck)
+    out_gif.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out_gif.parent / "_frames"
+    tmp.mkdir(exist_ok=True)
     frame_paths = []
     for j in range(n_frames):
-        p = tmp / f"frame_{j:03d}.png"; draw(j, p, 90); frame_paths.append(p)
+        p = tmp / f"frame_{j:03d}.png"
+        draw(j, p, 90)
+        frame_paths.append(p)
     try:
         from PIL import Image
+
         imgs = [Image.open(p).convert("P", palette=Image.ADAPTIVE) for p in frame_paths]
-        imgs[0].save(out_gif, save_all=True, append_images=imgs[1:],
-                     duration=int(1000 / float(an.get("fps", 8))), loop=0)
+        imgs[0].save(
+            out_gif,
+            save_all=True,
+            append_images=imgs[1:],
+            duration=int(1000 / float(an.get("fps", 8))),
+            loop=0,
+        )
         print("wrote", out_gif, f"({n_frames} frames)")
     except ImportError:
         raise SystemExit("Pillow is needed to assemble the GIF (pip install pillow)")
@@ -227,7 +288,8 @@ def main(argv):
         for eps in stills:
             j = int(np.argmin([abs(100 * s - eps) for s in strains]))
             p = _resolve(str(an["out_stills"]).replace("{strain}", f"{eps:g}"), deck)
-            draw(j, p, 200); print("wrote", p, f"(frame {j}, {100 * strains[j]:.2f}%)")
+            draw(j, p, 200)
+            print("wrote", p, f"(frame {j}, {100 * strains[j]:.2f}%)")
     return 0
 
 

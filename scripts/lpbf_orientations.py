@@ -37,12 +37,16 @@ def main() -> None:
     phi1 = np.degrees(np.arctan2(r02, -r12)) % 360.0
     phi2 = np.degrees(np.arctan2(r20, r21)) % 360.0
     with open(out, "w") as fh:
-        fh.write(f"# {count} Voronoi grain seeds, uniform random orientations, seed {seed}, "
-                 f"box {box.tolist()}, grain size {size}\n")
+        fh.write(
+            f"# {count} Voronoi grain seeds, uniform random orientations, seed {seed}, "
+            f"box {box.tolist()}, grain size {size}\n"
+        )
         fh.write("x,y,z,phi1,Phi,phi2,grain_id\n")
         for i in range(count):
-            fh.write(f"{points[i,0]:.9e},{points[i,1]:.9e},{points[i,2]:.9e},"
-                     f"{phi1[i]:.6f},{big[i]:.6f},{phi2[i]:.6f},{i}\n")
+            fh.write(
+                f"{points[i, 0]:.9e},{points[i, 1]:.9e},{points[i, 2]:.9e},"
+                f"{phi1[i]:.6f},{big[i]:.6f},{phi2[i]:.6f},{i}\n"
+            )
     print(f"wrote {out}: {count} grains")
 
 

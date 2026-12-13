@@ -80,7 +80,26 @@ B2 of `docs/17`).
 9. Output: `solver_history.csv` has `eta_mean` (the twin fraction) per step; `fields.vtk`
    has the last state (`field_eta`, `field_u`).
 
-## 5. Checks before a campaign
+## 5. Nucleation of the twin field (PINNACLE Phase 54)
+
+1. `[Utilities]`, `kind = nucleation_inserter`: `rate_density`, `radius` (half-thickness of
+   the nucleus), `mask_width`, `hold_time`; `driving_kernel` (the name of the
+   `ac_transformation_driving` kernel), `driving_threshold` G0, `driving_exponent` m;
+   `rate_function` (a `[Functions]` entry, for example `interface_band` with
+   `value_bulk = 0`, `value_interface = 1`); `nucleus_normal` (the twin-plane normal in the
+   sample frame: a plate, not a ball).
+2. `[Kernels]`, `type = nucleation_penalty` on the order parameter with `events_only = true`
+   and the mobility of the other kernels.
+3. Choose the threshold from the mesh, not from the material: the nucleus is at least two
+   boundary widths thick, and it needs the elongation `thickness / n_y * eps0_yy`. Put the
+   threshold where the load is close to that elongation and keep `hold_time` short. An event
+   long before it ends in a half-transformed state (`docs/20` §4).
+4. The events are in the result of the Python interface
+   (`history[...]["services"][<utility>]`), not in `solver_history.csv`; from the files the
+   event is the first step with `eta_max > 0`.
+5. `[Global] seed` moves the event in time and place; state it with every result.
+
+## 6. Checks before a campaign
 
 One case first (CLAUDE.md, rule 5): run it, compare it with its closed form or reference,
 add its ledger row, and ask the author before the campaign.

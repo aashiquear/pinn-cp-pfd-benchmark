@@ -17,6 +17,7 @@ of the topmost crystal cell as shading, colored by the tilt of the crystal z axi
 laboratory z axis, 0-90 degrees, as in the paper's figures) and the mid-plane sections of the
 composition and of the tilt; <tag>_<run>.gif: the surface view over time.
 """
+
 from __future__ import annotations
 
 import csv
@@ -64,7 +65,12 @@ def collect(run: Path) -> dict:
     hist = list(csv.DictReader((run / "solver_history.csv").open()))
     n_steps = len(hist)
     steps = np.linspace(0, n_steps, len(files)).round().astype(int)
-    result = {"phi": np.array(out["phi"]), "c": np.array(out["c"]), "q": np.array(out["q"]), "steps": steps}
+    result = {
+        "phi": np.array(out["phi"]),
+        "c": np.array(out["c"]),
+        "q": np.array(out["q"]),
+        "steps": steps,
+    }
     np.savez_compressed(cache, **result)
     return result
 
@@ -86,7 +92,9 @@ def misorientation(q: np.ndarray, solid: np.ndarray) -> np.ndarray:
     return np.concatenate(out)
 
 
-def domains(q: np.ndarray, solid: np.ndarray, limit: float = 15.0, minimum: int = 30) -> int:
+def domains(
+    q: np.ndarray, solid: np.ndarray, limit: float = 15.0, minimum: int = 30
+) -> int:
     """Connected crystal regions bounded by neighbor misorientations above ``limit``."""
     interior = solid.copy()
     for axis in range(3):
@@ -107,11 +115,15 @@ def surface_view(phi: np.ndarray, q: np.ndarray) -> np.ndarray:
     n = phi.shape[2]
     top = np.where(solid.any(axis=2), n - 1 - np.argmax(solid[:, :, ::-1], axis=2), -1)
     angle = tilt(q)
-    ii, jj = np.meshgrid(np.arange(phi.shape[0]), np.arange(phi.shape[1]), indexing="ij")
+    ii, jj = np.meshgrid(
+        np.arange(phi.shape[0]), np.arange(phi.shape[1]), indexing="ij"
+    )
     color = TILT_CMAP(angle[ii, jj, np.clip(top, 0, n - 1)] / 90.0)[..., :3]
     height = np.where(top >= 0, top, 0).astype(float)
     gx, gy = np.gradient(ndimage.gaussian_filter(height, 0.7))
-    shade = np.clip(0.75 + 0.12 * (gx - gy), 0.35, 1.0) * (0.55 + 0.45 * height / max(height.max(), 1.0))
+    shade = np.clip(0.75 + 0.12 * (gx - gy), 0.35, 1.0) * (
+        0.55 + 0.45 * height / max(height.max(), 1.0)
+    )
     image = color * shade[..., None]
     image[top < 0] = 0.0
     return np.transpose(image, (1, 0, 2))
@@ -119,38 +131,78 @@ def surface_view(phi: np.ndarray, q: np.ndarray) -> np.ndarray:
 
 def main() -> None:
     tag = sys.argv[1]
-    limit = next((float(a.split("=")[1]) for a in sys.argv[2:] if a.startswith("max_fraction=")), 0.35)
+    limit = next(
+        (float(a.split("=")[1]) for a in sys.argv[2:] if a.startswith("max_fraction=")),
+        0.35,
+    )
     runs = [ROOT / a for a in sys.argv[2:] if "=" not in a]
-    plt.rcParams.update({"font.size": 9, "savefig.dpi": 200, "axes.linewidth": 0.8, "mathtext.fontset": "cm"})
+    plt.rcParams.update(
+        {
+            "font.size": 9,
+            "savefig.dpi": 200,
+            "axes.linewidth": 0.8,
+            "mathtext.fontset": "cm",
+        }
+    )
     rows = []
-    fig, axes = plt.subplots(3, len(runs), figsize=(3.3 * len(runs), 9.4), squeeze=False)
+    fig, axes = plt.subplots(
+        3, len(runs), figsize=(3.3 * len(runs), 9.4), squeeze=False
+    )
     for j, run in enumerate(runs):
         d = collect(run)
         fractions = [float((f < 0.5).mean()) for f in d["phi"]]
         usable = [i for i, f in enumerate(fractions) if f <= limit]
-        k = usable[-1] if usable else 0  # last frame before the crystal fills the periodic box
-        phi, c, q = d["phi"][k].astype(float), d["c"][k].astype(float), d["q"][k].astype(float)
+        k = (
+            usable[-1] if usable else 0
+        )  # last frame before the crystal fills the periodic box
+        phi, c, q = (
+            d["phi"][k].astype(float),
+            d["c"][k].astype(float),
+            d["q"][k].astype(float),
+        )
         solid = phi < 0.5
         volume = float(solid.sum())
         faces = sum(float(np.sum(solid != np.roll(solid, 1, axis=a))) for a in range(3))
         radius = (3.0 * volume / (4.0 * np.pi)) ** (1.0 / 3.0)
         mis = misorientation(q, solid)
-        rows.append({"run": run.name, "step": int(d["steps"][k]), "solid_fraction": volume / phi.size,
-                     "equivalent_radius": radius,
-                     "sphericity": 4.0 * np.pi * radius**2 / (faces * 2.0 / 3.0) if faces else float("nan"),
-                     "mean_misorientation_deg": float(mis.mean()) if mis.size else float("nan"),
-                     "boundary_fraction": float((mis > 15.0).mean()) if mis.size else float("nan"),
-                     "orientation_domains": domains(q, solid)})
-        print(" ".join(f"{k}={v:.4g}" if isinstance(v, float) else f"{k}={v}" for k, v in rows[-1].items()))
+        rows.append(
+            {
+                "run": run.name,
+                "step": int(d["steps"][k]),
+                "solid_fraction": volume / phi.size,
+                "equivalent_radius": radius,
+                "sphericity": 4.0 * np.pi * radius**2 / (faces * 2.0 / 3.0)
+                if faces
+                else float("nan"),
+                "mean_misorientation_deg": float(mis.mean())
+                if mis.size
+                else float("nan"),
+                "boundary_fraction": float((mis > 15.0).mean())
+                if mis.size
+                else float("nan"),
+                "orientation_domains": domains(q, solid),
+            }
+        )
+        print(
+            " ".join(
+                f"{k}={v:.4g}" if isinstance(v, float) else f"{k}={v}"
+                for k, v in rows[-1].items()
+            )
+        )
         mid = phi.shape[2] // 2
         axes[0, j].imshow(surface_view(phi, q), origin="lower")
         axes[0, j].set_title(f"{run.name}\nstep {int(d['steps'][k])}", fontsize=7)
-        im1 = axes[1, j].imshow(c[:, :, mid].T, origin="lower", cmap="viridis", vmin=0.394, vmax=0.471)
+        im1 = axes[1, j].imshow(
+            c[:, :, mid].T, origin="lower", cmap="viridis", vmin=0.394, vmax=0.471
+        )
         section = np.ma.masked_where(~solid[:, :, mid].T, tilt(q)[:, :, mid].T)
         axes[2, j].set_facecolor("k")
-        im2 = axes[2, j].imshow(section, origin="lower", cmap=TILT_CMAP, vmin=0, vmax=90)
+        im2 = axes[2, j].imshow(
+            section, origin="lower", cmap=TILT_CMAP, vmin=0, vmax=90
+        )
         for a in axes[:, j]:
-            a.set_xticks([]); a.set_yticks([])
+            a.set_xticks([])
+            a.set_yticks([])
     axes[0, 0].set_ylabel("view along $z$")
     axes[1, 0].set_ylabel("mid-plane, composition $c$")
     axes[2, 0].set_ylabel("mid-plane, tilt of the crystal $z$ axis")
@@ -166,17 +218,24 @@ def main() -> None:
     for run in runs:
         d = collect(run)
         fig, ax = plt.subplots(figsize=(3.4, 3.5))
-        im = ax.imshow(surface_view(d["phi"][0].astype(float), d["q"][0].astype(float)), origin="lower")
-        ax.set_xticks([]); ax.set_yticks([])
+        im = ax.imshow(
+            surface_view(d["phi"][0].astype(float), d["q"][0].astype(float)),
+            origin="lower",
+        )
+        ax.set_xticks([])
+        ax.set_yticks([])
         title = ax.set_title("")
 
         def draw(i, d=d, im=im, title=title):
-            im.set_data(surface_view(d["phi"][i].astype(float), d["q"][i].astype(float)))
+            im.set_data(
+                surface_view(d["phi"][i].astype(float), d["q"][i].astype(float))
+            )
             title.set_text(f"step {int(d['steps'][i])}")
             return im, title
 
-        FuncAnimation(fig, draw, frames=len(d["steps"])).save(FIG / f"{tag}_{run.name}.gif",
-                                                              writer=PillowWriter(fps=3), dpi=80)
+        FuncAnimation(fig, draw, frames=len(d["steps"])).save(
+            FIG / f"{tag}_{run.name}.gif", writer=PillowWriter(fps=3), dpi=80
+        )
         plt.close(fig)
     print("wrote", f"figures/crystallization/{tag}_views.png")
 

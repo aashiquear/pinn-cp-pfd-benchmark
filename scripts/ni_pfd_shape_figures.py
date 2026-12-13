@@ -33,6 +33,7 @@ every node row across the width, the node of that row with the largest d within 
 gage, joined row to row and colored by that d (so the line carries the maximum of d
 along x at each y; it is the likely fracture path when the field stays below crack).
 """
+
 from __future__ import annotations
 
 import json
@@ -52,7 +53,9 @@ sys.path.insert(0, str(STUDY_ROOT / "scripts"))
 
 from vtk_legacy import read_vtk  # noqa: E402
 
-plt.rcParams.update({"font.size": 8, "axes.labelsize": 9, "mathtext.fontset": "dejavusans"})
+plt.rcParams.update(
+    {"font.size": 8, "axes.labelsize": 9, "mathtext.fontset": "dejavusans"}
+)
 
 
 def read_deck(path: Path) -> dict:
@@ -82,12 +85,16 @@ def _pair(v) -> tuple[float, float]:
 def failure_frame(run: Path) -> tuple[dict, dict, dict]:
     """The separated snapshot; for a run that never separated, its last snapshot (so marked)."""
     fj = run / "fracture.json"
-    frac = json.loads(fj.read_text()) if fj.exists() else {"separated": False}   # a killed run has none
+    frac = (
+        json.loads(fj.read_text()) if fj.exists() else {"separated": False}
+    )  # a killed run has none
     summ = json.loads((run / "summary.json").read_text())
     if not frac.get("separated"):
         frames = sorted((run / "solver").glob("fields_step*.vtk"))
         if not frames:
-            raise SystemExit(f"{run}: no separated snapshot and no snapshots (fracture.json)")
+            raise SystemExit(
+                f"{run}: no separated snapshot and no snapshots (fracture.json)"
+            )
         frac = {**frac, "snapshot": frames[-1].name, "last_frame": True}
         return read_vtk(frames[-1]), frac, summ
     return read_vtk(run / "solver" / frac["snapshot"]), frac, summ
@@ -114,7 +121,8 @@ def ridge(v: dict, f: dict, run: Path) -> tuple[np.ndarray, np.ndarray]:
         dm = float(d[ids].max())
         w = np.clip(d[ids] - 0.98 * dm, 0.0, None)
         w = w / w.sum() if w.sum() > 0 else np.full(len(ids), 1.0 / len(ids))
-        pts.append(w @ x[ids, :2]); vals.append(dm)
+        pts.append(w @ x[ids, :2])
+        vals.append(dm)
     return np.array(pts), np.array(vals)
 
 
@@ -127,8 +135,15 @@ def draw_ridge(ax, v: dict, f: dict, run: Path):
         return None
     # author 2026-11-15: the ridge is ONE thin line through the layer of maximum damage (the
     # x of max d at each row across the width); the d = crack outline is dashed beside it
-    ax.plot(pts[:, 0], pts[:, 1], "-", color="black", lw=float(f.get("ridge_width", 0.9)), zorder=6,
-            solid_capstyle="round")
+    ax.plot(
+        pts[:, 0],
+        pts[:, 1],
+        "-",
+        color="black",
+        lw=float(f.get("ridge_width", 0.9)),
+        zorder=6,
+        solid_capstyle="round",
+    )
     return None
 
 
@@ -142,15 +157,26 @@ def draw_damage(ax, v: dict, f: dict):
     top = cells[:, 4:8]
     d = np.asarray(v["point"]["damage"], dtype=float)
     x0, x1 = _pair(f["x_range"])
-    keep = np.where((X0[cells, 0].mean(axis=1) >= x0) & (X0[cells, 0].mean(axis=1) <= x1))[0]
+    keep = np.where(
+        (X0[cells, 0].mean(axis=1) >= x0) & (X0[cells, 0].mean(axis=1) <= x1)
+    )[0]
     tris = np.concatenate([top[keep][:, [0, 1, 2]], top[keep][:, [0, 2, 3]]])
     used = np.unique(tris)
     remap = -np.ones(len(x), dtype=int)
     remap[used] = np.arange(len(used))
     tri = mtri.Triangulation(x[used, 0], x[used, 1], remap[tris])
-    tpc = ax.tripcolor(tri, d[used], shading="gouraud", cmap="inferno", vmin=0.0, vmax=1.0)
+    tpc = ax.tripcolor(
+        tri, d[used], shading="gouraud", cmap="inferno", vmin=0.0, vmax=1.0
+    )
     if f.get("crack") is not None:
-        ax.tricontour(tri, d[used], levels=[float(f["crack"])], colors="cyan", linewidths=0.8, linestyles="--")
+        ax.tricontour(
+            tri,
+            d[used],
+            levels=[float(f["crack"])],
+            colors="cyan",
+            linewidths=0.8,
+            linestyles="--",
+        )
     ax.set_xlim(x[used, 0].min(), x[used, 0].max())
     ax.set_ylim(x[used, 1].min() - 0.2, x[used, 1].max() + 0.2)
     ax.set_aspect("equal")
@@ -164,10 +190,12 @@ def draw_run(ax, v: dict, f: dict, lo: float, hi: float):
     X0 = v["nodes"]
     x = X0 + v["point"]["displacement"]
     cells = np.asarray(v["cells"], dtype=int)
-    top = cells[:, 4:8]                                   # z+ face of each HEX8
+    top = cells[:, 4:8]  # z+ face of each HEX8
     # snapshots carry H per element (cell data); the end-of-run file per node
     src = v["cell"].get("strain")
-    H = np.asarray(src if src is not None else v["point"]["strain"], dtype=float).reshape(-1, 3, 3)
+    H = np.asarray(
+        src if src is not None else v["point"]["strain"], dtype=float
+    ).reshape(-1, 3, 3)
     Exx = H[:, 0, 0] + 0.5 * (H[:, 0, 0] ** 2 + H[:, 1, 0] ** 2 + H[:, 2, 0] ** 2)
     if src is None:
         Exx = Exx[cells].mean(axis=1)
@@ -191,9 +219,18 @@ def draw_run(ax, v: dict, f: dict, lo: float, hi: float):
     remap[used] = np.arange(len(used))
     tri = mtri.Triangulation(x[used, 0], x[used, 1], remap[tris])
     if f.get("crack") is not None:
-        ax.tricontour(tri, d[used], levels=[float(f["crack"])], colors="black", linewidths=0.7, linestyles="--")
+        ax.tricontour(
+            tri,
+            d[used],
+            levels=[float(f["crack"])],
+            colors="black",
+            linewidths=0.7,
+            linestyles="--",
+        )
     ax.set_xlim(min(p[:, 0].min() for p in polys), max(p[:, 0].max() for p in polys))
-    ax.set_ylim(min(p[:, 1].min() for p in polys) - 0.2, max(p[:, 1].max() for p in polys) + 0.2)
+    ax.set_ylim(
+        min(p[:, 1].min() for p in polys) - 0.2, max(p[:, 1].max() for p in polys) + 0.2
+    )
     ax.set_aspect("equal")
     ax.set_yticks([])
     return pc
@@ -209,7 +246,14 @@ def main(argv):
     lo, hi = _pair(f["exx_range"])
     n = len(runs)
     fig = plt.figure(figsize=(7.2, 1.55 * (n + 1.4)), dpi=int(f.get("dpi", 200)))
-    gs = fig.add_gridspec(n + 1, 2, width_ratios=[1.0, 0.025], height_ratios=[1.4] + [1.0] * n, hspace=0.55, wspace=0.03)
+    gs = fig.add_gridspec(
+        n + 1,
+        2,
+        width_ratios=[1.0, 0.025],
+        height_ratios=[1.4] + [1.0] * n,
+        hspace=0.55,
+        wspace=0.03,
+    )
     ax = fig.add_subplot(gs[0, 0])
     ax.imshow(plt.imread(_resolve(_str(f["panel"]), deck)))
     ax.set_axis_off()
@@ -230,26 +274,54 @@ def main(argv):
         pc = draw_run(a, v, fr, lo, hi)
         if _str(fr.get("ridge", "false")).lower() == "true":
             lc = draw_ridge(a, v, fr, _resolve(_str(r["dir"]), deck)) or lc
-        g = json.loads((_resolve(_str(r["dir"]), deck) / "case.json").read_text())["substitutions"]
+        g = json.loads((_resolve(_str(r["dir"]), deck) / "case.json").read_text())[
+            "substitutions"
+        ]
         if frac.get("last_frame") and summ.get("failure_mode") == "load_drop_cut":
-            title = r"%s, $G_c$ = %s MPa mm: failure (load drop) at %.1f%% gauge strain; last snapshot %.1f%%" % (
-                _str(r["label"]), g["GC"], 100 * summ["failure_gauge_strain"], 100 * frac.get("snapshot_strain", summ["final_gauge_strain"]))
+            title = (
+                r"%s, $G_c$ = %s MPa mm: failure (load drop) at %.1f%% gauge strain; last snapshot %.1f%%"
+                % (
+                    _str(r["label"]),
+                    g["GC"],
+                    100 * summ["failure_gauge_strain"],
+                    100 * frac.get("snapshot_strain", summ["final_gauge_strain"]),
+                )
+            )
         elif frac.get("last_frame"):
-            title = r"%s, $G_c$ = %s MPa mm: no separation; last snapshot, %.1f%% gauge strain" % (
-                _str(r["label"]), g["GC"], 100 * summ["final_gauge_strain"])
+            title = (
+                r"%s, $G_c$ = %s MPa mm: no separation; last snapshot, %.1f%% gauge strain"
+                % (_str(r["label"]), g["GC"], 100 * summ["final_gauge_strain"])
+            )
         else:
-            title = r"%s, $G_c$ = %s MPa mm: failure at %.1f%% gauge strain, at %.2f of the gage" % (
-                _str(r["label"]), g["GC"], 100 * summ["failure_gauge_strain"], frac["location_fraction"])
+            title = (
+                r"%s, $G_c$ = %s MPa mm: failure at %.1f%% gauge strain, at %.2f of the gage"
+                % (
+                    _str(r["label"]),
+                    g["GC"],
+                    100 * summ["failure_gauge_strain"],
+                    frac["location_fraction"],
+                )
+            )
         a.set_title(title, fontsize=8)
         if i == n - 1:
             a.set_xlabel("x (mm), deformed")
     cax = fig.add_subplot(gs[1:, 1])
     cb = fig.colorbar(pc, cax=cax)
-    cb.set_label(r"phase field $d$ (dashed: $d$ = %g; line: ridge of max $d$)" % float(f.get("crack", 0.85))
-                 if _str(f.get("color", "exx")) == "damage" else r"$E_{xx}$ (dashed: $d$ = 0.85; line: ridge of max $d$)")
+    cb.set_label(
+        r"phase field $d$ (dashed: $d$ = %g; line: ridge of max $d$)"
+        % float(f.get("crack", 0.85))
+        if _str(f.get("color", "exx")) == "damage"
+        else r"$E_{xx}$ (dashed: $d$ = 0.85; line: ridge of max $d$)"
+    )
     if lc is not None and _str(f.get("color", "exx")) == "exx":
-        cax2 = fig.add_axes([cax.get_position().x1 + 0.09, cax.get_position().y0,
-                             0.018, cax.get_position().height])
+        cax2 = fig.add_axes(
+            [
+                cax.get_position().x1 + 0.09,
+                cax.get_position().y0,
+                0.018,
+                cax.get_position().height,
+            ]
+        )
         cb2 = fig.colorbar(lc, cax=cax2)
         cb2.set_label(r"crack line: max $d$ across the gage at each row")
     out = _resolve(_str(f["out"]), deck)

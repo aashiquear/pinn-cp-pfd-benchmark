@@ -63,7 +63,9 @@ def main() -> None:
     cfg["global"]["output_dir"] = str(target)
     os.chdir(deck.parent)
     names = [str(v) for v in cfg.get("variables", {})]
-    decomposed = int(cfg["global"].get("ranks", 1)) > 1 or bool(cfg["global"].get("rank_devices"))
+    decomposed = int(cfg["global"].get("ranks", 1)) > 1 or bool(
+        cfg["global"].get("rank_devices")
+    )
     ranks = None
     if decomposed:
         from pinnacle.parallel import run_decomposed
@@ -74,7 +76,11 @@ def main() -> None:
         ranks = out["ranks"]
         wall = max(r["wall_s"] for r in ranks)
         n_elements = out["n_elements"]
-        result = {"time": out["time"], "history": {"all": out["history"]}, "snapshots": out["snapshots"]}
+        result = {
+            "time": out["time"],
+            "history": {"all": out["history"]},
+            "snapshots": out["snapshots"],
+        }
         result.update(out["fields"])
         arrays = {"nodes": np.asarray(out["nodes"], dtype=float)}
     else:

@@ -12,6 +12,7 @@ alone and the seed is recorded in its header.
 
 Usage: make_growth_instance.py TEMPLATE.i --seed INT --out NEW.i --output-dir DIR [--n 32]
 """
+
 from __future__ import annotations
 
 import argparse
@@ -24,10 +25,14 @@ import numpy as np
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("template")
-    ap.add_argument("--seed", type=int, required=True, help="rng seed of the Voronoi points")
+    ap.add_argument(
+        "--seed", type=int, required=True, help="rng seed of the Voronoi points"
+    )
     ap.add_argument("--n", type=int, default=32, help="number of Voronoi points")
     ap.add_argument("--out", required=True, help="deck to write")
-    ap.add_argument("--output-dir", required=True, help="[Global] output_dir of the new deck")
+    ap.add_argument(
+        "--output-dir", required=True, help="[Global] output_dir of the new deck"
+    )
     a = ap.parse_args()
     text = Path(a.template).read_text()
     m = re.search(r"domain\s*=\s*'([^']+)'", text)
@@ -39,12 +44,18 @@ def main() -> int:
     flat = " ".join(f"{v:.6f}" for v in pts.reshape(-1))
     text, n1 = re.subn(r"seeds\s*=\s*'[^']*'", f"seeds          = '{flat}'", text)
     text, n2 = re.subn(r"n_grains\s*=\s*\d+", f"n_grains       = {a.n}", text)
-    text, n3 = re.subn(r"output_dir\s*=\s*\S+", f"output_dir       = {a.output_dir}", text)
+    text, n3 = re.subn(
+        r"output_dir\s*=\s*\S+", f"output_dir       = {a.output_dir}", text
+    )
     if not (n1 == n2 == n3 == 1):
-        raise SystemExit(f"template substitution failed (seeds {n1}, n_grains {n2}, output_dir {n3})")
-    header = (f"# GRAIN INSTANCE: {a.n} Voronoi points drawn uniformly in the plate with\n"
-              f"# numpy.random.default_rng({a.seed}) by scripts/make_growth_instance.py from\n"
-              f"# {Path(a.template).as_posix()}; every other setting is that deck's.\n")
+        raise SystemExit(
+            f"template substitution failed (seeds {n1}, n_grains {n2}, output_dir {n3})"
+        )
+    header = (
+        f"# GRAIN INSTANCE: {a.n} Voronoi points drawn uniformly in the plate with\n"
+        f"# numpy.random.default_rng({a.seed}) by scripts/make_growth_instance.py from\n"
+        f"# {Path(a.template).as_posix()}; every other setting is that deck's.\n"
+    )
     Path(a.out).write_text(header + text)
     print("wrote", a.out)
     return 0

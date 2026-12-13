@@ -22,6 +22,7 @@ training.
 
 Usage: strong_form_floor.py results/cp_study/cal/gn2/base/cpfe.i --steps 4 --epochs 3000
 """
+
 from __future__ import annotations
 
 import argparse
@@ -51,7 +52,10 @@ def main() -> int:
     from pinnacle.pinn.networks.mlp import MLP
     from pinnacle.plugins import discover_components
     from pinnacle.solvers.hybrid import build_fem_boundary_conditions
-    from pinnacle.system.executioner.cp_quasi_static import _quadrature_coordinates, _residual_norms
+    from pinnacle.system.executioner.cp_quasi_static import (
+        _quadrature_coordinates,
+        _residual_norms,
+    )
     from pinnacle.system.executioner.fem_steady import _element_for_dim
     from pinnacle.system.problem import build_composed_problem
     from pinnacle.fem.assembly import Assembler
@@ -66,19 +70,28 @@ def main() -> int:
     cfg["executioner"]["t_end"] = float(cfg["executioner"]["t_end"]) * a.steps / 256.0
     cfg["executioner"]["snapshots_every"] = 0
     cfg["output"]["formats"] = ["json"]
-    device = resolve_device_spec(None if a.device == "auto" else a.device, prefer_gpu=a.device != "cpu", backend_name="torch")
+    device = resolve_device_spec(
+        None if a.device == "auto" else a.device,
+        prefer_gpu=a.device != "cpu",
+        backend_name="torch",
+    )
     backend = get_backend("torch", precision="float64", device=device, seed=0)
     import os
+
     os.chdir(deck.parent)
     problem = build_composed_problem(backend, cfg)
     t0 = time.perf_counter()
     result = problem.run()
     print(f"FE: {a.steps} steps on torch/{device} in {time.perf_counter() - t0:.1f} s")
-    kernel = next(k for k in problem.kernels if k.__class__.__name__ == "StressDivergenceCPKernel")
+    kernel = next(
+        k for k in problem.kernels if k.__class__.__name__ == "StressDivergenceCPKernel"
+    )
     cb = kernel._material_cache[2]
     mesh = problem.mesh
     dim = int(mesh.dim)
-    u_fe = np.asarray(backend.to_numpy(result["displacement"]), dtype=float).reshape(-1, dim)
+    u_fe = np.asarray(backend.to_numpy(result["displacement"]), dtype=float).reshape(
+        -1, dim
+    )
     rows = result["history"]["cp_quasi_static"]
     lam = float(rows[-1]["load_factor"])
     t_end = float(cfg["executioner"]["t_end"])
@@ -91,16 +104,32 @@ def main() -> int:
         fn = problem.functions.get(str(spec.get("function", "") or ""))
         scale = float(fn.value(lam * t_end)) if fn is not None else lam
         scaled.append({**spec, "values": [float(v) * scale for v in spec["values"]]})
-    bcs = build_fem_boundary_conditions(mesh, element, backend, scaled, neumann_specs, traction_scale=lam)
-    assembler = Assembler(backend, mesh, element, cb, finite_strain=bool(kernel.finite_strain))
+    bcs = build_fem_boundary_conditions(
+        mesh, element, backend, scaled, neumann_specs, traction_scale=lam
+    )
+    assembler = Assembler(
+        backend, mesh, element, cb, finite_strain=bool(kernel.finite_strain)
+    )
     r_fe = _residual_norms(assembler, bcs, backend, u_fe.reshape(-1), dim)
-    print(f"FE field: residual {r_fe[0]:.3e}, reaction {r_fe[1]:.3e}, ratio {r_fe[0] / r_fe[1]:.2e}")
+    print(
+        f"FE field: residual {r_fe[0]:.3e}, reaction {r_fe[1]:.3e}, ratio {r_fe[0] / r_fe[1]:.2e}"
+    )
     # Network + ansatz, regression to the FE field.
     nodes = np.asarray(mesh.nodes, dtype=float)[:, :dim]
-    low, high = nodes.min(axis=0), nodes.max(axis=0); span = np.where(high - low > 0, high - low, 1.0)
+    low, high = nodes.min(axis=0), nodes.max(axis=0)
+    span = np.where(high - low > 0, high - low, 1.0)
     ansatz = PlaneDirichletAnsatz(nodes, dim, bcs)
-    print(f"ansatz: {sum(len(v) for v in ansatz.planes.values())} plane conditions, {len(ansatz.soft)} soft")
-    net = MLP(backend, input_dim=dim + 1, output_dim=dim, hidden_dims=(a.neurons,) * a.layers, activation="tanh", final_activation=None)
+    print(
+        f"ansatz: {sum(len(v) for v in ansatz.planes.values())} plane conditions, {len(ansatz.soft)} soft"
+    )
+    net = MLP(
+        backend,
+        input_dim=dim + 1,
+        output_dim=dim,
+        hidden_dims=(a.neurons,) * a.layers,
+        activation="tanh",
+        final_activation=None,
+    )
     opt = make_optimizer(backend, "adam", net.parameters(), lr=2e-3)
     u_scale = float(np.max(np.abs(u_fe)))
     low_t, span_t = backend.tensor(low), backend.tensor(span)
@@ -109,33 +138,53 @@ def main() -> int:
 
     def u_fn(x):
         xn = 2.0 * (x - low_t) / span_t - 1.0
-        feats = backend.concatenate([xn, backend.tensor(np.full((int(x.shape[0]), 1), lam))], axis=1)
+        feats = backend.concatenate(
+            [xn, backend.tensor(np.full((int(x.shape[0]), 1), lam))], axis=1
+        )
         return ansatz.apply(backend, x, net(feats) * u_scale)
 
     t0 = time.perf_counter()
     for ep in range(a.epochs):
+
         def closure():
             zero_grad(backend, opt)
             d = (u_fn(x_nodes) - y) / u_scale
             return backend.mean(d * d)
+
         loss = optimizer_step(backend, opt, closure)
     u_net = np.asarray(backend.to_numpy(u_fn(x_nodes)), dtype=float)
     rel = np.linalg.norm(u_net - u_fe) / np.linalg.norm(u_fe)
-    print(f"regression: {a.epochs} epochs in {time.perf_counter() - t0:.1f} s, loss {float(backend.to_numpy(loss)):.3e}, rel L2 error vs FE {rel:.3e}")
+    print(
+        f"regression: {a.epochs} epochs in {time.perf_counter() - t0:.1f} s, loss {float(backend.to_numpy(loss)):.3e}, rel L2 error vs FE {rel:.3e}"
+    )
     r_net = _residual_norms(assembler, bcs, backend, u_net.reshape(-1), dim)
-    print(f"regressed field: FE residual {r_net[0]:.3e}, reaction {r_net[1]:.3e}, ratio {r_net[0] / r_net[1]:.3f}")
+    print(
+        f"regressed field: FE residual {r_net[0]:.3e}, reaction {r_net[1]:.3e}, ratio {r_net[0] / r_net[1]:.3f}"
+    )
     # Strong-form loss of the regressed field, exactly as the predictor computes it.
     xq = _quadrature_coordinates(mesh, element)
     twin = type(cb.material)(backend, cb.material.config)
-    helper = CPFieldCallback(backend, twin, dim, xq.shape[0], finite_strain=bool(kernel.finite_strain), orientations=cb._orientations, batched=True)
+    helper = CPFieldCallback(
+        backend,
+        twin,
+        dim,
+        xq.shape[0],
+        finite_strain=bool(kernel.finite_strain),
+        orientations=cb._orientations,
+        batched=True,
+    )
     res = CPStateResidual(backend, twin, dim, bool(kernel.finite_strain))
     stacks = cb._current_stacks()
     x_q = backend.tensor(xq[:, :dim], requires_grad=True)
     r = res.residual(u_fn, x_q, stacks, helper._stacked_orientation())
-    mu = float(getattr(twin, "mu", 1.0)); L = float(np.max(high - low)); scale = mu / L
+    mu = float(getattr(twin, "mu", 1.0))
+    L = float(np.max(high - low))
+    scale = mu / L
     r_np = np.asarray(backend.to_numpy(r)) / scale
-    print(f"strong-form loss of the regressed field (scale mu/L = {scale:.1f}): mean r^2 = {np.mean(r_np**2):.3f}, "
-          f"p50 |r| {np.percentile(np.abs(r_np), 50):.3f}, p90 {np.percentile(np.abs(r_np), 90):.3f}, max {np.max(np.abs(r_np)):.2f}")
+    print(
+        f"strong-form loss of the regressed field (scale mu/L = {scale:.1f}): mean r^2 = {np.mean(r_np**2):.3f}, "
+        f"p50 |r| {np.percentile(np.abs(r_np), 50):.3f}, p90 {np.percentile(np.abs(r_np), 90):.3f}, max {np.max(np.abs(r_np)):.2f}"
+    )
     return 0
 
 

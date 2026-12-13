@@ -28,6 +28,7 @@ of that specimen as the dotted line; the Fig. 3 trace only for L.1) and
 
 Usage: ni_final_specimen_figures.py FIGURES.i
 """
+
 from __future__ import annotations
 
 import csv
@@ -64,13 +65,22 @@ def main(argv):
     deck = Path(argv[1]).resolve()
     cfg = read_deck(deck)
     f = cfg["figures"]
-    extra = {_str(x["specimen"]): _resolve(_str(x["dir"]), deck) for x in cfg.get("extra", {}).values()}
+    extra = {
+        _str(x["specimen"]): _resolve(_str(x["dir"]), deck)
+        for x in cfg.get("extra", {}).values()
+    }
     root = _resolve(_str(f["root"]), deck)
     out_dir = _resolve(_str(f["out_dir"]), deck)
     (out_dir / "decks").mkdir(parents=True, exist_ok=True)
     prefix, label = _str(f.get("prefix", "fem")), _str(f.get("label", "FEM"))
-    exp = {r["specimen"]: float(r["exp_failure_strain"]) for r in _rows(_resolve(_str(f["parity"]), deck))}
-    scales = {r["specimen"]: (float(r["exx_min"]), float(r["exx_max"])) for r in _rows(_resolve(_str(f["scales"]), deck))}
+    exp = {
+        r["specimen"]: float(r["exp_failure_strain"])
+        for r in _rows(_resolve(_str(f["parity"]), deck))
+    }
+    scales = {
+        r["specimen"]: (float(r["exx_min"]), float(r["exx_max"]))
+        for r in _rows(_resolve(_str(f["scales"]), deck))
+    }
     panels = _resolve(_str(f["panels"]), deck)
     want = _str(f.get("specimens", "all"))
     specs = sorted(exp) if want == "all" else want.split()
@@ -85,17 +95,17 @@ def main(argv):
         cdeck.write_text(f"""# {label} route, specimen {spec} (written by scripts/ni_final_specimen_figures.py).
 [Figures]
   out            = ../{prefix}_curve_{spec}.png
-  markers        = {_resolve(_str(f.get('markers', '../../../data/digitized/ni_fig3_experiment_markers.csv')), deck)}
-  experiment     = {_resolve(_str(f.get('experiment', '../../../data/digitized/ni_fig3_specimenL_calibration.csv')), deck)}
-  cp_only        = {_resolve(_str(f['cp_only']), deck)}
+  markers        = {_resolve(_str(f.get("markers", "../../../data/digitized/ni_fig3_experiment_markers.csv")), deck)}
+  experiment     = {_resolve(_str(f.get("experiment", "../../../data/digitized/ni_fig3_specimenL_calibration.csv")), deck)}
+  cp_only        = {_resolve(_str(f["cp_only"]), deck)}
   failure_target = {exp[spec]}
   hide_experiment = {hide}
   damage         = true
-  d_markers      = {_str(f.get('d_markers', 'false'))}
-  strain_max     = {_str(f.get('strain_max', 80))}
+  d_markers      = {_str(f.get("d_markers", "false"))}
+  strain_max     = {_str(f.get("strain_max", 80))}
   stress_max     = 300
   stress_tick    = 50
-  dpi            = {int(f.get('dpi', 200))}
+  dpi            = {int(f.get("dpi", 200))}
 []
 [Runs]
   [./run]
@@ -109,16 +119,16 @@ def main(argv):
         sdeck.write_text(f"""# {label} route, specimen {spec} (written by scripts/ni_final_specimen_figures.py).
 [Figures]
   out         = ../{prefix}_shape_{spec}.png
-  panel       = {panels / (spec + '_exp.png')}
+  panel       = {panels / (spec + "_exp.png")}
   panel_label = '{spec}: experiment, DIC axial strain at the onset of failure (Rezwan 2026, Fig. 5)'
   exx_range   = '{lo} {hi}'
   x_range     = '5.0 20.4'
   crack       = 0.85
   ridge       = true
-  ridge_always = {_str(f.get('ridge_always', 'false'))}
+  ridge_always = {_str(f.get("ridge_always", "false"))}
   ridge_x     = '8.7 16.7'
   color       = exx
-  dpi         = {int(f.get('dpi', 200))}
+  dpi         = {int(f.get("dpi", 200))}
 []
 [Runs]
   [./run]
@@ -127,10 +137,21 @@ def main(argv):
   []
 []
 """)
-        subprocess.run([sys.executable, str(HERE / "ni_pfd_curve_figures.py"), str(cdeck)], check=True, stdout=subprocess.DEVNULL)
+        subprocess.run(
+            [sys.executable, str(HERE / "ni_pfd_curve_figures.py"), str(cdeck)],
+            check=True,
+            stdout=subprocess.DEVNULL,
+        )
         # a run killed before its end wrote no field snapshot: curve only
-        if any(case.glob("solver/fields_step*.vtk")) or (case / "solver/fields.vtk").exists():
-            subprocess.run([sys.executable, str(HERE / "ni_pfd_shape_figures.py"), str(sdeck)], check=True, stdout=subprocess.DEVNULL)
+        if (
+            any(case.glob("solver/fields_step*.vtk"))
+            or (case / "solver/fields.vtk").exists()
+        ):
+            subprocess.run(
+                [sys.executable, str(HERE / "ni_pfd_shape_figures.py"), str(sdeck)],
+                check=True,
+                stdout=subprocess.DEVNULL,
+            )
             print("drew", spec)
         else:
             (out_dir / f"{prefix}_shape_{spec}.png").unlink(missing_ok=True)

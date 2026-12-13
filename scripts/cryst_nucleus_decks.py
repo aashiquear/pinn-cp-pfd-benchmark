@@ -9,6 +9,7 @@ free-energy expression; this script substitutes them from the reference table
 
 Usage: python3 scripts/cryst_nucleus_decks.py
 """
+
 from __future__ import annotations
 
 import csv
@@ -35,7 +36,11 @@ A4_UNDERCOOLINGS = {0.15, 0.2, 0.25, 0.3}
 
 def main() -> None:
     base = BASE.read_text()
-    rows = [r for r in csv.DictReader(TABLE.open()) if r["temperature_scaling"] == "proportional"]
+    rows = [
+        r
+        for r in csv.DictReader(TABLE.open())
+        if r["temperature_scaling"] == "proportional"
+    ]
     profiles = json.loads((TABLE.parent / "nucleus_profiles.json").read_text())
     written = []
     for r in rows:
@@ -59,22 +64,35 @@ def main() -> None:
         text = base
         text = text.replace("a3_ni_nucleus_x0.200_fem", name)
         # header
-        text = text.replace("Part IV, case A3 (FE route)", f"Part IV, case {case.upper()} (FE route)")
-        text = text.replace("reduced undercooling Delta T / T_f = 0.20 (T = 1382.64 K).",
-                            f"reduced undercooling Delta T / T_f = {x:g} (T = {temp:.2f} K).")
+        text = text.replace(
+            "Part IV, case A3 (FE route)", f"Part IV, case {case.upper()} (FE route)"
+        )
+        text = text.replace(
+            "reduced undercooling Delta T / T_f = 0.20 (T = 1382.64 K).",
+            f"reduced undercooling Delta T / T_f = {x:g} (T = {temp:.2f} K).",
+        )
         if not standard:
             text = text.replace(
                 "#     g = phi^2 (1 - phi)^2 / 4,   p = phi^3 (10 - 15 phi + 6 phi^2)",
                 f"#     w g + p Delta_f = {EXPRESSIONS[pair]}\n"
-                f"#     (well '{pair[0]}', interpolation '{pair[1]}' of the review's Table 1; Fig. 5)")
-        text = re.sub(r"#   derived at T = 0\.8 T_f.*?\n#     Delta_f = [^\n]*\n",
-                      f"#   derived at T = {1 - x:g} T_f (eps^2 and w proportional to T; gamma and the\n"
-                      f"#   10-90 % width matched for this well):\n"
-                      f"#     eps^2 = {eps2:.6f} aJ/nm,  w = {w:.6f} GPa\n"
-                      f"#     Delta_f = -H_f (T_f - T)/(T_f v_m) = {df:.7f} GPa\n", text, flags=re.S)
-        text = re.sub(r"#   W\* = 0\.91370 aJ.*?\n#   In results",
-                      f"#   W* = {w_star:.5f} aJ = {w_star / kt:.3f} kT (kT = {kt:.7f} aJ); phi(0) = {phi0:.5f};\n"
-                      f"#   equimolar radius {r_e:.4f} nm.\n#   In results", text, flags=re.S)
+                f"#     (well '{pair[0]}', interpolation '{pair[1]}' of the review's Table 1; Fig. 5)",
+            )
+        text = re.sub(
+            r"#   derived at T = 0\.8 T_f.*?\n#     Delta_f = [^\n]*\n",
+            f"#   derived at T = {1 - x:g} T_f (eps^2 and w proportional to T; gamma and the\n"
+            f"#   10-90 % width matched for this well):\n"
+            f"#     eps^2 = {eps2:.6f} aJ/nm,  w = {w:.6f} GPa\n"
+            f"#     Delta_f = -H_f (T_f - T)/(T_f v_m) = {df:.7f} GPa\n",
+            text,
+            flags=re.S,
+        )
+        text = re.sub(
+            r"#   W\* = 0\.91370 aJ.*?\n#   In results",
+            f"#   W* = {w_star:.5f} aJ = {w_star / kt:.3f} kT (kT = {kt:.7f} aJ); phi(0) = {phi0:.5f};\n"
+            f"#   equimolar radius {r_e:.4f} nm.\n#   In results",
+            text,
+            flags=re.S,
+        )
         if not standard:
             text = re.sub(r"#   derived at T_f: eps\^2 = [^\n]*\n", "", text)
         # numbers
@@ -87,30 +105,39 @@ def main() -> None:
         uu = np.asarray(prof["phi"])
         if pair[0] == "gl_fcc":
             shape = lambda q: q[0] / np.sqrt(1.0 + np.exp(2.0 * (rr - q[1]) / q[2]))  # noqa: E731
-            a, rad, wid = least_squares(lambda q: shape(q) - uu, [phi0, r_e, (3 * eps2 / w) ** 0.5]).x
+            a, rad, wid = least_squares(
+                lambda q: shape(q) - uu, [phi0, r_e, (3 * eps2 / w) ** 0.5]
+            ).x
             guess = f"{a:.4f}/sqrt(1+exp(2*(x-{rad:.4f})/{wid:.5f}))"
         else:
             shape = lambda q: q[0] * 0.5 * (1.0 - np.tanh((rr - q[1]) / (2.0 * q[2])))  # noqa: E731
             a, rad, wid = least_squares(lambda q: shape(q) - uu, [phi0, r_e, delta]).x
             guess = f"{a:.4f}*0.5*(1-tanh((x-{rad:.4f})/(2*{wid:.5f})))"
-        text = text.replace("expression = 0.9127*0.5*(1-tanh((x-0.9825)/(2*0.21791)))",
-                            f"expression = {guess}")
-        text = text.replace("expression = 'w*phi**2*(1-phi)**2/4 + phi**3*(10-15*phi+6*phi**2)*df'",
-                            f"expression = '{EXPRESSIONS[pair]}'")
+        text = text.replace(
+            "expression = 0.9127*0.5*(1-tanh((x-0.9825)/(2*0.21791)))",
+            f"expression = {guess}",
+        )
+        text = text.replace(
+            "expression = 'w*phi**2*(1-phi)**2/4 + phi**3*(10-15*phi+6*phi**2)*df'",
+            f"expression = '{EXPRESSIONS[pair]}'",
+        )
         text = text.replace("w  = 12.740387", f"w  = {w:.6f}")
         text = text.replace("df = -0.4923638", f"df = {df:.7f}")
         text = text.replace("0.329871", f"{eps2:.6f}")
         # domain: at least ten equimolar radii, same element size
         length = max(12.0, round(10.0 * r_e))
-        text = text.replace("domain            = '0.0 12.0'      # nm; ten nucleus radii",
-                            f"domain            = '0.0 {length:.1f}'      # nm; ten nucleus radii")
-        text = text.replace("divisions         = 2400 ", f"divisions         = {int(length / 0.005)} ")
+        text = text.replace(
+            "domain            = '0.0 12.0'      # nm; ten nucleus radii",
+            f"domain            = '0.0 {length:.1f}'      # nm; ten nucleus radii",
+        )
+        text = text.replace(
+            "divisions         = 2400 ", f"divisions         = {int(length / 0.005)} "
+        )
         out = BASE.parent / f"{name}.i"
         if out != BASE:
             out.write_text(text)
         written.append(out.name)
     print("\n".join(written))
-
 
 
 def network_decks() -> list[str]:
@@ -119,9 +146,16 @@ def network_decks() -> list[str]:
     Their initial guess is the classical droplet (amplitude 1, R = 2 gamma(T) / |Delta_f|,
     planar width), which needs no reference solution.
     """
-    rows = [r for r in csv.DictReader(TABLE.open()) if r["temperature_scaling"] == "proportional"
-            and r["well"] == "quartic" and r["interpolation"] == "standard"]
-    base_row = next(r for r in rows if abs(float(r["reduced_undercooling"]) - 0.2) < 1e-9)
+    rows = [
+        r
+        for r in csv.DictReader(TABLE.open())
+        if r["temperature_scaling"] == "proportional"
+        and r["well"] == "quartic"
+        and r["interpolation"] == "standard"
+    ]
+    base_row = next(
+        r for r in rows if abs(float(r["reduced_undercooling"]) - 0.2) < 1e-9
+    )
     written = []
     for route in ("pinn", "hybrid"):
         base_path = BASE.parent / f"a3_ni_nucleus_x0.200_{route}.i"
@@ -138,32 +172,60 @@ def network_decks() -> list[str]:
             w_star = float(r["W_star_J"]) * 1e18
             r_e = float(r["R_equimolar_m"]) * 1e9
             r_cnt = float(r["R_cnt_m"]) * 1e9
-            text = base.replace(f"a3_ni_nucleus_x0.200_{route}", f"a3_ni_nucleus_x{x:.3f}_{route}")
-            text = text.replace("reduced undercooling Delta T / T_f = 0.20 (T = 1382.64 K).",
-                                f"reduced undercooling Delta T / T_f = {x:g} (T = {temp:.2f} K).")
-            text = re.sub(r"#   derived at T = 0\.8 T_f.*?\n#     Delta_f = [^\n]*\n",
-                          f"#   derived at T = {1 - x:g} T_f (eps^2 and w proportional to T):\n"
-                          f"#     eps^2 = {eps2:.6f} aJ/nm,  w = {w:.6f} GPa\n"
-                          f"#     Delta_f = -H_f (T_f - T)/(T_f v_m) = {df:.7f} GPa\n", text, flags=re.S)
-            text = re.sub(r"#   W\* = 0\.91370 aJ.*?\n#   In results",
-                          f"#   W* = {w_star:.5f} aJ = {w_star / kt:.3f} kT (kT = {kt:.7f} aJ); "
-                          f"phi(0) = {float(r['phi_center']):.5f};\n"
-                          f"#   equimolar radius {r_e:.4f} nm.\n#   In results", text, flags=re.S)
-            text = text.replace("0.981 nm", f"{r_cnt:.3f} nm").replace("= 0.9814 nm", f"= {r_cnt:.4f} nm")
-            text = text.replace("expression = 0.5*(1-tanh((x-0.9814)/(2*0.22756)))",
-                                f"expression = 0.5*(1-tanh((x-{r_cnt:.4f})/(2*0.22756)))")
-            text = text.replace("w  = 12.740387", f"w  = {w:.6f}").replace("df = -0.4923638", f"df = {df:.7f}")
+            text = base.replace(
+                f"a3_ni_nucleus_x0.200_{route}", f"a3_ni_nucleus_x{x:.3f}_{route}"
+            )
+            text = text.replace(
+                "reduced undercooling Delta T / T_f = 0.20 (T = 1382.64 K).",
+                f"reduced undercooling Delta T / T_f = {x:g} (T = {temp:.2f} K).",
+            )
+            text = re.sub(
+                r"#   derived at T = 0\.8 T_f.*?\n#     Delta_f = [^\n]*\n",
+                f"#   derived at T = {1 - x:g} T_f (eps^2 and w proportional to T):\n"
+                f"#     eps^2 = {eps2:.6f} aJ/nm,  w = {w:.6f} GPa\n"
+                f"#     Delta_f = -H_f (T_f - T)/(T_f v_m) = {df:.7f} GPa\n",
+                text,
+                flags=re.S,
+            )
+            text = re.sub(
+                r"#   W\* = 0\.91370 aJ.*?\n#   In results",
+                f"#   W* = {w_star:.5f} aJ = {w_star / kt:.3f} kT (kT = {kt:.7f} aJ); "
+                f"phi(0) = {float(r['phi_center']):.5f};\n"
+                f"#   equimolar radius {r_e:.4f} nm.\n#   In results",
+                text,
+                flags=re.S,
+            )
+            text = text.replace("0.981 nm", f"{r_cnt:.3f} nm").replace(
+                "= 0.9814 nm", f"= {r_cnt:.4f} nm"
+            )
+            text = text.replace(
+                "expression = 0.5*(1-tanh((x-0.9814)/(2*0.22756)))",
+                f"expression = 0.5*(1-tanh((x-{r_cnt:.4f})/(2*0.22756)))",
+            )
+            text = text.replace("w  = 12.740387", f"w  = {w:.6f}").replace(
+                "df = -0.4923638", f"df = {df:.7f}"
+            )
             text = text.replace("0.329871", f"{eps2:.6f}")
             if route == "pinn":
                 length = max(6.0, round(5.0 * r_e))
-                text = text.replace("domain            = '0.0 6.0'       # nm; five nucleus radii",
-                                    f"domain            = '0.0 {length:.1f}'       # nm; five nucleus radii")
-                text = text.replace("divisions         = 1200 ", f"divisions         = {int(length / 0.005)} ")
+                text = text.replace(
+                    "domain            = '0.0 6.0'       # nm; five nucleus radii",
+                    f"domain            = '0.0 {length:.1f}'       # nm; five nucleus radii",
+                )
+                text = text.replace(
+                    "divisions         = 1200 ",
+                    f"divisions         = {int(length / 0.005)} ",
+                )
             else:
                 length = max(12.0, round(10.0 * r_e))
-                text = text.replace("domain            = '0.0 12.0'      # nm; ten nucleus radii",
-                                    f"domain            = '0.0 {length:.1f}'      # nm; ten nucleus radii")
-                text = text.replace("divisions         = 2400 ", f"divisions         = {int(length / 0.005)} ")
+                text = text.replace(
+                    "domain            = '0.0 12.0'      # nm; ten nucleus radii",
+                    f"domain            = '0.0 {length:.1f}'      # nm; ten nucleus radii",
+                )
+                text = text.replace(
+                    "divisions         = 2400 ",
+                    f"divisions         = {int(length / 0.005)} ",
+                )
             assert "0.4923638" not in text and "12.740387" not in text, (route, x)
             (BASE.parent / f"a3_ni_nucleus_x{x:.3f}_{route}.i").write_text(text)
             written.append(f"a3_ni_nucleus_x{x:.3f}_{route}.i")
