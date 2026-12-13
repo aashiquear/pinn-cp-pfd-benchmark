@@ -1917,3 +1917,47 @@ Author asked for a full recheck. No campaign run; two checks on existing data.
   The fields of the local run are the last solution.
 - **Not run:** a patch with a crack (the regime the method is for); the Al 2219 plate.
 - **Tests:** row `pinnacle-tests-3f48ba3`.
+
+## Twin studies: patch by indicator (Route 4, item M3), network-route patch, Part II package (2026-12-13, after M2)
+
+- **PINNACLE `feat/twin-boundary-fracture` at 804574a.** 9a24b92 (follow-up of Phase 57):
+  `schwarz_alternating` around `staggered` (`Executioner.result_kind`), passes with
+  different accepted steps, `[Mesh] translate`, `local_deck` found beside the deck.
+  Phase 58 (ADR 0076): `[Mesh] keep_box` (part of any mesh in a box; cut faces = node set
+  `cut`; sets of the body carried over, possibly empty), `schwarz_alternating` with
+  `indicator_file`, `indicator_threshold`, `patch_margin`, `patch_overlap`,
+  `feedback_node_set`, `local_indicator_file`; the passes are written to
+  `<output_dir>/schwarz_alternating.csv`.
+- **Departures from `docs/17` §5 (recorded there as addition 13):** the patch is not
+  switched on at a time within the history; several indicated zones give one box.
+- **Measured fact:** on the magnesium lamella plate (C1a fields) every damage threshold
+  from 0.03 to 0.10 gives the whole plate as the box. No case C1c was run. An
+  indicator-placed patch is for a local feature, not for a boundary that crosses the
+  specimen (`docs/22` §7).
+- **Trap:** a patch cut out of the interior has empty sets of the body. A `dirichlet` on
+  an empty set is accepted; `reaction_node_set` on an empty set is refused. The Part II
+  driver names `cut` there.
+- **Trap:** the recorder of a `staggered` or `cp_quasi_static` run stores the displacement
+  only. A damage indicator needs `pf_fem_transient`. On the Al 2219 plate the patch box
+  is therefore given by hand.
+- **Trap:** a `load_step_predictor` inside `staggered` serves the first mechanics solve of
+  a staggered load step after two accepted steps, and the first staggered step does not
+  count: measured, it serves from the third load step of four and not at all with three.
+  With one staggered step of several mechanics sub-steps it never serves. Nothing says
+  so. The evidence is the key `predictor_time_s` in the staggered rows of the result;
+  `solver_history.csv` holds the last mechanics call only and cannot show it.
+- **Part II verification (the author's decision 3): prepared, NOT RUN.** Pipeline deck
+  `decks/pfd_study/cp/bunge/global_local_h20_h80.i`, driver `scripts/pfd_global_local.py`,
+  hand-over note `docs/workflow_global_local_plate.md`, state `docs/23`. Dry run on
+  stand-in meshes only (row `gl-plate-dryrun`). The one-way run comes first; the
+  reference and the two-way run need the author's go-ahead (rule 5).
+- **Seen in the dry run:** with an overlap of two coarse elements the change of the
+  alternating iteration fell by about a factor of two per pass (3.4e-2, 1.7e-2). Expect
+  more than the 2 to 4 passes of the earlier cases on the real plate, or a wider overlap.
+- **Item M4:** a patch on the PINN+FEM route inside the iteration gives the Newton patch
+  (PINNACLE test, four load steps, two passes, displacement equal to 1e-4; no statement
+  on cost). A trained operator as the patch is not built.
+- **Tests:** row `pinnacle-tests-804574a`. Failures that predate the branch in the
+  container: torch-path kinetic anisotropy, the split Cahn-Hilliard energy test, the JAX
+  ROCm alias test.
+

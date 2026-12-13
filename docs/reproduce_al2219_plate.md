@@ -140,6 +140,24 @@ their collection and the two trainings.
 The field decks need the VTK series of `neural_h40/base` and of the seven
 shape cases, and the J2 series of `results/pfd_study/j2/sens_h40_wc200/base`.
 
+## Global-local verification (prepared, not run)
+
+Decks, driver and the order of the runs: `docs/workflow_global_local_plate.md`; state and
+dry run: `docs/23_global_local_plate_check.md`. From the repository root, with the meshes
+h20 and h80 of step 9 and the Bunge grain file in `results/`:
+
+```bash
+python scripts/pfd_global_local.py decks/pfd_study/cp/bunge/global_local_h20_h80.i deck oneway
+```
+
+```bash
+python scripts/pfd_global_local.py decks/pfd_study/cp/bunge/global_local_h20_h80.i reference twoway compare
+```
+
+The dry run of `docs/23` §3 (any machine with PINNACLE and netCDF4; stand-in meshes
+written by `scripts/tools/exodus_box_plate.py`, a made-up grain file and a copy of the
+pipeline deck with a short path, as described there) is not part of the study results.
+
 ## Provenance record
 
 | Item | Where |

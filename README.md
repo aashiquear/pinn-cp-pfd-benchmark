@@ -41,11 +41,19 @@ simulations and exact solutions:
   run also follows the patch): the middle of that plate against a fine run
   of the whole plate (tier 2):
   [`docs/22_twin_submodel_check.md`](docs/22_twin_submodel_check.md).
+  Route 4, third step (a patch cut out of a fine mesh where a field of the
+  coarse run passes a threshold; it grows from pass to pass): built in the
+  framework, not usable on that plate, whose damage spans it (`docs/22` §7).
+  The verification of the pipeline on the Al 2219 plate of Part II is
+  prepared and NOT RUN (decks, driver, dry run on stand-in meshes):
+  [`docs/23_global_local_plate_check.md`](docs/23_global_local_plate_check.md);
+  the steps for the compute host are in
+  [`docs/workflow_global_local_plate.md`](docs/workflow_global_local_plate.md).
   No campaign has been run and nothing is compared with a measurement yet.
-  Framework branch: PINNACLE `feat/twin-boundary-fracture` at 3f48ba3
-  (Phases 48, 49, 51, 52, 54, 55, 56, 57). Open: slip with the twin field,
-  the verification of the global-local pipeline on the Al 2219 plate, a
-  patch that is switched on during a run, cohesive interfaces.
+  Framework branch: PINNACLE `feat/twin-boundary-fracture` at 804574a
+  (Phases 48, 49, 51, 52, 54, 55, 56, 57, 58). Open: the runs of `docs/23`,
+  slip with the twin field, a patch replaced by a trained operator,
+  cohesive interfaces.
 
 **Study files live here. The framework lives in
 `/mnt/extended/projects/pinnacle`. Everything the study needed of it is merged:
@@ -124,6 +132,8 @@ reproduction documents give the commands that regenerate the output.
 | `docs/20_twin_phase_field_check.md` | First check of the twin phase field: planar boundary under shear against the closed-form relaxation, seeded magnesium lamella against the lever rule, nucleation at a boundary band (three runs) |
 | `docs/21_twin_damage_check.md` | First check of the twin field with damage: a magnesium lamella thickens against a fixed face and the plate breaks there; control with a uniform fracture energy; limit of the mesh resolution on the boundary (two runs) |
 | `docs/22_twin_submodel_check.md` | First checks of the global-local pipeline: the middle of the magnesium lamella plate as a fine patch driven by the coarse run (one-way), and with the coarse run following the patch (two-way), against a fine run of the whole plate |
+| `docs/23_global_local_plate_check.md` | Global-local pipeline on the Al 2219 perforated plate of Part II: set-up, package and dry run; the runs are still to be made on the compute host |
+| `docs/workflow_global_local_plate.md` | Hand-over note for those runs: files, steps, what to check first, known limits |
 | `data/reference/mg4al_yaghoobi2022_dataset_inventory.md` | Inventory of the Mg-4Al data set of case A7 (held by the author, not in the repository) |
 | `docs/02_backend_envelope.md`, `docs/03_material_point_verification.md` | Backend timing envelope and the material-point verification of the crystal-plasticity law |
 | `docs/05_orientation_notation.md` | Orientation notation of the source paper |

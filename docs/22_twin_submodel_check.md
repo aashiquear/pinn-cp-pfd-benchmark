@@ -1,7 +1,7 @@
 # 22. Global-local pipeline, first checks: the middle of the magnesium lamella plate as a fine patch, one-way (case C1a) and two-way (case C1b)
 
 Made 2026-12-13 with PINNACLE branch `feat/twin-boundary-fracture` at 0158554 (Phase 56,
-ADR 0074; §1 to §5) and at 3f48ba3 (Phase 57, ADR 0075; §6). This is the case checked before any use of Route 4
+ADR 0074; §1 to §5), at 3f48ba3 (Phase 57, ADR 0075; §6) and at 804574a (Phase 58, ADR 0076; §7). This is the case checked before any use of Route 4
 (`docs/17_twin_boundary_fracture_research_plan.md`, §5 item M1, §8 and §9). Three runs, row
 `twin-C1a` of `docs/run_ledger.md`, and one iteration, row `twin-C1b`; command in `docs/reproduce_twin.md` §5; how the case is
 set up in `docs/workflow_twin.md` §7.
@@ -149,3 +149,52 @@ holds what the coarse run cannot represent in its stiffness (a void, a crack, a 
 damaged zone), and the one-way sub-model is enough where the coarse run only lacks
 resolution of a field inside the patch (the damage on a twin boundary). A case with a
 crack in the patch has not been run.
+
+## 7. A patch placed by an indicator (PINNACLE Phase 58): built, not usable on this plate
+
+**What was built** (PINNACLE ADR 0076; item M3 of `docs/17` §5). The patch need not be a
+mesh made by hand. The local deck holds a fine mesh of the whole body; `[Mesh] keep_box`
+keeps the elements in a box and names the cut faces `cut`. The executioner
+`schwarz_alternating` reads a stored field of the coarse run (`indicator_file`, a second
+recorder), puts a box around the nodes where it reached a threshold, adds a margin, and
+uses that box as the patch. The first coarse run is the predictor; every later pass
+repeats the test, also with the fine run's field, and the patch grows by union. If no
+node reaches the threshold the patch is not started.
+
+**Checked on this plate, without a run.** The stored fields of case C1a were tested
+against thresholds:
+
+| damage threshold | coarse run: box of the nodes over it | fine run: the same |
+|---|---|---|
+| 0.03 to 0.10 | 0..40 × 0..60 µm (the whole plate) | the whole plate |
+| twin order parameter over 0.5 | 0..40 × 3..57 µm | 0..40 × 2.7..57.3 µm |
+
+The lamella crosses the plate from side to side, and the damage is highest at the fixed
+face (0.53 in the coarse run, 0.41 in the fine run) and along the whole twin boundary. One
+box around the indicated nodes is the plate. An indicator-placed patch saves nothing here,
+so no case C1c was run. The plate was built to study a boundary that crosses the
+specimen (`docs/21`), not a local feature.
+
+**Where it works** (the framework's own example, not a case of this study; PINNACLE
+`examples/fem/solid_mechanics/submodel/plate_hole_indicator_global_2d.i`, an elastic plate
+with a hole and damage, generic constants): the coarse damage indicates the hole, the
+patch grows once from the fine damage and then holds 21 % of the fine nodes; 5 passes,
+23 s against 33 s for the fine plate; the damage within 0.3 mm of the hole center is
+within 0.6 % of the fine plate (first pass alone, one-way: 13 %). Provenance: computed
+with PINNACLE at the revision above; row `pinnacle-tests-804574a`.
+
+**Limits.** One box, also for several separate zones. The patch exists for the whole
+history or not at all. The indicator must be a nodal variable the recorder stores: on
+the solve of this document (`pf_fem_transient`) every variable; on `staggered` (the Al
+2219 plate, `docs/23`) the displacement only, so the box is given by hand there.
+
+**The patch on the network route.** The local deck is an ordinary deck, so its mechanics
+may start each load step from a network prediction corrected by Newton
+(`load_step_predictor`, the PINN+FEM route of Part I). A PINNACLE test runs the same
+crystal-plasticity and damage patch on both routes inside the iteration (four load steps,
+two passes each): the prediction serves from the third load step, and the patch
+displacement of the two routes agrees to 1e-4 of its largest value. The test shows that
+the route works inside the iteration; the case is too small for a statement on cost. That
+is the first half of item M4; a patch replaced by a trained operator (no Newton
+correction) has not been built.
+

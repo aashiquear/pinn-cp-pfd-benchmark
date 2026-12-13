@@ -155,6 +155,28 @@ inside the patch, the one-way sub-model gives the same result (`docs/22` §6).
 5. The result of interest is the output of the local deck. In the inner box the coarse
    displacement is the patch's; other coarse fields there are not results.
 
+### A patch placed by an indicator (PINNACLE Phase 58)
+
+Use it when the place of the feature is not known beforehand, or to let the patch grow
+with it. Not for a feature that crosses the body (`docs/22` §7).
+
+1. Local deck: the fine mesh of the WHOLE body with the conditions of the body, plus a
+   `dirichlet` with `value_functions` on the node set `cut`. No `keep_box` in the deck:
+   the executioner sets it. A set of the body with no node in the patch is empty; an
+   executioner key that needs a non-empty set (`reaction_node_set`) must name another.
+2. Global deck: a second `field_series_recorder` on the indicator variable (damage, order
+   parameter); in `schwarz_alternating`: `indicator_file`, `indicator_threshold`,
+   `patch_margin`, `patch_overlap` (smaller than the margin; two or more coarse
+   elements), `feedback_node_set` (the node set of the feedback condition; not declared
+   in `[Mesh]`).
+3. Optional: the same recorder in the local deck and `local_indicator_file`, so that the
+   patch grows when the fine zone nears the cut.
+4. The passes, with `patch_active` and `patch_changed`, are in
+   `<output_dir>/schwarz_alternating.csv` of the global deck; the box in the log.
+5. Without the executioner, `[Mesh] keep_box` alone gives a hand-placed patch from the
+   fine mesh of the body: the one-way sub-model of §7 without a patch mesh. The Al 2219
+   verification uses it this way (`docs/workflow_global_local_plate.md`).
+
 ## 8. Checks before a campaign
 
 One case first (CLAUDE.md, rule 5): run it, compare it with its closed form or reference,

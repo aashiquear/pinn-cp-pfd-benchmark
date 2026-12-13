@@ -447,6 +447,18 @@ The questions as they were asked:
     0.5 %. Open in Route 4: the verification on the Al 2219 plate, M3 (a patch that is
     switched on and grows), M4 (a neural patch).
 
+13. Route 4, item M3 built (PINNACLE Phase 58; `docs/22` §7): the patch is cut out of a
+    fine mesh of the whole body where a stored field of the coarse run passes a threshold,
+    and grows by union from pass to pass (predictor: the first coarse run). It departs
+    from §5 in two points: the patch is not switched on at a time within the history (a
+    pass is a whole history), and several indicated zones give one box. On the lamella
+    plate of C1a the box is the whole plate, so no case was run there; the framework's
+    plate with a hole gives 0.6 % against the fine plate with 21 % of its nodes.
+    Item M4, first half: a patch on the PINN+FEM route runs inside the iteration and
+    gives the Newton patch (a PINNACLE test); a trained operator as the patch is open.
+    The verification on the Al 2219 plate is prepared and not run (`docs/23`,
+    `docs/workflow_global_local_plate.md`): it needs the compute host.
+
 ## 10. Limits of this document
 
 - Reading level as stated in §0; the equations of §3.2 are the common form of the class, not
