@@ -99,7 +99,24 @@ B2 of `docs/17`).
    event is the first step with `eta_max > 0`.
 5. `[Global] seed` moves the event in time and place; state it with every result.
 
-## 6. Checks before a campaign
+## 6. A twin field with damage (PINNACLE Phase 55)
+
+1. Start from a twin-field deck (§4). Add a variable `d` (one component, linear).
+2. `[Materials]`: `pfd_fracture` (`Gc`, `length_scale`; for a weaker twin boundary
+   `Gc_interface_variable = eta` and `Gc_interface_value`), and `pfd_driving_force`.
+3. `stress_divergence`: add `damage_variable = d` and `damage_driving_force = <the
+   pfd_driving_force material>`.
+4. `[Kernels]` on `d`: `pfd_evolution` (`fracture`, `driving_force`, `dim`) and a
+   `time_derivative` whose coefficient is the viscosity. No boundary condition on `d`.
+5. Start the top displacement at the stress-free elongation of the seeded twin; keep the
+   lamella two boundary half-widths away from corners that are fixed in both directions.
+6. Run the control with `Gc_interface_value = 1` and report the damage on the boundary
+   relative to it (`docs/21` §4). Six or more elements per boundary half-width when the
+   damage on the boundary is the result.
+7. Outputs: `d_max`, `d_mean`, `d_min`, `eta_mean` per step in `solver_history.csv`;
+   `field_d`, `field_eta` in `fields.vtk`.
+
+## 7. Checks before a campaign
 
 One case first (CLAUDE.md, rule 5): run it, compare it with its closed form or reference,
 add its ledger row, and ask the author before the campaign.

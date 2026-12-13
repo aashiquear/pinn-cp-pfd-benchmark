@@ -10,7 +10,7 @@ fracture energy as a field), and one case is checked, A3 with magnesium
 (PINNACLE Phase 51: interface function, prescribed twin lamellae, cleavage tensor; case B1,
 `docs/19_twin_boundary_fracture_check.md`) and the first part of Route 2 is built (Phase 52,
 4d9df0f: twin order parameter with a transformation strain, solved with the displacement,
-and its nucleation from the stress; cases A2 and A4, `docs/20_twin_phase_field_check.md`). No campaign was run. §2 and §6
+and its nucleation from the stress; cases A2 and A4, `docs/20_twin_phase_field_check.md`), and Route 3b is built without slip (Phase 55, cdc25f7: the twin field with damage; case B7a, `docs/21_twin_damage_check.md`). No campaign was run. §2 and §6
 describe PINNACLE before that work.
 
 Two studies are planned and reported separately:
@@ -418,6 +418,14 @@ The questions as they were asked:
 4. Whether papers not held in full text (first of all (hu 2026 microcrack), (liu 2018
    integrated), (yaghoobi 2022 detwinning), (kawamura 2021 single)) can be provided, since
    the values of §7 and §8 have to be extracted from them before any deck is written.
+
+10. Route 3b built without slip (PINNACLE Phase 55; `docs/21`): damage is a row of the same
+    solve as the displacement and the twin field, with a lower fracture energy on the twin
+    boundary. Case B7a (the first step toward B7) breaks where the thickening lamella
+    reaches a fixed face. Found with its control: on 1 µm elements a part of the damage on
+    an inclined twin boundary is a mesh effect, so cases B6 and B7 need six or more
+    elements per boundary half-width. Case B7 itself stays open until slip acts with the
+    twin field (T4). Next: Route 4.
 
 ## 10. Limits of this document
 

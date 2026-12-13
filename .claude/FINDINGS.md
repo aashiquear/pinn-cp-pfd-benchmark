@@ -1846,3 +1846,29 @@ Author asked for a full recheck. No campaign run; two checks on existing data.
   whether the scale limit above changes the plan for cases B6 and B7, which nucleate twins
   in the resolved field.
 
+## Twin studies: the twin field with damage (Route 3b), and what the mesh resolves (2026-12-13, last)
+
+- **PINNACLE `feat/twin-boundary-fracture` at cdc25f7** (Phase 55, ADR 0073):
+  `stress_divergence` with `damage_variable`, `damage_driving_force`; `pfd_evolution` as a
+  row of `pf_fem_transient` (AT2, history field); `pfd_fracture Gc_interface_variable`,
+  `Gc_interface_value`. The staggered damage route is unchanged.
+- **Measured fact (`docs/21`):** case B7a breaks at the lower end of the lamella on the
+  fixed face, 0.85 s with the boundary at 0.25 Gc, 1.20 s with uniform Gc; 60 s per run.
+- **Trap (decides the mesh of cases B6 and B7):** a diffuse twin boundary inclined to the
+  mesh carries a spurious elastic energy. With a uniform fracture energy the damage on the
+  boundary over the matrix is 5.5, 2.4, 1.4 at 1.5, 3, 6 elements per half-width (exact: 1).
+  Always run the control with `Gc_interface_value = 1` and report the ratio to it.
+- **Trap:** the block route has no tension-compression split. A seeded twin with a top
+  displacement below its stress-free elongation (thickness / n_y × 0.0643; 0.705 µm for
+  the 8 µm lamella of B7a) starts in compression and is damaged at once. Start at the stress-free elongation.
+- **Trap:** a lamella whose diffuse tail touches a face that is fixed in both directions
+  breaks in the first step (seen with half-width 3 µm, thickness 16 µm). Keep the ends
+  two half-widths away from the fixed corners at the start.
+- **Trap:** `d` is not bounded by 1 (overshoot below 1 % here). The mobility 0.03 /(MPa s)
+  of B7a is lowered from the table value 0.56 so that stress builds; with 0.56 the twin
+  follows the load and nothing breaks.
+- **Tests:** row `pinnacle-tests-cdc25f7`. The syntax-freshness test failed once under
+  four workers and passes alone; not investigated.
+- **Open, for the author:** B7 proper needs slip with the twin field (T4, needs an ADR);
+  whether to build T4 before Route 4; the case A7 campaign.
+

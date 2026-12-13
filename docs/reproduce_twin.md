@@ -1,12 +1,12 @@
 # Reproduce: twin studies (A and B)
 
 Commands that rebuild the results of `docs/18_twin_material_point_check.md`,
-`docs/19_twin_boundary_fracture_check.md` and `docs/20_twin_phase_field_check.md`. Run from the study root with PINNACLE branch
-`feat/twin-boundary-fracture` (case A3: b91fd9b or later; case B1: 29e244e or later; cases A2 and A4: 4d9df0f or later),
+`docs/19_twin_boundary_fracture_check.md`, `docs/20_twin_phase_field_check.md` and `docs/21_twin_damage_check.md`. Run from the study root with PINNACLE branch
+`feat/twin-boundary-fracture` (case A3: b91fd9b or later; case B1: 29e244e or later; cases A2 and A4: 4d9df0f or later; case B7a: cdc25f7 or later),
 installed with PyTorch (the A3 decks use the consistent tangent). Units are mm, MPa, s in
-case A3, µm, MPa in case B1, dimensionless in case A2 and µm, MPa, s in case A4. Solver output is
+case A3, µm, MPa in case B1, dimensionless in case A2 and µm, MPa, s in cases A4 and B7a. Solver output is
 written under `results/twin/` and is not shipped; the figures under `figures/twin/` are. The
-runs are the rows `twin-A3-mg`, `twin-B1-mg`, `twin-A2-A4` and `twin-A4-nucleation` of `docs/run_ledger.md`.
+runs are the rows `twin-A3-mg`, `twin-B1-mg`, `twin-A2-A4`, `twin-A4-nucleation` and `twin-B7a` of `docs/run_ledger.md`.
 
 ## 1. Case A3, magnesium along the c axis (`docs/18`)
 
@@ -41,3 +41,15 @@ Runs `decks/twin/A2_twin_boundary_shear_strip.i` (about 5 s),
 `figures/twin/A2_twin_boundary_shear_strip.png`, `figures/twin/A4_mg_twin_lamella_thickening.png`,
 `figures/twin/A4_mg_twin_nucleation_at_boundary.png`.
 `--no-run` evaluates existing results.
+
+## 4. Case B7a, twin field with damage (`docs/21`)
+
+    python3 scripts/twin_damage_check.py
+
+Runs `decks/twin/B7a_mg_twin_lamella_damage.i` and a control with a uniform fracture energy
+(the same deck with `Gc_interface_value = 1`, written to
+`results/twin/B7a_control_uniform_gc.i`), about 60 s each with `pinnacle run` on one CPU
+(NumPy). Reads `solver_history.csv` and `fields.vtk` of both, writes
+`results/twin/B7a_summary.csv` and `figures/twin/B7a_mg_twin_lamella_damage.png`.
+`--no-run` evaluates existing results.
+
