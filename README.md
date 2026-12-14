@@ -24,8 +24,9 @@ simulations and exact solutions:
   yet and no campaign has been run. Plan, literature and the author's
   decisions:
   [`docs/17_twin_boundary_fracture_research_plan.md`](docs/17_twin_boundary_fracture_research_plan.md).
-  Framework branch: PINNACLE `feat/twin-boundary-fracture` at 3674a15
-  (Phases 48, 49, 51, 52, 54 to 60; ADRs 0068 to 0078), not merged.
+  Framework branch: PINNACLE `feat/twin-boundary-fracture` at ca58d58
+  (Phases 48, 49, 51, 52, 54 to 60; ADRs 0068 to 0078; the source is that of
+  3674a15, ca58d58 adds documentation), not merged.
 
 **Study files live here. The framework lives in
 `/mnt/extended/projects/pinnacle`. Everything Parts I to V needed of it is merged:
@@ -34,7 +35,7 @@ request 29 and one fix of decomposed runs after it), which contains the branches
 (`feat/pinn_benchmark` for Parts I to IV, `feat/multi-gpu-and-am-process` and
 `feat/multi-gpu-and-am-feature-update` for Part V). Every run names the commit
 it was made with; for Parts I to V all of them are ancestors of 4dfa958. Parts VI
-and VII run on the branch `feat/twin-boundary-fracture` (3674a15), which is not
+and VII run on the branch `feat/twin-boundary-fracture` (ca58d58), which is not
 merged. Meshing tooling lives in `/mnt/extended/projects/hexaform`.**
 
 Read `PROJECT_GUIDELINES.md` first: it binds every conversation in this
@@ -123,7 +124,7 @@ reproduction documents give the commands that regenerate the output.
 
 ## Status (2026-12-14)
 
-### Parts VI and VII: twin boundaries and fracture at twin boundaries (PINNACLE `feat/twin-boundary-fracture` at 3674a15)
+### Parts VI and VII: twin boundaries and fracture at twin boundaries (PINNACLE `feat/twin-boundary-fracture` at ca58d58)
 
 Verification stage. Every number below is tier 2 (closed form, control, or a
 fine run of the whole body with the same code); the fracture parameters of the

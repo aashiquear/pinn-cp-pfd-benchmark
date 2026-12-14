@@ -2128,3 +2128,7 @@ Author asked for a full recheck. No campaign run; two checks on existing data.
   observer to end the block run with a checkpoint, and the remap of that checkpoint.
 - **Candidates on the plate, none run:** h40 as the starting mesh of the polycrystal
   plate (with rings); an indicator on the plastic work instead of the damage.
+- **PINNACLE at ca58d58 (local):** one documentation commit after 3674a15, the rules for
+  the starting mesh, the threshold and the rings in `docs/physics/dynamic_refinement.md`,
+  taken from `docs/25`. No source change; the runs name 3674a15. PINNACLE's default
+  `layers` is 2; the plate runs set 1 and 3.
