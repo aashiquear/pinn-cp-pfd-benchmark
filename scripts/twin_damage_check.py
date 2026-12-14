@@ -143,7 +143,7 @@ def main() -> None:
     figures = ROOT / "figures" / "twin"
     figures.mkdir(parents=True, exist_ok=True)
     fig, axes = plt.subplots(
-        1, 4, figsize=(13.0, 4.0), gridspec_kw={"width_ratios": [1.0, 1.0, 1.0, 1.5]}
+        1, 5, figsize=(17.5, 4.0), gridspec_kw={"width_ratios": [1.0, 1.0, 1.0, 1.5, 1.5]}
     )
     nodes = data[CASE]["nodes"]
     nx = np.unique(nodes[:, 0]).size
@@ -167,6 +167,17 @@ def main() -> None:
         axes[3].plot(h["t"], h["eta_mean"], color=color, ls="--", label=f"twin fraction, {label}")
     axes[3].set_xlabel("time (s)")
     axes[3].legend(frameon=False, fontsize=7)
+    # stress-strain curve of the plate (history columns of PINNACLE from Phase 59 on)
+    if "mean_stress_11" in data[CASE]["h"]:
+        for case, color, label in ((CASE, "tab:red", "boundary at 0.25 Gc"), (CONTROL, "gray", "uniform Gc")):
+            h = data[case]["h"]
+            axes[4].plot(100.0 * h["mean_strain_11"], h["mean_stress_11"], color=color, label=label)
+        axes[4].set_xlabel("mean axial strain (%)")
+        axes[4].set_ylabel("mean axial stress (MPa)")
+        axes[4].set_ylim(0.0, None)
+        axes[4].legend(frameon=False, fontsize=7)
+    else:
+        axes[4].set_axis_off()
     fig.tight_layout()
     fig.savefig(figures / f"{CASE}.png", dpi=200)
     plt.close(fig)

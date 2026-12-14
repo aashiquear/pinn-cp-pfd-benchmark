@@ -1,12 +1,33 @@
 # Reproduce: twin studies (A and B)
 
 Commands that rebuild the results of `docs/18_twin_material_point_check.md`,
-`docs/19_twin_boundary_fracture_check.md`, `docs/20_twin_phase_field_check.md`, `docs/21_twin_damage_check.md` and `docs/22_twin_submodel_check.md`. Run from the study root with PINNACLE branch
-`feat/twin-boundary-fracture` (case A3: b91fd9b or later; case B1: 29e244e or later; cases A2 and A4: 4d9df0f or later; case B7a: cdc25f7 or later; case C1a: 0158554 or later; case C1b: 3f48ba3 or later),
-installed with PyTorch (the A3 decks use the consistent tangent). Units are mm, MPa, s in
-case A3, µm, MPa in case B1, dimensionless in case A2 and µm, MPa, s in cases A4, B7a and C1a. Solver output is
-written under `results/twin/` and is not shipped; the figures under `figures/twin/` are. The
-runs are the rows `twin-A3-mg`, `twin-B1-mg`, `twin-A2-A4`, `twin-A4-nucleation`, `twin-B7a`, `twin-C1a` and `twin-C1b` of `docs/run_ledger.md`.
+`docs/19_twin_boundary_fracture_check.md`, `docs/20_twin_phase_field_check.md`,
+`docs/21_twin_damage_check.md`, `docs/22_twin_submodel_check.md` and
+`docs/24_twin_slip_check.md`, and with them the two reports
+`docs/reports/twin_boundary_pinnacle_benchmark_report.md` (Part VI) and
+`docs/reports/twin_fracture_pinnacle_benchmark_report.md` (Part VII). The plate runs of
+`docs/23_global_local_plate_check.md` (Part VII, section 7) are in
+`docs/workflow_global_local_plate.md`.
+
+Run from the study root with PINNACLE branch `feat/twin-boundary-fracture` at 44b5a40 or
+later, installed with PyTorch (the A3 decks use the consistent tangent). Earlier
+revisions run the earlier cases with the same numbers (case A3: b91fd9b or later; B1:
+29e244e; A2 and A4: 4d9df0f; B7a: cdc25f7; C1a: 0158554; C1b: 3f48ba3), but without the
+mean stress and strain columns of the step history, so the figures of A4 and B7a then
+have no stress-strain curve and `scripts/twin_slip_check.py` refuses the B7a result.
+Units are mm, MPa, s in case A3, µm, MPa in case B1, dimensionless in cases A1 and A2 and
+µm, MPa, s in cases A4, B7a, B7b and C1a. Solver output is written under `results/twin/`
+and is not shipped; the figures under `figures/twin/` are. The runs are the rows
+`twin-A3-mg`, `twin-B1-mg`, `twin-A2-A4`, `twin-A4-nucleation`, `twin-B7a`, `twin-C1a`,
+`twin-C1b`, `twin-A1`, `twin-B7b` of `docs/run_ledger.md`; rows `twin-verify-804574a` and
+`twin-rerun-44b5a40` are their reruns on the compute host. Wall times below are those of
+the compute host (one process, four threads); the cloud container, where the first runs
+were made, took 1.4 to 1.8 times as long.
+
+On a machine where PINNACLE is not installed but a copy of the source tree exists (the
+compute host: `~/projects/pinnacle_twin59`, a `git archive` of 44b5a40), put it on the
+path instead: `export PYTHONPATH=<tree>/src` with the environment that holds PINNACLE's
+dependencies active. `run_twin59.sh` on the host is that wrapper.
 
 ## 1. Case A3, magnesium along the c axis (`docs/18`)
 
@@ -73,3 +94,27 @@ Needs the reference of §5 (`results/twin/C1a_reference/`). Writes `results/twin
 and `results/twin/C1b_patch.i` and runs the first with `pinnacle run`, which runs both decks
 in every pass (2 passes, about 5 min on 4 cores). Writes `results/twin/C1b_summary.csv` and
 `figures/twin/C1b_mg_twin_lamella_two_way.png`. `--no-run` evaluates existing results.
+
+## 7. Case A1, twin boundary at rest (`docs/24` §2)
+
+    python3 scripts/twin_boundary_rest_check.py
+
+Runs `decks/twin/A1_twin_boundary_at_rest.i` (3 s, NumPy), reads `solver_history.csv` and
+`fields.vtk`, writes `results/twin/A1_summary.csv` (PINNACLE against the closed form of the
+boundary) and `figures/twin/A1_twin_boundary_at_rest.png`. `--no-run` evaluates existing
+results.
+
+## 8. Case B7b, twin field with damage and slip (`docs/24` §3)
+
+    python3 scripts/twin_damage_check.py          # case B7a and its control, 39 s and 37 s
+    python3 scripts/twin_slip_check.py --reuse-b7a
+
+The second command runs `decks/twin/B7b_mg_twin_lamella_slip_damage.i` (72 s, NumPy) and
+compares it with the B7a result of the first; without `--reuse-b7a` it runs B7a as well.
+Both decks write a field series (`snapshots_every = 2`: `fields_step*.vtk` with a `.pvd`
+index). Output: `results/twin/B7b_summary.csv`,
+`figures/twin/B7b_mg_twin_lamella_slip_damage.png` (twin field, accumulated slip, damage
+with and without slip, stress-strain curves),
+`figures/twin/B7b_mg_twin_lamella_slip_damage_evolution.png` (damage where its largest
+value first passes 0.5 and at the end) and `..._evolution.gif` (animation of both runs).
+`--no-run` evaluates existing results.

@@ -63,7 +63,13 @@ to `results/twin/B7a_control_uniform_gc.i`.
 
 *Figure 1. Left: η at t = 1.2 s. Middle: damage with the boundary at 0.25 Gc, and with a
 uniform Gc (color scale cut at 0.3; the bright corners are at 1). Right: largest damage and
-twin fraction over time for the two runs.*
+twin fraction over time for the two runs, and the mean axial stress against the mean axial
+strain of the plate. The last panel was added 2026-12-13 with PINNACLE 44b5a40, whose step
+history holds the mean stress and strain (largest mean axial stress 208.7 MPa at 2.84 %
+strain with the weak boundary; 225.5 MPa and rising at the end of the control); the deck
+now also writes the nodal fields every second step. The numbers of the table are
+unchanged (`docs/24` §4); the image where the damage first passes 0.5 and the animation
+are in `docs/24` §3.*
 
 | quantity | boundary at 0.25 Gc | uniform Gc (control) |
 |---|---|---|

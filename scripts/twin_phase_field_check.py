@@ -85,6 +85,24 @@ def read_vtk_scalar(path: Path, name: str) -> tuple[np.ndarray, np.ndarray]:
     return nodes, values
 
 
+def stress_strain_panel(ax, h: dict[str, np.ndarray], label: str = "PINNACLE") -> bool:
+    """Mean axial stress against mean axial strain, when the history holds them.
+
+    The columns ``mean_stress_11`` and ``mean_strain_11`` are written by PINNACLE from
+    Phase 59 on (volume means over the plate at every accepted step).
+    """
+    if "mean_stress_11" not in h:
+        ax.set_axis_off()
+        return False
+    ax.plot(
+        100.0 * h["mean_strain_11"], h["mean_stress_11"], color="tab:blue", label=label
+    )
+    ax.set_xlabel("mean axial strain (%)")
+    ax.set_ylabel("mean axial stress (MPa)")
+    ax.set_title("stress-strain curve of the plate", fontsize=9)
+    return True
+
+
 def run(case: str) -> float:
     start = time.time()
     # output_dir of the deck is relative to the working directory: run in the deck folder
@@ -196,8 +214,9 @@ def main() -> None:
         (A4, "wall time, s", wall[A4], float("nan")),
     ]
     fig, axes = plt.subplots(
-        1, 2, figsize=(9.0, 4.2), gridspec_kw={"width_ratios": [1.0, 1.25]}
+        1, 3, figsize=(13.5, 4.2), gridspec_kw={"width_ratios": [1.0, 1.25, 1.25]}
     )
+    stress_strain_panel(axes[2], h)
     nx = np.unique(nodes[:, 0]).size
     grid = eta.reshape(-1, nx)
     image = axes[0].imshow(
@@ -293,8 +312,18 @@ def main() -> None:
         (A4N, "wall time, s", wall[A4N], float("nan")),
     ]
     fig, axes = plt.subplots(
-        1, 2, figsize=(9.0, 4.2), gridspec_kw={"width_ratios": [1.0, 1.3]}
+        1, 3, figsize=(13.5, 4.2), gridspec_kw={"width_ratios": [1.0, 1.3, 1.3]}
     )
+    if stress_strain_panel(axes[2], h):
+        elastic = YOUNG / (1.0 - POISSON**2) * h["mean_strain_11"]
+        axes[2].plot(
+            100.0 * h["mean_strain_11"],
+            elastic,
+            "k:",
+            lw=0.9,
+            label="elastic plate, no twin",
+        )
+        axes[2].legend(frameon=False, fontsize=8)
     nx = np.unique(nodes[:, 0]).size
     image = axes[0].imshow(
         eta.reshape(-1, nx),

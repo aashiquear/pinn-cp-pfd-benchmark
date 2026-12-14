@@ -10,16 +10,16 @@ fracture energy as a field), and one case is checked, A3 with magnesium
 (PINNACLE Phase 51: interface function, prescribed twin lamellae, cleavage tensor; case B1,
 `docs/19_twin_boundary_fracture_check.md`) and the first part of Route 2 is built (Phase 52,
 4d9df0f: twin order parameter with a transformation strain, solved with the displacement,
-and its nucleation from the stress; cases A2 and A4, `docs/20_twin_phase_field_check.md`), and Route 3b is built without slip (Phase 55, cdc25f7: the twin field with damage; case B7a, `docs/21_twin_damage_check.md`), and the first step of Route 4 (Phase 56, 0158554: one-way sub-model; cases C1a and C1b, `docs/22_twin_submodel_check.md`; Phase 57, 3f48ba3: two-way iteration). No campaign was run. §2 and §6
+and its nucleation from the stress; cases A2 and A4, `docs/20_twin_phase_field_check.md`), and Route 3b is built without slip (Phase 55, cdc25f7: the twin field with damage; case B7a, `docs/21_twin_damage_check.md`), and the first step of Route 4 (Phase 56, 0158554: one-way sub-model; cases C1a and C1b, `docs/22_twin_submodel_check.md`; Phase 57, 3f48ba3: two-way iteration). **State of 2026-12-13, compute host:** every case above was rerun on the compute host with the same numbers; slip acts with the twin field (Phase 59, 44b5a40; cases A1 and B7b, `docs/24_twin_slip_check.md`); the global-local pipeline was run on the Al 2219 plate of Part II (`docs/23_global_local_plate_check.md`); the two reports named below are written. No campaign was run. §2 and §6
 describe PINNACLE before that work.
 
 Two studies are planned and reported separately:
 
 - **Study A, twin boundaries:** nucleation, propagation and thickening of deformation twins
-  inside grains of FCC and HCP metals. Future report:
+  inside grains of FCC and HCP metals. Report (verification stage, Part VI):
   `docs/reports/twin_boundary_pinnacle_benchmark_report.md`.
 - **Study B, twin-boundary fracture:** damage, cracking and delamination at twin boundaries and at
-  twin intersections. Future report:
+  twin intersections. Report (verification stage, Part VII):
   `docs/reports/twin_fracture_pinnacle_benchmark_report.md`.
 
 The framework side is developed on the PINNACLE branch `feat/twin-boundary-fracture` (opened
@@ -458,6 +458,34 @@ The questions as they were asked:
     gives the Newton patch (a PINNACLE test); a trained operator as the patch is open.
     The verification on the Al 2219 plate is prepared and not run (`docs/23`,
     `docs/workflow_global_local_plate.md`): it needs the compute host.
+
+14. Slip with the twin field built at small strain (PINNACLE Phase 59, ADR 0077; `docs/24`):
+    the block solve of displacement, twin order parameter and damage takes a plastic
+    strain by slip on the systems of the parent and of the twin lattice (the parent's
+    systems turned by the half turn about the twin plane), weighted by h(η). It is item T4
+    of §6 in another form than proposed there: not `F = Fe Ftw Fp` in
+    `stress_divergence_cp`, but a plastic strain in the small-strain row that already
+    holds the twin field, because that row is where the order parameter is solved.
+    Case B7b (the plate of B7a with the Mg-4Al slip set of (yaghoobi 2022 detwinning)):
+    the corner where the lamella is blocked reaches a damage of 0.84 instead of breaking
+    at 2.6 % strain. Case A1 was added on the way (boundary at rest: profile, width and
+    energy against the closed form). Open in Route 2 after this: the finite-strain form,
+    an orientation per element for the twin and slip materials (needed for case B7 as
+    posed, a polycrystal), the network routes.
+
+15. Route 4 verified on the Al 2219 plate (`docs/23`, the author's decision 3), on the
+    compute host: the one-way patch is within 3 to 4 % of the fine plate until the coarse
+    plate localizes and then breaks with it; the two-way iteration does not converge in
+    six passes and recovers little. A patch that holds only part of the failing zone does
+    not correct a fracture strain (`docs/23` §4; report of Study B, section 7). For
+    Route 4 this means: a patch in a later case has to hold the whole zone that fails,
+    or the feedback has to carry forces.
+
+16. The two reports are written at the verification stage (tier 2 throughout):
+    `docs/reports/twin_boundary_pinnacle_benchmark_report.md` (Part VI) and
+    `docs/reports/twin_fracture_pinnacle_benchmark_report.md` (Part VII). Their sections
+    "not obtained" list the cases of §7 and §8 that are open; each of the measured ones is
+    a campaign and waits for the author's decision.
 
 ## 10. Limits of this document
 

@@ -37,7 +37,7 @@
   substeps         = 1
   max_iterations   = 3
   tolerance        = 1.0e-3
-  snapshots_every  = 0
+  snapshots_every  = 4              # field series as in Part II: comparison at equal strain, images, animation
   stop_damage      = 0              # full path in every run
   backend          = torch
   use_gpu          = false

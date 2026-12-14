@@ -1961,3 +1961,83 @@ Author asked for a full recheck. No campaign run; two checks on existing data.
   container: torch-path kinetic anisotropy, the split Cahn-Hilliard energy test, the JAX
   ROCm alias test.
 
+
+## Twin studies: hand-over to the workstation and the compute host; slip with the twin field; the two reports (2026-12-13, local session)
+
+- **PINNACLE `feat/twin-boundary-fracture` at 44b5a40 (two commits after 804574a, both
+  local; origin is at 804574a until the author decides on the push).**
+  5f79bba: nine parity goldens lost the keys `cell_data/snapshots` and
+  `cell_data/failed_steps`. Since cdc25f7 (Phase 55) the field export no longer writes
+  these two all-NaN columns, and nine cases of `tests/parity/test_harness.py` failed on
+  the workstation; the cloud container had never run the parity harness.
+  44b5a40 (Phase 59, ADR 0077): material `crystal_slip`, named by
+  `stress_divergence plasticity`; slip on the systems of the parent (weight 1 − h(η)) and
+  of the twin lattice (weight h(η)); saturation hardening with an exponent per family;
+  `pf_fem_transient line_search = backtracking`; element fields `accumulated_slip`,
+  `plastic_work`, `equivalent_plastic_strain`; **history columns `mean_stress_ij` and
+  `mean_strain_ij` for every block deck with `stress_divergence`**, with or without slip
+  (no earlier column changes).
+- **The whole PINNACLE suite had not been run on this branch before** (the cloud rows say
+  so). On the workstation at 44b5a40, eight shards side by side over the 326 test files
+  (python3.11, two threads each, one hour for the slowest shard): **4,852 passed, 46
+  skipped, 0 failed** (ledger row `pinnacle-tests-44b5a40`). One existing network test
+  (`test_deflation_decides_a_far_start[0.0-False]`) failed once in a group run under load
+  and passes alone and in the whole suite.
+- **Every number of `docs/18` to `docs/22` is reproduced on the compute host** at 804574a
+  (row `twin-verify-804574a`), and again at 44b5a40 for A2, A4, the nucleation case and
+  B7a (row `twin-rerun-44b5a40`). The host is 1.4 to 1.8 times faster than the container.
+- **Case A1 (boundary at rest), measured:** profile within 1.4e-4 of the tanh form, width
+  +0.12 %, energy +0.054 %. **Trap:** with `bdf2` and a step of 2.5 relaxation times of
+  the profile (1/(L W)) the energy rose in one step by 1.6e-4 of its value; the deck uses
+  a tenth of that step. **Trap:** take the boundary position from the η = 0.5 crossing,
+  not from the nodal mean of η (bias of 0.001 on this mesh, which reads as a profile error
+  of 0.012).
+- **Case B7b (B7a with slip), measured:** no break within the run (largest damage 0.84
+  against 1 at 2.59 % strain), largest slip 0.29 in the corner where the lamella meets the
+  fixed face, mean axial stress 193 MPa and rising against a peak of 208.7 MPa. The break
+  is delayed, not removed: the damage is still rising at the end. The slip set is that of
+  (yaghoobi 2022 detwinning) Table 3 and is `assumed` in this model (calibrated there in a
+  finite-strain polycrystal model to 2 % strain; the corner is at a slip of 0.3).
+- **Departure from `docs/17` §6 (recorded there as addition 14):** slip with the twin
+  field is a plastic strain in the small-strain block solve, not `F = Fe Ftw Fp` in
+  `stress_divergence_cp`. One orientation per material: a polycrystal with a resolved
+  twin cannot be stated yet.
+- **Figure rule applied to the twin cases:** the figures of A4, the nucleation case, B7a
+  and B7b carry the stress-strain curve of the plate (from the new history columns); B7a
+  and B7b write a field series (`snapshots_every = 2`) for the image at initiation and
+  the animation. The cloud agent's deck `B7a_mg_twin_lamella_damage.i` got that one line
+  and its scripts the extra panels; no number changed.
+- **Host copies of PINNACLE used for these runs:** `~/projects/pinnacle_twin` (git archive
+  of 804574a) and `~/projects/pinnacle_twin59` (44b5a40, file `REVISION`), on the path
+  through `PYTHONPATH`; the host's own checkout was not touched. matplotlib was installed
+  in the host environment `~/venvs/pinnacle` for the figure stages.
+- **Workstation:** the tests run under python3.11 with packages of the user site;
+  matplotlib there needed `pip install --user --ignore-installed --no-deps pillow` (the
+  system PIL is built for Python 3.14).
+- **Reports:** `docs/reports/twin_boundary_pinnacle_benchmark_report.md` (Part VI) and
+  `docs/reports/twin_fracture_pinnacle_benchmark_report.md` (Part VII), both at the
+  verification stage: tier 2 throughout, no measured case, no campaign. Their figures
+  await the author's review.
+- **Global-local pipeline on the Al 2219 plate (`docs/23` §4), measured on the compute
+  host at 804574a.** Whole plates as in Part II: first node at d = 0.8 at 16.17 % (h20)
+  and 17.50 % (h80). Neither reaches 18.125 %: mechanics failure after step 209 (h20) and
+  225 (h80), so the stored displacement of the global run ends at 164.06 s. Compared at
+  equal strain in the patch less 5 µm: one-way patch 2.6 to 4.0 % from the fine plate up
+  to 14 % strain (coarse plate 5.2 to 7.6 %); then the patch breaks with the coarse plate
+  (d = 0.8 at 16.25 %; 19 % off at 16.25 %, coarse 30 %). Global + patch 2,664 s against
+  6,461 s. **Two-way: six passes, not converged** (change stalls at 3e-2, tolerance
+  1e-3), patch d = 0.8 at 16.41 %, 22,041 s (3.4 times the fine plate).
+- **Rule read from it (the reading is this session's, not checked by a further run):** a
+  patch that holds only part of the failing zone (the band runs from the hole to the
+  plate edge, outside the patch and the fed-back box) corrects neither the fracture
+  strain nor the crack path. Candidates, none run: a patch that spans the plate height,
+  the h40 plate as the global run, a feedback of forces.
+- **Trap (two-way):** a global pass continues after its patch has ended; its inner nodes
+  are then held at the last patch displacement and the plate seems to survive.
+  `compare.csv` lists that end; `compare_by_strain.csv` and the figure are the
+  comparison to use. **Trap:** `compare.csv` compares each run at its own end, i.e.
+  broken plates at different strains.
+- **Driver `scripts/pfd_global_local.py` extended in this session:** `snapshots_every` in
+  the pipeline deck, comparison at every common snapshot, `compare_strains` and
+  `figure_strain`, figure with initiation, last shared strain, end of each run and the
+  stress-strain curves (reaction over the gross section).

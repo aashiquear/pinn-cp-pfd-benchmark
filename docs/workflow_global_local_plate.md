@@ -1,11 +1,12 @@
 # Workflow: global-local verification on the Part II plate (hand-over note)
 
-Written for the person or agent with access to the workstation and the compute host. The
-package was prepared in a cloud container that has neither the Part II meshes, nor
-hexaform, nor the grain file, and four slow cores. What was checked there, and on what, is
-in §6; everything else is NOT RUN. The result goes in `docs/23_global_local_plate_check.md`
-(its §4 is empty until then). Read first: `PROJECT_GUIDELINES.md`, the sections of
-`.claude/FINDINGS.md` on the twin branch (the last ones), `docs/22_twin_submodel_check.md`.
+Written in a cloud container for the person or agent with access to the workstation and
+the compute host; the container had neither the Part II meshes, nor hexaform, nor the
+grain file. **The runs were made on the compute host on 2026-12-13**; what was done, and
+where it departed from the steps below, is in §7, the result in
+`docs/23_global_local_plate_check.md` §4. §1 to §6 are kept as written before the runs.
+Read first: `PROJECT_GUIDELINES.md`, the sections of `.claude/FINDINGS.md` on the twin
+branch (the last ones), `docs/22_twin_submodel_check.md`.
 
 ## 1. What is being verified
 
@@ -138,3 +139,39 @@ elements, reference 40 × 20, six made-up grains, Gc lowered, 6 steps to 0.6 %):
 `docs/23` §3 and the ledger row `gl-plate-dryrun`. It shows that the decks are valid, run
 (Exodus mesh, 3-D, `staggered` under `schwarz_alternating`, recorder, feedback), and that
 the comparison stage works. It says nothing about accuracy on the real case.
+
+## 7. What was run on the compute host (2026-12-13), and what differed from §3
+
+PINNACLE 804574a as a source copy on the host (`~/projects/pinnacle_twin`, a `git archive`
+of the commit, on the path through `PYTHONPATH`; the environment is that of the Part II
+runs). Ledger rows `gl-plate-oneway`, `gl-plate-reference`, `gl-plate-twoway`.
+
+- **Step 1** (whole suite): run on the workstation, ledger row `pinnacle-tests-44b5a40`.
+- **Step 2**: the four decks were rendered by the stage `deck` and are the ones that ran.
+- **Step 3**, the checks: the node set `cut` of the patch is not empty (256 nodes on the
+  cut faces) and the patch has 1,056 of 3,232 elements. **The global run does not survive
+  its localization**: its mechanics fails after step 209 (16.33 % strain), the stored
+  displacement ends at 164.06 s and the patch ends with it. The path was not shortened as
+  §3 proposes, because the reference would then have ended before its own break
+  (17.50 %); instead the comparison is made at equal strain.
+- **For that comparison** the pipeline deck got `snapshots_every = 4` (Part II field
+  series), and the driver got: the comparison at every common snapshot
+  (`compare_by_strain.csv`), the keys `compare_strains` and `figure_strain` of
+  `[GlobalLocal]`, and a figure with the damage at initiation, at the last shared strain
+  and at the end of each run beside the stress-strain curves of the whole plates.
+- **Step 4**: the author asked for the deck to be run; reference and two-way run were
+  started together after the one-way run had been checked.
+- **Step 5**: `compare` and `figure` both on the host (matplotlib was added to its
+  environment); the figure is copied back.
+- **A trap of the comparison at the end of each run** (`compare.csv`): the runs end at
+  different strains, each after its own break, so the end-state differences (6 % and 4 %)
+  compare broken plates and say little. Use `compare_by_strain.csv`.
+- **Nominal stress** in the figure is the reaction over the gross section
+  (`height` × `thickness` of `[Plate]`), as in `scripts/pfd_plate.py`.
+- **The two-way run** made six passes without converging (changes of the fed-back
+  displacement 6.9e-2, 4.0e-2, 3.1e-2, 3.8e-2, 2.8e-2; tolerance 1e-3) in 22,041 s.
+  **Trap:** the global run of a pass goes on after the stored displacement of the patch
+  has ended (the patch stops at its own mechanics failure); from there its inner nodes are
+  held at the last patch displacement and the plate appears to survive to the end of the
+  path. `compare.csv` lists that end (18.125 %); it is not a result, and the figure stage
+  cuts the two-way global run at the end of its patch.

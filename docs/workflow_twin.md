@@ -80,6 +80,12 @@ B2 of `docs/17`).
 9. Output: `solver_history.csv` has `eta_mean` (the twin fraction) per step; `fields.vtk`
    has the last state (`field_eta`, `field_u`).
 
+Check of the boundary itself (case A1, `docs/24` §2): hold the top face at the shear of
+the stress-free twin, `U = gamma_tw T0`; the boundary then stays in place and its
+profile, width and energy can be compared with the closed form. If the seeded profile is
+not the equilibrium one, keep the time step below the relaxation time of the profile,
+`1/(L W)`.
+
 ## 5. Nucleation of the twin field (PINNACLE Phase 54)
 
 1. `[Utilities]`, `kind = nucleation_inserter`: `rate_density`, `radius` (half-thickness of
@@ -115,6 +121,33 @@ B2 of `docs/17`).
    damage on the boundary is the result.
 7. Outputs: `d_max`, `d_mean`, `d_min`, `eta_mean` per step in `solver_history.csv`;
    `field_d`, `field_eta` in `fields.vtk`.
+
+## 6a. Slip beside the twin (PINNACLE Phase 59)
+
+1. Start from a twin-field deck (§4), with or without damage (§6). Plane strain or 3-D;
+   plane stress is refused with slip.
+2. `[Materials]`: `kind = crystal_slip` with `twin = <the transformation_strain
+   material>`. The crystal (`hcp`, `c_over_a`, orientation) is taken from the twin
+   material when that one is built from a twin family; `slip_families` names the slip
+   families, and `tau_c0`, `hardening_modulus`, `tau_sat`, `hardening_exponent` take one
+   value per family in that order; `latent_ratio`, `gamma0`, `rate_exponent` are scalars.
+   The twin slips on the parent's systems turned by the half turn about the twin plane,
+   with weight h(eta); `twin_slip = false` keeps the parent's systems everywhere.
+3. `stress_divergence`: add `plasticity = <the crystal_slip material>`. The twin row and
+   the damage row need no change; they read the stress that slip leaves.
+4. `[Executioner]`: `line_search = backtracking` (a rate exponent of 20 makes a full
+   Newton step overshoot). `equilibrate_initial_state` is an elastic balance: nothing
+   slips in it. Time is real: `gamma0` is a rate per second.
+5. `[Output] fields`: add `accumulated_slip`, `plastic_work`,
+   `equivalent_plastic_strain` (element fields of `fields.vtk`). The step history holds
+   `mean_stress_ij` and `mean_strain_ij`, the stress-strain curve of the run, for every
+   deck of §4 and §6 from this revision on.
+6. For images at initiation and an animation: `snapshots_every = k` in `[Executioner]`
+   writes the nodal fields every k-th step.
+7. Provenance: slip parameters calibrated in a finite-strain polycrystal model are
+   `assumed` in this small-strain model with a resolved twin; say so in the deck header.
+   Judge a step in which the slip increment is a large part of the strain by halving
+   `dt`.
 
 ## 7. A fine patch in a coarse run: one-way sub-model (PINNACLE Phase 56)
 

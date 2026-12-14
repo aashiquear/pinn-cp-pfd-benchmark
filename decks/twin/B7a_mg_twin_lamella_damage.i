@@ -211,6 +211,7 @@
   n_steps                   = 24
   dt                        = 0.05    # s
   equilibrate_initial_state = true
+  snapshots_every           = 2       # field series (fields_step*.vtk): images at initiation and end, animation
   newton_tol                = 1.0e-7  # MPa um
   newton_rtol               = 1.0e-9
 []

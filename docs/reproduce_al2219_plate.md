@@ -140,19 +140,29 @@ their collection and the two trainings.
 The field decks need the VTK series of `neural_h40/base` and of the seven
 shape cases, and the J2 series of `results/pfd_study/j2/sens_h40_wc200/base`.
 
-## Global-local verification (prepared, not run)
+## Global-local verification (`docs/23`; Part VII report, section 7)
 
-Decks, driver and the order of the runs: `docs/workflow_global_local_plate.md`; state and
-dry run: `docs/23_global_local_plate_check.md`. From the repository root, with the meshes
-h20 and h80 of step 9 and the Bunge grain file in `results/`:
+Decks, driver and the order of the runs: `docs/workflow_global_local_plate.md`; result:
+`docs/23_global_local_plate_check.md`. PINNACLE branch `feat/twin-boundary-fracture` at
+804574a or later. From the repository root, with the meshes h20 and h80 of step 9 and the
+Bunge grain file in `results/`:
 
 ```bash
 python scripts/pfd_global_local.py decks/pfd_study/cp/bunge/global_local_h20_h80.i deck oneway
 ```
 
 ```bash
-python scripts/pfd_global_local.py decks/pfd_study/cp/bunge/global_local_h20_h80.i reference twoway compare
+python scripts/pfd_global_local.py decks/pfd_study/cp/bunge/global_local_h20_h80.i reference
+python scripts/pfd_global_local.py decks/pfd_study/cp/bunge/global_local_h20_h80.i twoway
+python scripts/pfd_global_local.py decks/pfd_study/cp/bunge/global_local_h20_h80.i compare figure
 ```
+
+Wall times on the compute host (Torch CPU, two threads per run): global 8 min, one-way
+patch 36 min, reference 1.8 h; the two-way run takes about an hour per pass. `compare`
+writes `compare.csv` (end of each run), `compare_by_strain.csv` (every common snapshot)
+and `compare.json` under the result root; `figure` needs matplotlib and writes
+`figures/pfd/global_local_h20_h80.png`. The field series (`fields.pvd` in each result
+folder, every fourth step) is the animation of each run.
 
 The dry run of `docs/23` §3 (any machine with PINNACLE and netCDF4; stand-in meshes
 written by `scripts/tools/exodus_box_plate.py`, a made-up grain file and a copy of the
