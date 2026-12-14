@@ -39,7 +39,7 @@ exp(−x/l0). The deck solves the half x ≥ 0 on a line of 80 µm (16 l0).
 | multiplier r in the band | 0.25 and 0.5 | 0.25 as in B1 (`reported_table` for grain boundaries in (hu 2026 microcrack), `assumed` for a twin boundary); 0.5 `assumed`, second point of the series |
 | width w of the band | 0.25, 0.5, 1, 2, 4, 8 times l0 | variable of the series |
 | profile | sharp (box of width w) and smooth (s = 1 − (1 − r) exp(−π (x/w)²)) | the two profiles of `interface_band`; both integrate to w |
-| mesh | "fine": 640 linear elements, h = l0/40; "plate": 32 quadratic elements, h = l0/2 | the second one is the resolution of the plates of B1 and B7 |
+| mesh | "fine": 640 linear elements, h = l0/40, one Gauss point; "plate": 32 linear elements, h = l0/2, two Gauss points | the second one is the resolution of the plates of B1 and B7 |
 
 Deck: `decks/twin/B2_weak_band_width.i` (the case sharp, w = l0, r = 0.25, fine mesh);
 `scripts/twin_b2_check.py` writes one copy per case, runs it and integrates G_app from the
@@ -81,11 +81,24 @@ finite-volume solution, for the sharp band the closed form gives the same digits
   energy of 0.48 of the bulk, not 0.25.** A sharp band of the same width gives 0.39. The
   written multiplier is reached within 3 % only from w = 4 l0 (sharp) and is still 6 % off at
   w = 8 l0 for the smooth profile, whose tails reach further.
-- On the plate mesh (h = l0/2, quadratic elements) the value is higher still where the band
-  is not resolved: 0.501 for the band of B1 and B7 (+3.7 % against the resolved value),
-  +9 % for the smooth bands of 0.25 and 0.5 l0, +12 % for the sharp band of width l0 (its
-  edges are on element boundaries, but the kink of the profile is inside the first
-  element), and within 0.6 % from w = 2 l0.
+- On the plate mesh (h = l0/2, linear elements) the value is higher still where the band
+  is not resolved: 0.527 for the band of B1 and B7 (+9.0 % against the resolved value),
+  +13 % and +16 % for the smooth bands of 0.25 and 0.5 l0 and +20 % and +33 % for the
+  sharp ones, which are narrower than an element; +3.6 % for the smooth band of 2 l0, and
+  0.6 to 1.0 % for the sharp bands from w = l0, whose edges are on element boundaries (the
+  bulk alone is 1.0 % high on that mesh). For r = 0.5 the smooth band of width l0 is
+  3.1 % high.
+
+**Correction of 2026-12-14 (later the same day).** The first version of this document
+called the plate mesh "quadratic" and gave 0.501 (+3.7 %) for the band of B1 and B7 and
++12 % for the sharp band of width l0. PINNACLE has linear elements only; `order` of a
+variable is the number of Gauss points per direction (one or two on a line, always 2 × 2
+on a quadrilateral). The runs were right and are unchanged; the script had integrated
+their nodal values with a parabola through every three nodes. It now uses the linear
+shape functions of the run, and the numbers above are the result. The values of the fine
+mesh (the table above) and the multipliers below do not change: at h = l0/40 the two
+evaluations agree to five digits, and the multipliers come from the finite-volume
+solution.
 
 Multiplier to write in a deck for a wanted apparent ratio (inverted from the finite-volume
 solution, `derived`; `results/twin/B2_multiplier.csv`):
@@ -108,7 +121,8 @@ the closed form; crack profiles; the multiplier to write).
   not changed by this note: those checks compare with closed forms that use the same band.
   What changes is the reading of the number 0.25 in them: it is the multiplier at the center
   of the band, and the boundary those plates represent is about half as tough as the bulk
-  (0.48 resolved, 0.50 on their mesh) for a crack that runs along it.
+  (0.48 resolved, 0.53 on their mesh) for a crack at rest on it; for a crack that runs
+  along it see `docs/31`.
 - A deck that should represent a boundary with a given fraction of the bulk fracture energy
   takes its multiplier from the second table: 0.061 for a smooth band of width l0 and a
   wanted ratio of 0.25. Such a small multiplier lowers the local fracture energy at the

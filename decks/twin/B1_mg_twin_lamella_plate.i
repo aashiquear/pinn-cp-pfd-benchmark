@@ -13,7 +13,7 @@
 #   anisotropy = cleavage. It is a check against closed-form bounds (accuracy tier 2), not a
 #   reproduction of a measurement: no slip, no twin growth, one load step.
 #
-# BLOCK STORY. Variables u (displacement) and d (damage), both quadratic FE. Kernels:
+# BLOCK STORY. Variables u (displacement) and d (damage), both linear FE (order = 2: 2 x 2 Gauss). Kernels:
 #   stress_divergence (isotropic elasticity) and pfd_evolution (AT2). Executioner: staggered,
 #   fem_quasi_static for u and pfd_steady for d, iterated. The load is the Dirichlet BC on
 #   xmax and nothing else; no function scales it. Steady: there is no time in this deck.

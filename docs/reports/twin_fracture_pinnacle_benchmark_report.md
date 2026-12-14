@@ -4,7 +4,7 @@ Status 2026-12-14. Verification stage: single cases against a closed form, again
 control, or against a fine run of the whole body (tier 2). No case of this part is
 compared with a measurement yet, and no campaign was run; what is open is listed in
 section 9. Plan: `docs/17_twin_boundary_fracture_research_plan.md`. Case documents:
-`docs/19`, `docs/21` to `docs/26`. Reproduction: `docs/reproduce_twin.md`,
+`docs/19`, `docs/21` to `docs/28`. Reproduction: `docs/reproduce_twin.md`,
 `docs/workflow_global_local_plate.md`, `docs/workflow_dynamic_refinement_plate.md`.
 Set-up of a case: `docs/workflow_twin.md`. Every
 deck named here is a complete input: `pinnacle run <deck>`. The companion report on the
@@ -22,12 +22,17 @@ boundaries carry a quarter of the bulk fracture energy, the bulk damage agrees w
 closed form to 0.02 % and the damage on the boundaries lies inside its bounds. For a
 crack at rest in such a band the apparent fracture energy follows a closed form to
 0.003 %; a band one damage length wide acts as 0.48 of the bulk value, not as the
-written 0.25. Second,
+written 0.25. A crack that runs along such a band on a pre-cracked strip finds that value
+as the elements go to zero size (0.49 to 0.50), and needs 0.74 of the load of a crack in
+the bulk on the two elements per damage length of the plates. Second,
 damage became a row of the same Newton solve as the displacement and the twin order
 parameter: a thickening lamella breaks the plate where it meets a fixed face, at 2.6 %
 strain with the weak boundary and at 3.2 % with a uniform fracture energy; with slip in
-the parent and in the twin lattice the same corner reaches a damage of 0.84 at 3.2 %
-strain and the plate has not broken. A control run showed that at two elements per
+the parent and in the twin lattice the plate has not broken at 3.2 % strain (largest
+damage 0.30 on a mesh that resolves the corner, 0.84 on the 1 µm mesh). With a lattice
+per element, three grains twin each on its own plane and slip each on its own systems;
+the damage follows the twin boundaries and not equally weak grain boundaries that
+carry no mismatch. A control run showed that at two elements per
 boundary half-width a part of the damage on an inclined twin boundary is a mesh effect
 (1.75 times the matrix value where it should be 1), which falls to 1.4 at six elements.
 Third, a global-local pipeline supplies that resolution locally: a fine patch driven by
@@ -42,7 +47,7 @@ difference without converging, at 3.4 times the cost of the fine plate.
 Fourth, the resolution is switched on during the run, without a patch: where the damage
 of the coarse run exceeds its mean the elements are divided without hanging nodes, the
 state is carried to the new mesh and the run continues. On a J2 plate the run refined on
-the way joins the run on a mesh divided beforehand to 0.6 % in the load, with half of
+the way joins the run on a mesh divided beforehand to 1.2 % in the load, with 45 % of
 its elements. On the Al 2219 plate with J2 plasticity, where the fine plate fails
 at 15.23 % and the coarse one at 17.34 %, the refined run reaches 15.47 % when its zone
 is kept three rings of elements ahead of the damage, and 16.09 % with one ring. On the
@@ -50,13 +55,20 @@ polycrystal plate every locally refined run fails earlier than the coarse plate 
 to 15.9 % against 16.17 %; 17.27 % with all elements divided), and a control on the
 final mesh from the first step fails within 0.15 % strain of the run that refined on
 the way: the coarse polycrystal is stiffer than the fine one over the whole plate, so
-that a fine zone takes a larger share of the elongation. A local scheme, patch or
+that a fine zone takes a larger share of the elongation. From a starting mesh of half
+the element size, whose stress is 1.9 % instead of 4.8 % above the fine plate, the
+refined run recovers the stress-strain curve and the inclined crack path of the fine
+plate, and the early failure falls from 0.70 % to 0.23 % strain without changing sign.
+A local scheme, patch or
 refinement, therefore requires a starting mesh on which the response away from the
-failing zone is converged, and a refined zone that leads the damage.
+failing zone is converged, and a refined zone that leads the damage. The same scheme
+owns the coupled solve of twin, slip and damage: refined where the twin order parameter
+varies, the lamella plate follows the plate with every element divided to 4 to 6 % in
+damage (27 to 35 % on the starting mesh) and 0.5 % in stress, with 47 % of its elements
+and a third of its time, and no region is chosen before the run.
 The interface weakening is an input per interface type, the fracture values of the
 magnesium cases are assumed, and cohesive interface elements, a trained operator as the
-patch, the refinement of the coupled twin and damage solve and every measured case are
-open.
+patch, a polycrystal with nucleated twins and every measured case are open.
 
 ## 1. Introduction
 
@@ -101,9 +113,10 @@ new mesh. Refinement steered by the phase field is established for brittle fract
 (cheng 2020 wavelet).
 
 Section 2 gives the components and revisions. Section 3 treats the prescribed lamella
-with weak boundaries, section 4 the twin field with damage, section 5 the same with slip,
-section 6 the global-local pipeline on the lamella plate, section 7 on the Al 2219 plate,
-section 8 the resolution switched on during the run. Section 9 lists the limits and what
+with weak boundaries, section 4 the twin field with damage, section 5 the same with slip
+and with three grains, section 6 the global-local pipeline on the lamella plate, section
+7 on the Al 2219 plate, section 8 the resolution switched on during the run, on the
+plates of Part II and on the lamella plate. Section 9 lists the limits and what
 was not obtained, section 10 the cost.
 
 ## 2. Methods
@@ -122,7 +135,9 @@ was not obtained, section 10 the cost.
 | One-way sub-model (6, 7) | utility `field_series_recorder`; function `field_series` with components and interpolation in the elements of another mesh; `dirichlet value_functions` | any FE executioner | ADR 0074 (Phase 56) |
 | Two-way iteration (6, 7) | executioner `schwarz_alternating`, which owns the global executioner and runs a local deck; `[Mesh] node_set_boxes` | `schwarz_alternating` | ADR 0075 (Phase 57) |
 | Patch placed by an indicator (6) | `[Mesh] keep_box` (node set `cut`); `schwarz_alternating` with `indicator_file` | `schwarz_alternating` | ADR 0076 (Phase 58) |
+| A lattice per element in the coupled solve (5.5) | `transformation_strain orientation_field = true`; `crystal_slip` follows the twin material it names; `[OrientationField]` from a point file on a two-dimensional mesh | `pf_fem_transient` | ADR 0080 (Phase 62) |
 | Resolution switched on during the run (8) | conforming 1:3 division of marked elements (`[Mesh] refine_boxes`, `refine_marks_file`); transfer of nodal fields and of the state at the quadrature points; executioner `dynamic_refinement`, which owns the executioner of the run | `dynamic_refinement` over `staggered` | ADR 0078 (Phase 60) |
+| The same for the coupled solve (8.9) | kernel hooks `checkpoint_state` and `restore_checkpoint_state` (damage history, slip state) in the run state of the block transient; the record of a `[Utilities]` service (nucleation events) carried from mesh to mesh | `dynamic_refinement` over `pf_fem_transient` | ADR 0079 (Phase 61), ADR 0081 (Phase 63) |
 
 ### 2.2 Solution routes
 
@@ -132,7 +147,8 @@ corrects; a PINNACLE test runs the same crystal-plasticity and damage patch on b
 routes inside the iteration (section 6.4). A network without the Newton correction as
 the patch, the pure network route and a surrogate of the fracture result are not built
 for these cases and are reported as open. The refinement during the run of section 8 is
-built for the finite-element route of the staggered mechanics and damage solve only.
+built for the finite-element route, for the staggered mechanics and damage solve and
+for the block solve of twin, slip and damage.
 
 ### 2.3 Independent references
 
@@ -143,7 +159,9 @@ the closed-form strength of the AT2 bar, and a control run with a uniform fractu
 energy. Section 5: the run of section 4 as the limit without slip. Sections 6 and 7: a
 fine run of the whole body, made with the same code; these comparisons measure the
 error of the patch, not of the model. Section 8: the run on the mesh divided before the
-run, the fine run of section 7, and a control on the final mesh of a refined run.
+run, the fine run of section 7, a control on the final mesh of a refined run, and for
+the lamella plate the fine run of section 6. Section 5.5: the twin planes of the three
+lattices and the stress at which basal slip saturates, both derived from the crystal.
 
 ### 2.4 Accuracy tiers and provenance
 
@@ -163,8 +181,10 @@ threads per run. PINNACLE branch `feat/twin-boundary-fracture`: the cases of sec
 host at `804574a` with the same numbers (ledger row `twin-verify-804574a`); section 5 is
 from `44b5a40`, at which section 4 was run once more with the same numbers; section 7
 is from `804574a`; sections 3.5 and 8 are from the tree committed as `3674a15`
-(section 3.5 on the workstation, two threads). Wall times are those of the host unless
-stated.
+(section 3.5 on the workstation, two threads; its strip runs at `76984c2`, the two
+largest on the host with the source of `ab1213d`); section 8.9 is from `b2c01bf`
+(Phase 61) and section 5.5 from `ab1213d` (Phase 62). Wall times are those of the host
+unless stated.
 
 ## 3. A prescribed twin lamella with weak boundaries
 
@@ -274,7 +294,7 @@ which reproduces the closed form of the sharp band within 0.03 %.
 
 Deck `decks/twin/B2_weak_band_width.i` ($G_c$ and $l_0$ of Table 2; a line of $16\,l_0$;
 linear elements, $h = l_0/40$), run for six widths, both profiles and two multipliers, and
-once more with the resolution of the plates of this report ($h = l_0/2$, quadratic
+once more with the resolution of the plates of this report ($h = l_0/2$, linear
 elements): 48 runs.
 
 **Table 4.** Case B2: apparent fracture energy over the bulk value, PINNACLE on the
@@ -299,9 +319,9 @@ a wanted apparent fracture energy. A profile at rest without a load: the case ha
 stress-strain curve and no animation.
 
 The band of cases B1, B7a and B7b (smooth, $w = l_0$, $r = 0.25$) therefore represents a
-boundary with 0.48 of the bulk fracture energy for a crack that runs along it, and 0.50 on
-the mesh of those plates, whose two elements per $l_0$ add 4 %; a sharp band of the same
-width gives 0.39, and 0.44 on that mesh. The written multiplier is reached within 3 % from
+boundary with 0.48 of the bulk fracture energy for a crack at rest on it, and 0.53 on
+the mesh of those plates, whose two elements per $l_0$ add 9 %; a sharp band of the same
+width, with its edges on element boundaries, gives 0.39 on both meshes. The written multiplier is reached within 3 % from
 $w = 4\,l_0$ for the sharp band; the smooth band is still 6 % above it at $8\,l_0$. A
 deck that is to represent a boundary of a given apparent fracture energy takes its
 multiplier from the right panel of Figure 2: 0.061 for a smooth band of width $l_0$ and
@@ -309,9 +329,63 @@ an apparent ratio of 0.25, 0.142 for a sharp one. The damage values of Table 3 a
 compared with closed forms that use the band as written and do not depend on this
 reading.
 
-The value is the surface energy of a straight crack at rest in a band aligned with the
-mesh, the limit a propagating crack approaches; a propagation run, an inclined band and
-the damage that a loaded AT2 plate carries away from the crack are not covered.
+**A crack that runs along the band.** The value above is the surface energy of a
+straight crack at rest. Whether a running crack finds it was measured on a pre-cracked
+strip: the upper half of a strip of 300 × 100 µm in plane strain, with a pre-crack of
+75 µm on its middle line, is pulled at its upper edge by a displacement $\Delta$ until
+the crack grows along the line, once with the band of cases B1 and B7 on the line and
+once without it. Far ahead of the tip the strip is in uniaxial strain and far behind it
+is unloaded, so that the energy released per unit of crack advance is
+$G = \sigma_\mathrm{far}\,\Delta$, with $\sigma_\mathrm{far}$ the stress far ahead of
+the tip, and the load at which the crack runs measures the fracture energy on its path.
+Displacement and damage are solved in one block with the stiffness degraded by the
+damage (isotropic elasticity, $E = 48{,}490$ MPa, $\nu = 0.2897$; $G_c$ and $l_0$ of
+Table 2; viscosity of the damage 0.001 MPa s, `assumed`); deck
+`decks/twin/B2_weak_band_crack_propagation.i`, run with square linear elements of 2.5,
+1.25, 0.83 and 0.42 µm along the crack path.
+
+**Table 5.** Case B2, crack that runs along the band: energy release rate $G$ at which
+the tip has advanced by 2 µm, in MPa µm, and its ratio band over bulk. Tier 2 (against
+the one-dimensional value of Table 4 at zero element size).
+
+| Elements at the crack | Bulk | Band | Band over bulk |
+|---|---|---|---|
+| 2.5 µm ($l_0/2$, the plates of this report) | 1.459 | 1.076 | 0.737 |
+| 1.25 µm ($l_0/4$) | 1.281 | 0.829 | 0.647 |
+| 0.83 µm ($l_0/6$) | 1.231 | 0.734 | 0.596 |
+| 0.42 µm ($l_0/12$) | 1.181 | 0.647 | 0.548 |
+| zero size, straight line through the four sizes | 1.120 | 0.564 | 0.504 |
+| zero size, straight line through the three finest | 1.131 | 0.554 | 0.490 |
+| crack at rest, one dimension (Table 4) | | | 0.483 |
+
+![B2 propagation](../../figures/twin/B2_weak_band_crack_propagation.png)
+
+**Figure 3.** Case B2, crack that runs along the band. Top: damage in the strip with the
+band (left) and without it (right) on 0.83 µm elements, when the crack starts and at the
+end of the run. Bottom: stress far ahead of the tip against the elongation; position of
+the crack tip against $G$ for all runs; ratio band over bulk against the element size,
+read from $G$ at the start of growth, from $G$ extrapolated to a tip at rest and from
+the surface energy the crack leaves behind. The animation of the run with the band is
+`figures/twin/B2_weak_band_crack_propagation.gif`.
+
+$G$ at the start of growth is a straight line in the element size within 0.008 MPa µm
+for both runs, and at zero size the ratio band over bulk is 0.49 to 0.50, against 0.483
+for the crack at rest: the running crack finds the apparent fracture energy of Table 4.
+The mesh, however, adds more to the band than to the bulk, 0.21 MPa µm per µm of
+element against 0.12 to 0.13, because the damage profile across a crack in the band is
+steeper and the same elements resolve it less well. On the mesh of the plates of this
+report, with two elements per $l_0$, a crack therefore runs along the band at 0.74 of
+the load of a crack in the bulk. One band is thus described by three numbers: the
+written multiplier (0.25), the apparent fracture energy of a resolved crack (0.48) and
+the ratio of the loads at which a crack runs on the mesh in use (0.74 here), and a local
+refinement along a boundary moves the third toward the second. The absolute values at
+zero size, 0.93 $G_c$ for the bulk and 0.96 of the value at rest for the band, lie below
+the surface energy of a crack in undamaged material because the AT2 model damages the
+loaded strip everywhere before the crack arrives. A quarter of the viscosity changes $G$
+at the start of growth by 1.6 %, and a lower starting load by 0.3 %.
+
+The crack of this case is held on the band by symmetry. An inclined band, on which the
+crack can choose between the boundary and the bulk, is not covered.
 
 ### 3.6 What to expect when the parameters change
 
@@ -331,7 +405,9 @@ the damage that a loaded AT2 plate carries away from the crack are not covered.
 ### 3.7 Cost
 
 Case B1: below 1 s on the host (1,681 nodes, one load step). Case B2: 0.8 to 4.4 s per
-run, 94 s for the 48 runs on the workstation.
+run, 94 s for the 48 runs of the crack at rest on the workstation; 175 to 2,851 s for the
+strip runs on the workstation (2,541 to 9,881 nodes, 30 to 50 steps, two to four runs
+side by side) and 3,111 and 3,604 s for the two runs with 26,938 nodes on the host.
 
 ## 4. A twin that grows, with damage
 
@@ -376,7 +452,7 @@ $y$, 1 µm elements), with a lamella 8 µm thick and a boundary half-width of 2 
 face moves at 1 µm/s from the stress-free elongation of the seeded twin (0.705 µm), 24
 steps of 0.05 s; the bottom face is fixed in both directions.
 
-**Table 5.** Parameters of case B7a that differ from Part VI, Table 6.
+**Table 6.** Parameters of case B7a that differ from Part VI, Table 6.
 
 | Quantity | Value | Provenance |
 |---|---|---|
@@ -394,7 +470,7 @@ and 207 MPa in the middle of the boundary.
 Deck `decks/twin/B7a_mg_twin_lamella_damage.i` and a control with $k = 1$ (uniform
 fracture energy), written by the check script.
 
-**Table 6.** Case B7a and its control. Tier 2 (consistency; the control separates the
+**Table 7.** Case B7a and its control. Tier 2 (consistency; the control separates the
 effect of the weak boundary).
 
 | Quantity | Boundary at $0.25\,G_c$ | Uniform $G_c$ (control) |
@@ -413,7 +489,7 @@ effect of the weak boundary).
 
 ![B7a](../../figures/twin/B7a_mg_twin_lamella_damage.png)
 
-**Figure 3.** Case B7a. From the left: $\eta$ at the end; damage at the end with the weak
+**Figure 4.** Case B7a. From the left: $\eta$ at the end; damage at the end with the weak
 boundary and with a uniform fracture energy (color scale cut at 0.3; the bright corners
 are at 1); largest damage and twin fraction against time; mean axial stress against mean
 axial strain of the plate.
@@ -437,7 +513,7 @@ fracture energy the damage on the boundary should equal the damage beside it. In
 control it is 1.75 times the matrix value. The excess is a discretization effect of a
 diffuse boundary inclined to the mesh.
 
-**Table 7.** Damage on the boundary over damage in the matrix with a uniform fracture
+**Table 8.** Damage on the boundary over damage in the matrix with a uniform fracture
 energy, against the mesh (PINNACLE example of the same plate: 0.3 s, lamella 12 µm,
 half-width 1.5 µm).
 
@@ -445,7 +521,7 @@ half-width 1.5 µm).
 |---|---|---|---|
 | boundary over matrix | 5.5 | 2.4 | 1.4 |
 
-Consequences. Of the ratio 4.3 in Table 6, the 1.75 of the control is this effect: the
+Consequences. Of the ratio 4.3 in Table 7, the 1.75 of the control is this effect: the
 statement "the weak boundary raises the damage on it by a factor of about 2.3 over the
 control" is supported, an absolute value of the damage on the boundary is not. A case in
 which the damage on a twin boundary is the result needs six or more elements per
@@ -502,8 +578,9 @@ $10^{-3}$ /s and exponent 20 (`assumed`).
 
 Deck `decks/twin/B7b_mg_twin_lamella_slip_damage.i` against the deck of section 4.
 
-**Table 8.** The lamella plate with and without slip, weak boundary in both. Tier 2
-(consistency with the limit without slip).
+**Table 9.** The lamella plate with and without slip, weak boundary in both, on the
+1 µm mesh. Tier 2 (consistency with the limit without slip). The largest damage with
+slip depends on the mesh (section 8.9).
 
 | Quantity | With slip (B7b) | Without slip (B7a) |
 |---|---|---|
@@ -523,22 +600,25 @@ Deck `decks/twin/B7b_mg_twin_lamella_slip_damage.i` against the deck of section 
 
 ![B7b](../../figures/twin/B7b_mg_twin_lamella_slip_damage.png)
 
-**Figure 4.** Case B7b. From the left: $\eta$ at the end; accumulated slip at the end
+**Figure 5.** Case B7b. From the left: $\eta$ at the end; accumulated slip at the end
 (color scale cut at 0.1; 0.29 in the corner); damage at the end with and without slip
 (color scale cut at 0.3); mean axial stress (lines) and largest damage (dashed) against
 the mean axial strain.
 
 ![B7b evolution](../../figures/twin/B7b_mg_twin_lamella_slip_damage_evolution.png)
 
-**Figure 5.** Damage where its largest value first passes 0.5 (left) and at the end of
+**Figure 6.** Damage where its largest value first passes 0.5 (left) and at the end of
 the run (right), with slip (top) and without (bottom), on the full scale. Animation of
 the two runs over the load path:
 `figures/twin/B7b_mg_twin_lamella_slip_damage_evolution.gif`.
 
 1. **Slip relaxes the place where the twin is blocked.** The largest slip is in the
    element of the corner where case B7a breaks. The damage there passes 0.5 at 3.01 %
-   strain instead of 2.34 % and is 0.84 at the end of the run; it is still rising, so the
-   break is delayed, not removed.
+   strain instead of 2.34 % and is 0.84 at the end of the run on this mesh. That corner
+   value is not resolved by 1 µm elements: on 1/3 µm it is 0.30 at the same strain
+   (section 8.9), so slip keeps the corner far from a break within the run. The rows of
+   Table 9 on the largest damage are values of the 1 µm mesh; the stress at the end
+   changes by 2.5 % with the mesh (193.0 against 197.8 MPa).
 2. **The damage on the twin boundary falls** from 0.116 to 0.072, and at the upper end of
    the lamella from 0.48 to 0.16. Slip is largest beside the boundaries (Part VI,
    Table 11).
@@ -547,11 +627,88 @@ the two runs over the load path:
 4. **The solve is as robust as without slip**: every step and every stress update
    converge, and the damage does not decrease in any step.
 
-### 5.5 What to expect when the parameters change
+### 5.5 Three grains, each with its own lattice
+
+The plate of section 5.4 has one lattice. With the lattice of every element read from an
+orientation field (PINNACLE Phase 62), the twin plane, the twin strain and the slip
+systems are those of the grain an element lies in. The case asks three things: whether
+each grain twins on its own plane, whether each slips on its own systems, and where the
+damage goes when twin boundaries and grain boundaries carry the same reduced fracture
+energy.
+
+*Set-up.* Deck `decks/twin/B7c_mg_three_grains_twin_slip_damage.i`: the plate of case
+B7b three times on top of each other ($40\times180$ µm, 7,200 elements of 1 µm, lower
+face fixed, upper face pulled along $y$ at the strain rate of B7b, 24 steps of 0.05 s).
+The three grains are layers of 60 µm with Bunge angles 180 90 90, 172 90 270 and
+188 90 90 (`assumed`): the c axis along the load in the lowest grain and 8° from it, to
+either side, in the other two. The lattices were chosen so that the twin plane of each
+grain runs from one free side face to the other inside the grain. Each grain holds a
+seeded lamella 8 µm thick on its own twin plane. The fracture energy is multiplied by
+0.25 on the twin boundaries (`assumed`) and by 0.25 in a band one damage length wide on
+the two grain boundaries (`reported_table` for high-angle grain boundaries,
+(hu 2026 microcrack) Table 1; by section 3.5 a band of that width acts as 0.48 of the
+bulk value). All other values are those of section 5.3.
+
+**Table 10.** Case B7c. Tier 2 (consistency: the planes of the twins against the
+lattices, the stress level against the slip resistance; no measurement).
+
+| Quantity | Grain 0 | Grain 1 | Grain 2 |
+|---|---|---|---|
+| Bunge angles | 180 90 90 | 172 90 270 | 188 90 90 |
+| twin-plane normal of the lattice, angle to $x$ | 46.84° | 125.16° | 54.84° |
+| normal of the twin boundaries at the end | 46.91° | 125.72° | 54.36° |
+| twin fraction, first step → end | 0.182 → 0.353 | 0.163 → 0.312 | 0.163 → 0.310 |
+| mean accumulated slip, twin / parent | 0.003 / 0.001 | 0.099 / 0.040 | 0.098 / 0.042 |
+| largest damage | 0.295 (0.384 at a node of the fixed corner) | 0.127 | 0.070 |
+
+Plate: largest mean axial stress 154.2 MPa at 1.89 % strain, 149.3 MPa at the end
+(3.05 %); mean damage 0.056 on the twin boundaries ($0.3 < \eta < 0.7$), 0.023 within
+1 µm of the grain boundaries, 0.024 elsewhere. All 24 steps converged without a cut
+step, with at most 17 Newton iterations; every stress update converged.
+
+![B7c](../../figures/twin/B7c_mg_three_grains_twin_slip_damage.png)
+
+**Figure 7.** Case B7c. From the left: $\eta$ at the end with the twin-plane normal of
+each lattice (red); damage at the largest stress and at the end, with the twin
+boundaries ($\eta = 0.5$, cyan) and the grain boundaries (dashed), each on its own color
+scale; accumulated slip at the end; mean axial stress and largest damage against the
+mean axial strain. Animation: `figures/twin/B7c_mg_three_grains_twin_slip_damage_evolution.gif`.
+
+1. **Each grain twins on its own plane.** The boundaries of the three lamellae keep the
+   twin-plane normal of their lattice within 0.6° while the twin fraction doubles.
+2. **Each grain slips on its own systems.** With the c axis along the load basal and
+   prismatic slip are not driven, and the mean slip of grain 0 stays below 0.003. In the
+   two tilted grains basal slip is driven: 0.04 in the parent and 0.10 in the twin, in a
+   band along the basal plane.
+3. **The stress level is that of basal slip in the tilted grains.** The saturation
+   resistance of basal slip over its Schmid factor for a c axis 8° from the load,
+   $20\,\mathrm{MPa}/(\tfrac12\sin 16°) = 145$ MPa (`derived`), is passed at 1.6 %
+   strain; the plate peaks at 154.2 MPa and falls slowly to 149.3 MPa at the end. The
+   plate of one grain (Table 9) was at 193 MPa and rising at the same strain.
+4. **The damage follows the twin boundaries, not the grain boundaries.** With the same
+   multiplier on both, the mean damage on the twin boundaries is 2.4 times that of the
+   bulk, and that on the grain boundaries equals the bulk. The grain boundaries of this
+   plate are normal to the load and the three layers carry the same axial stress, so
+   nothing concentrates on them; the twin boundaries carry the mismatch of the twin
+   strain.
+5. **No break within the run.** The largest damage is 0.38, at the corner where the
+   lamella of grain 0 meets the fixed face, as in section 5.4; away from that corner it
+   stays below 0.13.
+
+The case is a first step toward the polycrystal of (hu 2026 microcrack), not a
+comparison with it: the grains are layers, their boundaries carry no shear and no
+normal mismatch, and the lamellae are seeded. With the slip resistances of Part VI,
+Table 10, the tilted grains yield at about 150 MPa, while the nucleation rule of Part VI,
+section 6, needs several hundred MPa with its demonstration values (Part VI, section
+8): a twin does not nucleate in this plate. The order parameter is one field over the
+mesh, so a twin boundary that reaches a grain boundary would continue into the neighbor
+as the twin of that lattice without resistance. The run took 356 s on the host.
+
+### 5.6 What to expect when the parameters change
 
 - **Hardening.** It decides how much of the misfit slip can take. With the source's
   hardening basal slip saturates at 20 MPa after a slip of about 0.01, and the corner
-  reaches 0.84. The PINNACLE example of this kind of plate uses slow demonstration
+  reaches 0.84 on the 1 µm mesh (0.30 on 1/3 µm). The PINNACLE example of this kind of plate uses slow demonstration
   hardening (moduli 50, 200, 200 MPa) and a 12 µm lamella, and its largest damage is 0.33
   against 1 without slip. A statement on a real twin tip needs the hardening of the
   material at the strains of the tip (0.3 here, far beyond the 2 % of the source's
@@ -562,9 +719,9 @@ the two runs over the load path:
 - **Rate.** Slip rate and twin mobility are rates per second; a slower pull gives slip
   and twin more time and lowers the stress at the corner.
 
-### 5.6 Cost
+### 5.7 Cost
 
-72 s on the host against 39 s without slip.
+72 s on the host against 39 s without slip; the plate of three grains 356 s.
 
 ## 6. A fine patch in a coarse run: the global-local pipeline on the lamella plate
 
@@ -601,7 +758,7 @@ with a margin, and grows by union from pass to pass.
 
 The plate of section 4.3, run to 0.7 s in 14 steps, before it breaks at its fixed face.
 
-**Table 9.** Runs of cases C1a and C1b.
+**Table 11.** Runs of cases C1a and C1b.
 
 | Run | Region | Element size | Nodes |
 |---|---|---|---|
@@ -620,7 +777,7 @@ at 0.7 s at the nodes the meshes share, inside the patch and 2 µm away from its
 Decks: `decks/twin/C1a_mg_twin_lamella_patch.i`; the global, reference and two-way decks
 are derived from the deck of section 4 by the check scripts.
 
-**Table 10.** Patch interior at 0.7 s against the fine run of the whole plate. Tier 2.
+**Table 12.** Patch interior at 0.7 s against the fine run of the whole plate. Tier 2.
 
 | Quantity | Global, 1 µm | Patch, one-way | Patch, two-way | Reference, 1/3 µm |
 |---|---|---|---|---|
@@ -634,14 +791,14 @@ are derived from the deck of section 4 by the check scripts.
 
 ![C1a](../../figures/twin/C1a_mg_twin_lamella_patch.png)
 
-**Figure 6.** Case C1a. Damage at 0.7 s in the patch region for the coarse run, the patch
+**Figure 8.** Case C1a. Damage at 0.7 s in the patch region for the coarse run, the patch
 and the reference (same color scale), and along a line across the lamella through the
 plate center. The runs end before the break; the stress-strain curve of the plate is that
-of Figure 3 up to 2.3 % strain.
+of Figure 4 up to 2.3 % strain.
 
 ![C1b](../../figures/twin/C1b_mg_twin_lamella_two_way.png)
 
-**Figure 7.** Case C1b. Difference of the damage from the reference for the one-way and
+**Figure 9.** Case C1b. Difference of the damage from the reference for the one-way and
 the two-way patch (same color scale), and the change of the fed-back displacement per
 pass.
 
@@ -688,7 +845,7 @@ pass.
 
 ### 6.6 Cost
 
-Table 10. The patch costs 13 % of the fine plate, the coarse run 4 %.
+Table 12. The patch costs 13 % of the fine plate, the coarse run 4 %.
 
 ## 7. The global-local pipeline on the Al 2219 plate of Part II
 
@@ -711,7 +868,7 @@ total-Lagrangian balance, AT2 damage with the plastic work in the driving force,
 $G_c = 1{,}122.66$ MPa µm at $l_0 = 5$ µm (`calibrated`, Part II), solved staggered. Strain
 increment 0.2/256 per step at $10^{-3}$ /s, 232 steps planned (18.125 %).
 
-**Table 11.** Runs of the plate check (deck
+**Table 13.** Runs of the plate check (deck
 `decks/pfd_study/cp/bunge/global_local_h20_h80.i`, driver `scripts/pfd_global_local.py`).
 
 | Run | Mesh | Elements / nodes | Conditions |
@@ -727,7 +884,7 @@ comparison is made in the patch less 5 µm at its cut faces, at equal nominal st
 
 ### 7.3 Results
 
-**Table 12.** The runs. Tier 2.
+**Table 14.** The runs. Tier 2.
 
 | Run | Ended at | First node at $d = 0.8$ | Largest nominal stress | Wall time |
 |---|---|---|---|---|
@@ -739,7 +896,7 @@ comparison is made in the patch less 5 µm at its cut faces, at equal nominal st
 The two whole plates reproduce the mesh sweep of Part II. Each stops when its mechanics
 no longer converges while the ligament below the hole breaks; none reaches 18.125 %.
 
-**Table 13.** Damage in the patch interior against the fine plate at equal strain,
+**Table 15.** Damage in the patch interior against the fine plate at equal strain,
 relative L2 difference. Tier 2.
 
 | Nominal strain | Global, h20 | Patch, one-way | Global, two-way | Patch, two-way | Largest damage: global / patch one-way / patch two-way / reference |
@@ -754,7 +911,7 @@ relative L2 difference. Tier 2.
 
 ![Plate](../../figures/pfd/global_local_h20_h80.png)
 
-**Figure 8.** Al 2219 plate. Left: damage in the patch region for the reference, the
+**Figure 10.** Al 2219 plate. Left: damage in the patch region for the reference, the
 global run and the patch, one-way and two-way (last pass), at initiation (15.94 %, the
 last snapshot before any run reaches $d = 0.8$), at the last strain all runs share
 (16.25 %) and at the end of each run; the global run of the two-way mode is shown up to
@@ -819,7 +976,7 @@ Patch size, overlap and the global mesh are each a series of runs and were not v
 
 ### 7.5 Cost
 
-Table 12. The patch holds 33 % of the fine elements and takes 33 % of the time of the
+Table 14. The patch holds 33 % of the fine elements and takes 33 % of the time of the
 fine plate; the coarse plate takes 8 %; the two-way iteration 3.4 times the fine plate.
 
 ## 8. Resolution switched on during the run
@@ -883,30 +1040,30 @@ separation in 40 steps; PINNACLE example deck
 `examples/fem/phase_field_damage/ductile_j2/plate_with_hole_2d_dynamic_refinement.i`,
 $\theta = 0.05$.
 
-**Table 14.** J2 plate, reaction per unit thickness. Tier 2 (the run refined on the way
+**Table 16.** J2 plate, reaction per unit thickness. Tier 2 (the run refined on the way
 against the mesh divided before the run, same code).
 
 | | Coarse, $24\times12$ | Refined during the run | All elements divided |
 |---|---|---|---|
-| Elements at the end | 276 | 1,284 | 2,484 |
+| Elements at the end | 276 | 1,110 | 2,484 |
 | Largest reaction | 8.83 | 8.83 | 8.19 |
-| Reaction at step 11 / 15 / 19 | 8.43 / 6.83 / 4.68 | 6.98 / 4.45 / 2.25 | 6.94 / 4.47 / 2.25 |
+| Reaction at step 11 / 15 / 19 | 8.43 / 6.83 / 4.68 | 7.00 / 4.43 / 2.24 | 6.94 / 4.47 / 2.25 |
 | First step with $d \ge 0.8$ | 21 | 16 | 16 |
 | First step with $d \ge 0.95$ | 26 | 21 | 21 |
 
-The mesh is refined three times, after steps 8, 10 and 13 (32, 76 and 108 of the 276
-elements divided). The largest reaction is that of the coarse mesh, because the excess
+The mesh is refined three times, after steps 8, 10 and 13 (32, 64 and 84 of the 276
+elements divided; 704, 966 and 1,110 elements). The largest reaction is that of the coarse mesh, because the excess
 reaches 0.05 only there; from the third step after the first refinement on, the
-reaction is within 0.6 % of the mesh divided before the run, and both reach $d = 0.8$
+reaction is within 1.2 % of the mesh divided before the run, and both reach $d = 0.8$
 and $d = 0.95$ at the same steps, five steps before the coarse plate. A threshold of
 0.02 refines before the peak (largest reaction 8.58). With one material the scheme
-reproduces the fine run with half of its elements.
+reproduces the fine run with 45 % of its elements.
 
 ### 8.4 The Al 2219 plate: set-up
 
 The plate of section 7.2 without change. All runs start from the h20 mesh.
 
-**Table 15.** Runs of the plate (deck `decks/pfd_study/cp/bunge/dynamic_h20.i`, driver
+**Table 17.** Runs of the plate (deck `decks/pfd_study/cp/bunge/dynamic_h20.i`, driver
 `scripts/pfd_dynamic_refinement.py`). Strain at the first node with $d = 0.8$; largest
 nominal stress; wall time on the compute host with up to five runs side by side. Tier 2.
 
@@ -930,7 +1087,7 @@ so that no state is carried between meshes.
 
 ### 8.5 Results
 
-**Table 16.** Nominal stress, strain of the strip $35 < x < 65$ µm (mean elongation of
+**Table 18.** Nominal stress, strain of the strip $35 < x < 65$ µm (mean elongation of
 the strip that holds the hole) and damage in the box $35 < x < 65$, $10 < y < 40$ µm
 against the plate with all elements divided (relative L2 difference), at equal nominal
 strain; last column: strain of the strip when the first node reaches $d = 0.8$. Tier 2.
@@ -947,7 +1104,7 @@ strain; last column: strain of the strip when the first node reaches $d = 0.8$. 
 
 ![Plate](../../figures/pfd/dynamic_h20.png)
 
-**Figure 9.** Al 2219 plate with the resolution switched on during the run. Top: damage
+**Figure 11.** Al 2219 plate with the resolution switched on during the run. Top: damage
 and mesh of every run at 15.00 % strain, at the last strain all runs share (15.31 %)
 and at the end of each run. Bottom, from the left: nominal stress against nominal
 strain; largest nodal damage, with the number of elements of the refined runs (dotted,
@@ -963,7 +1120,7 @@ the run with $\theta = 0.10$ is `figures/pfd/dynamic_h20.gif`.
    the larger its zone: 15.94 %, 15.47 % and 15.31 % against 16.17 %. The error of the
    coarse plate in the fracture strain, 1.1 % strain, grows to 1.3 to 2.0 % strain, and
    the damage near the hole at equal nominal strain moves away from the fine plate
-   (Table 16).
+   (Table 18).
 3. **The mesh of two resolutions is the cause, not its change during the run.** The
    control fails at 15.62 %, the run that reached the same mesh on the way at 15.47 %:
    of the 1.80 % strain to the plate with all elements divided, 1.65 % belongs to the
@@ -985,12 +1142,12 @@ rises by 20 MPa between 10 and 13 % strain, a tangent of about 700 MPa, so that 
 each zone could follow its own curve. The refined zone is constrained by its
 surroundings and the measured difference is smaller, but it is there from the start:
 in the control the strip with the hole strains 1.23 to 1.24 times the plate from 2.5 %
-strain on, against 1.15 to 1.18 in the three plates of one resolution (Figure 9, bottom
+strain on, against 1.15 to 1.18 in the three plates of one resolution (Figure 11, bottom
 right), and a run refined on the way moves from the lower curve to the upper one as its
 zone grows.
 
 Measured by the strain of that strip, all runs built on the h20 mesh reach $d = 0.8$
-between 20.6 and 21.6 % (Table 16), a spread of 1.0 % strain without order, where the
+between 20.6 and 21.6 % (Table 18), a spread of 1.0 % strain without order, where the
 nominal strains spread over 2.0 % in the order of the refined fraction. The refined
 zone therefore fails at about the local strain of the fine plate; it arrives there
 early because the coarse remainder of the plate hands it a larger share of the
@@ -1014,8 +1171,8 @@ work above a threshold of 200 MPa, $G_c = 385.5$ MPa µm at $l_0 = 5$ µm (`cali
 Part II); deck `decks/pfd_study/j2/dynamic_h20.i`. The reference is the plate with all
 elements divided.
 
-**Table 17.** J2 plate. Strain at the first node with $d = 0.8$, largest nominal stress,
-and damage in the box of Table 16 against the plate with all elements divided (relative
+**Table 19.** J2 plate. Strain at the first node with $d = 0.8$, largest nominal stress,
+and damage in the box of Table 18 against the plate with all elements divided (relative
 L2 difference). Tier 2.
 
 | Run | Elements at the end | First refinement | First $d = 0.8$ | Largest nominal stress | Damage difference at 10 % / 12.5 % / 15 % | Wall time |
@@ -1030,7 +1187,7 @@ L2 difference). Tier 2.
 
 ![J2 plate](../../figures/pfd/dynamic_h20_j2.png)
 
-**Figure 10.** The plate with J2 plasticity, as Figure 9. The animation of the run with
+**Figure 12.** The plate with J2 plasticity, as Figure 11. The animation of the run with
 $\theta = 0.01$ and three rings is `figures/pfd/dynamic_h20_j2.gif`.
 
 1. **The stress of the plate does not depend on the mesh before the damage acts**, 537.1
@@ -1061,35 +1218,205 @@ $\theta = 0.01$ and three rings is `figures/pfd/dynamic_h20_j2.gif`.
    and the rings have to cover the distance the damage travels before the next
    refinement.
 
-### 8.8 What to expect when the parameters change
+### 8.8 The polycrystal plate from a finer starting mesh
 
-- **Threshold.** A lower threshold refines earlier and a larger zone (Table 15). With
+Section 8.6 makes a prediction that can be tested: on a starting mesh whose stress away
+from the hole lies closer to that of the fine plate, the early failure of the refined
+plate shrinks in proportion, and what the refined zone adds becomes visible. The h40
+mesh of Part II is used (2.5 µm, 860 elements). Its nominal stress at 10 % strain is
+520.4 MPa, 9.9 MPa above the h80 plate, where the h20 mesh lies 24.7 MPa above. The run
+has $\theta = 0.05$ and three rings of h40 elements around a marked one (7.5 µm), which
+gives cells of 0.83 µm in the refined zone; deck
+`decks/pfd_study/cp/bunge/dynamic_h40.i`. The reference is the h80 plate.
+
+**Table 20.** The plate from the h40 mesh. Damage difference: relative L2 difference of
+the damage in the box of Table 18 against the h80 plate at 10.31 % and 15.00 % strain.
+Strip: strain of the strip $35 < x < 65$ µm over the nominal strain at 10 % strain.
+Tier 2.
+
+| Run | Elements at the end | First $d = 0.8$ | Largest nominal stress | Nominal stress at 10 % | Strip | Damage difference | Wall time |
+|---|---|---|---|---|---|---|---|
+| coarse, h40 | 860 | 17.11 % | 547.7 MPa at 15.47 % | 520.4 MPa | 1.150 | 2.1 % / 2.7 % | 2,320 s |
+| refined on the way, 500 of 860 elements divided | 5,100 | 16.88 % | 537.4 MPa at 15.31 % | 514.3 MPa | 1.185 | 2.7 % / 2.7 % | 4,386 s |
+| control: that mesh from the first step | 5,100 | 16.95 % | 536.0 MPa at 15.31 % | 510.6 MPa | 1.185 | 1.8 % / 2.1 % | 6,803 s |
+| all elements divided (0.83 µm) | 7,740 | run not finished at this revision | | | | | |
+| reference, h80 | 3,232 | 17.50 % | 537.5 MPa at 15.70 % | 510.5 MPa | 1.153 | | 6,461 s |
+
+![Plate from h40](../../figures/pfd/dynamic_h40.png)
+
+**Figure 13.** The Al 2219 plate refined during the run from the h40 mesh, as Figure 11;
+the damage difference is taken against the h80 plate. The animation of the refined run
+is `figures/pfd/dynamic_h40.gif`.
+
+The mesh is refined five times between 3.0 % and 10.2 % strain (41, 130, 206, 305 and
+500 elements divided) and not afterwards.
+
+1. **The stress of the plate becomes that of the fine plate.** The refined run leaves
+   the coarse curve as its zone grows and ends on the curve of the h80 plate, with a
+   largest nominal stress of 537.4 MPa against 537.5 MPa; the coarse plate is 1.9 %
+   above. The control lies within 0.4 MPa of the h80 plate up to 14 % strain. From the
+   h20 mesh the refined runs stayed near the coarse curve (Table 18).
+2. **The crack takes the inclined path of the fine plate**, from the hole down and
+   toward the right, where the coarse h40 plate breaks straight below and above the
+   hole as every run on the h20 mesh did (Figure 13, third row).
+3. **The fracture strain is not improved.** The refined run reaches $d = 0.8$ at
+   16.88 %, 0.23 % strain before the coarse plate and 0.62 % before the h80 plate. From
+   the h20 mesh the same threshold moved it by 0.70 % strain in that direction, so the
+   shift has fallen to a third, in step with the stress difference between the two
+   resolutions (9.9 against 24.7 MPa), and it has kept its sign.
+4. **The cause is that of section 8.6.** The strip with the hole takes 1.185 times the
+   nominal strain in the two plates with a fine zone and 1.150 and 1.153 in the plates
+   of one resolution. Measured by the strain of that strip, the three runs built on the
+   h40 mesh reach $d = 0.8$ at 21.6 to 21.7 % and the h80 plate at 22.1 %.
+5. **The transfer of the state costs one load step**, 0.08 % strain between the run
+   refined on the way and the control.
+
+On a starting mesh whose bulk stress is within 2 % of the fine plate, the refinement
+during the run thus recovers the stress-strain curve and the crack path of the fine
+plate at 0.68 of its wall time, and leaves the fracture strain 0.2 % strain further
+from it than the coarse plate has it. The remainder is the series effect: a difference
+of the bulk stress between the two resolutions, however small, moves elongation into
+the fine zone, and it disappears only on a starting mesh with a converged polycrystal
+response.
+
+### 8.9 The lamella plate with the twin field, refined during the run
+
+The scheme of section 8.2 was built for the staggered mechanics and damage solve. The
+plates of sections 4 and 5 are block solves of displacement, twin order parameter and
+damage, with the history field of the damage and the slip state held at the quadrature
+points by the kernels. PINNACLE Phase 61 puts that state into the run state of the block
+transient, so that the same executioner owns it: after every accepted step the
+indicator is evaluated, the marked elements of the starting mesh are divided, the nodal
+fields are interpolated, the state at the quadrature points is taken over inside the
+element it belongs to, and the run continues at the step it had reached. The question
+is the one section 6 answered with a patch placed before the run: does a run that
+divides its own elements where the twin boundaries are give the fields and the failure
+of the plate with every element divided, over the whole load path?
+
+*Set-up.* The decks of sections 4.4 and 5.4 (cases B7a and B7b), unchanged in material,
+load and steps. The indicator is the twin order parameter with the measure
+`variation`: an element is marked when $\eta$ varies by 0.15 or more over it, that is
+when a twin boundary passes through it (a boundary 8 µm wide changes $\eta$ by about
+0.18 over a 1 µm element in its middle); two rings of elements around a marked one are
+divided with it. Both values are `assumed`. Three runs per case: the 1 µm mesh, the run
+refined on the way, and the plate with every element divided ($120\times180$ elements of
+1/3 µm), which is the reference of section 6.
+
+**Table 21.** The lamella plate refined during the run, without slip (case C1c) and
+with slip (case C1d). Fields compared at $t = 0.7$ s, the time of section 6. Tier 2:
+against the plate with every element divided, same code; the comparison measures the
+error of the scheme, not of the model.
+
+| Quantity | 1 µm | Refined during the run | 1/3 µm everywhere |
+|---|---|---|---|
+| *Without slip (C1c)* | | | |
+| elements at the end | 2,400 | 10,252 | 21,600 |
+| damage, whole plate: relative $L_2$ difference from the reference | 35.4 % | 4.3 % | |
+| damage, patch region of section 6: relative $L_2$ difference | 36.0 % | 4.0 % | |
+| twin order parameter: relative $L_2$ difference | 1.68 % | 0.31 % | |
+| damage on the twin boundary / in the matrix | 2.62 | 2.01 | 1.99 |
+| mean axial stress at 0.7 s | 203.1 MPa | 209.8 MPa | 209.9 MPa |
+| largest mean axial stress | 208.7 MPa | 219.3 MPa | 218.7 MPa |
+| largest damage reaches 0.95 at | 0.850 s | 0.850 s | 0.825 s |
+| wall time | 39 s | 509 s | 1,558 s |
+| *With slip (C1d)* | | | |
+| elements at the end | 2,400 | 10,252 | 21,600 |
+| damage, whole plate: relative $L_2$ difference from the reference | 27.0 % | 6.3 % | |
+| damage, patch region of section 6: relative $L_2$ difference | 27.6 % | 5.1 % | |
+| twin order parameter: relative $L_2$ difference | 1.18 % | 0.35 % | |
+| damage on the twin boundary / in the matrix | 2.45 | 2.01 | 1.97 |
+| mean axial stress at 0.7 s | 182.2 MPa | 185.5 MPa | 184.5 MPa |
+| mean axial stress at the end (3.18 % strain) | 193.0 MPa | 198.7 MPa | 197.8 MPa |
+| largest damage at the end, at the blocked corner | 0.839 | 0.347 | 0.301 |
+| wall time | 76 s | 558 s | 1,811 s |
+
+![C1c](../../figures/twin/C1c_dynamic_refinement.png)
+
+**Figure 14.** Case C1c, the lamella plate without slip. Damage at 0.7 s (upper row)
+and at the last time the three runs share (lower row) on the 1 µm mesh, in the run
+refined on the way (with its mesh) and on 1/3 µm, with the twin boundaries
+($\eta = 0.5$, cyan); mean axial stress against mean axial strain; largest damage
+against time, with the number of elements of the refined run. Animation of the refined
+run with the mesh of the time: `figures/twin/C1c_dynamic_refinement.gif`.
+
+![C1d](../../figures/twin/C1d_dynamic_refinement.png)
+
+**Figure 15.** Case C1d, the same plate with slip, as Figure 14; the lower row is the
+end of the run (1.2 s). Animation: `figures/twin/C1d_dynamic_refinement.gif`.
+
+1. **The refined run reproduces the plate with every element divided.** Without slip
+   the stress differs by 0.05 % at 0.7 s and by 0.3 % at the peak, the damage by 4.3 %
+   in the $L_2$ norm (the 1 µm mesh: 35 %), the order parameter by 0.3 %; the break
+   comes one cut step later (0.850 against 0.825 s) at the same corner. With slip the
+   stress is within 0.5 % over the path and the damage within 6.3 % (the 1 µm mesh:
+   27 %). The slip state carried to the divided elements does not disturb the solve:
+   no step is cut, and a step takes at most 10 Newton iterations (12 in the reference).
+2. **No region is chosen before the run.** 874 of the 2,400 starting elements are
+   divided after the first step and 12 more when the boundaries have moved (after step
+   10 without slip, step 15 with). In the patch region of section 6 the refined run is
+   as close to the reference as the patch was (4.0 % against 4.7 % one-way and 4.2 %
+   two-way in damage, 0.28 % against 1.07 % and 0.94 % in the order parameter), and it
+   gives this over the whole plate and the whole path. The patch region of section 6
+   does not contain the corner where the plate breaks.
+3. **The corner damage of the plate with slip (section 5.4) is a mesh effect.** On the
+   1 µm mesh the corner where the lamella meets the fixed face reaches a damage of 0.84
+   at 3.18 % strain; on 1/3 µm it reaches 0.30, and 0.35 in the refined run. Stress,
+   twin fraction and the damage away from the corner change by a few percent between
+   the meshes; the corner value changes by a factor of 2.8. Section 5.4 concluded that
+   slip delays the break and does not remove it within reach of the run; on the
+   resolved mesh the corner is far from a break at the end of the run. Without slip the
+   plate breaks at that corner on all three meshes.
+4. **At that corner the refined run is 15 % above the reference** (0.347 against
+   0.301), where every other quantity of Table 21 is within 6 %. It is the end of a
+   twin boundary on a fixed face. The refined run takes its first step on the coarse
+   mesh and has transition elements two rings from the boundary; which of the two
+   makes the difference was not separated.
+5. **Cost.** A third of the reference (509 against 1,558 s, 558 against 1,811 s) with
+   47 % of its elements, and 7 to 13 times the 1 µm run. On this plate two fifths of
+   the area is boundary, twin interior between two close boundaries, or rings around
+   them; the saving grows with the share of the body that holds no boundary.
+
+A twin that is not there at the start is refined when it forms. The record of the
+nucleation service (its events, each a place, a time and a plane) is carried from mesh
+to mesh since PINNACLE Phase 63; on the nucleation plate of Part VI, section 6, the run
+stays on the 1 µm mesh until the event and is refined on the boundaries of the new twin
+from two steps after it (654 of 2,400 elements at first, 1,027 at the end), with the
+same event and the same twin fraction as the run without refinement (0.4086 at 2.67 %
+strain). That run is an example deck of the framework and not a case of this study.
+
+### 8.10 What to expect when the parameters change
+
+- **Threshold.** A lower threshold refines earlier and a larger zone (Table 17). With
   one material this brings the run closer to the fine one (sections 8.3 and 8.7); in
   the polycrystal it enlarges the soft zone and moves the failure earlier.
 - **Starting mesh.** The scheme needs a starting mesh on which the response away from
-  the failing zone is converged. For this polycrystal the h20 mesh is not; the h40 mesh
-  of Part II, on which the fracture strain is 17.11 %, is the candidate.
+  the failing zone is converged. For this polycrystal the h20 mesh is 4.8 % and the h40
+  mesh 1.9 % above the h80 plate in stress at 10 % strain; the early failure of the
+  refined plate falls from 0.70 % to 0.23 % strain between them (section 8.8), and the
+  stress-strain curve and the crack path of the fine plate are recovered from h40 only.
 - **Indicator.** An indicator that also marks the error of the bulk, for example the
   heterogeneity of the plastic strain, would mark every grain boundary of a polycrystal
   and approach the uniform refinement.
 - **Rings and levels.** Three rings instead of one brought the J2 plate from 59 % to
-  89 % of the way to the fine plate at 19 % more elements (Table 17). On the
+  89 % of the way to the fine plate at 19 % more elements (Table 19). On the
   polycrystal more rings enlarge the fine zone and, by section 8.6, move the failure
   earlier. A second level of 1:3 needs a finer starting mesh or boxes divided before
   the run.
 
-Starting mesh and indicator are each a series of runs and were not varied; the rings
-were varied once, on the J2 plate.
+The indicator was not varied; the starting mesh was varied once on the polycrystal
+(h20 and h40, with one and three rings) and the rings once on the J2 plate.
 
-### 8.9 Cost
+### 8.11 Cost
 
-Table 15 and Table 17. On the J2 plate the run with three rings takes half the wall
+Table 17 and Table 19. On the J2 plate the run with three rings takes half the wall
 time of the plate with all elements divided and five times that of the coarse plate.
 On the polycrystal plate the refined runs take 2 to 3 times the
 coarse plate and a sixth to a quarter of the reference, most of it in the last segment
 on the largest mesh (with $\theta = 0.10$: 505 s for the 200 steps before the last
 refinement, 632 s for the five steps after it). The control, on its final mesh from the
-first step, takes 1.8 times the run that reaches that mesh on the way. The wall times
+first step, takes 1.8 times the run that reaches that mesh on the way. From the h40 mesh
+the refined run takes 1.9 times the coarse plate and 0.68 of the reference (4,386 s
+against 2,320 s and 6,461 s) and its control 6,803 s (Table 20). The wall times
 were taken with up to five runs side by side and are not a measure of single runs.
 
 ## 9. Limits and what was not obtained
@@ -1101,23 +1428,33 @@ were taken with up to five runs side by side and are not a measure of single run
 - The fracture parameters of the magnesium cases are assumed. The damage row has no
   tension-compression split, no contact of crack faces, no degradation of the
   twin-boundary energy by the crack.
-- Small strain and one crystal orientation in the coupled solve; a polycrystal with a
-  resolved twin, the setting of (hu 2026 microcrack), cannot be stated yet.
+- Small strain in the coupled solve. The lattice may differ from element to element
+  (section 5.5), but the twin order parameter is one field over the mesh: a twin that
+  reaches a grain boundary continues into the neighbor as the twin of that lattice,
+  without resistance, and variants do not compete. The stiffness is isotropic.
+- With the slip resistances of the alloy a grain whose c axis is tilted from the load
+  yields by basal slip at about 150 MPa, far below the stress at which the nucleation
+  rule of Part VI, section 6, fires with its mesh-bound threshold. A polycrystal with
+  slip therefore does not nucleate twins with these values; the lamellae of section 5.5
+  are seeded.
 - Two elements per boundary half-width overstate the damage on an inclined twin boundary
-  (section 4.5).
+  (section 4.5), and 1 µm elements overstate the damage where a lamella is blocked by a
+  fixed face by a factor of 2.8 when slip relaxes the corner (section 8.9).
 - On the Al 2219 plate the patch does not correct the fracture strain or the crack path
   of the coarse plate, and the two-way iteration does not converge there (section 7).
 - On the same plate the refinement during the run moves the failure earlier, because
   the coarse polycrystal around the refined zone is stiffer than the fine one (section
-  8.6). The scheme needs a starting mesh on which the response away from the failing
+  8.6): by 0.70 % strain from the h20 mesh and by 0.23 % from the h40 mesh, from which
+  the stress-strain curve and the crack path of the fine plate are recovered (section
+  8.8). The scheme needs a starting mesh on which the response away from the failing
   zone is converged, and its indicator does not estimate a discretization error. With
   one material the run refined on the way stays 0.2 to 1.4 % strain later than the fine
   plate, depending on threshold and rings (section 8.7).
 - The refinement during the run has one level of 1:3 in the plane of a layered mesh of
-  quadrilaterals or hexahedra, does not coarsen, and takes the staggered solve only: the
-  block solve of twin, displacement and damage of sections 4 and 5 is not refined. In a
-  zone refined on the way the lattice orientation keeps the resolution of the starting
-  mesh.
+  quadrilaterals or hexahedra and does not coarsen. In a zone refined on the way the
+  lattice orientation keeps the resolution of the starting mesh. On the lamella plate
+  one threshold and one number of rings were run; at the blocked corner the refined run
+  is 15 % above the plate with every element divided (section 8.9).
 - The global-local pipeline passes the displacement only. No damage or state is handed to
   the patch, the feedback is a displacement and not a force, a pass is a whole history,
   and several indicated zones give one box. On the `staggered` route the recorder stores
@@ -1128,37 +1465,45 @@ were taken with up to five runs side by side and are not a measure of single run
 - Any tier 3 or tier 4 agreement. Open cases of `docs/17` section 8: crack deflection
   against penetration at an inclined weak interface (B1 as posed there), a series of
   runs; the apparent toughness of a band against its width for a crack that propagates
-  (B2; section 3.5 treats the crack at rest); twin or crack in simple shear (B3); an incident twin on a barrier twin (B4); the twinned 304 bicrystal with and
+  (B2; section 3.5 treats the widths for a crack at rest and one width for a running
+  crack); twin or crack in simple shear (B3); an incident twin on a barrier twin (B4); the twinned 304 bicrystal with and
   without hydrogen (B5), the one direct measurement found; first damage at a contraction
-  twin (B6); case B7 as posed, with grain boundaries; annealing twins of a nickel alloy
-  (B8); misorientation-dependent void sites in 316H (B9).
+  twin (B6); case B7 as posed, with grains side by side, nucleated twins and the
+  comparison with the figures of (hu 2026 microcrack) (section 5.5 is three layers with
+  seeded lamellae); annealing twins of a nickel alloy (B8); misorientation-dependent
+  void sites in 316H (B9).
 - Cohesive interface elements with a traction-separation law, and their comparison with
   the interface-weakened phase field (case B10).
 - A crack that grows along a twin boundary, and a case with a crack inside the patch of
   the lamella plate.
 - A trained operator as the patch, and the network routes of the coupled twin and damage
   solve.
-- The refinement during the run on a starting mesh with a converged polycrystal
-  response, with another indicator, or on the lamella plate of sections 4 to 6.
+- The refinement during the run with an indicator of the error of the bulk, with a
+  second level, or on a twin case with more than one lamella.
 
 ## 10. Computational cost
 
-**Table 18.** Wall times on the compute host (float64; magnesium cases one process with
+**Table 22.** Wall times on the compute host (float64; magnesium cases one process with
 four threads, plate runs two threads each).
 
 | Case | Section | Size | Wall time |
 |---|---|---|---|
 | B1, prescribed lamella | 3 | 1,681 nodes, 1 load step | below 1 s |
-| B2, band width, 48 runs (workstation) | 3.5 | 641 or 65 nodes | 0.8 to 4.4 s each, 94 s |
+| B2, band width, 48 runs (workstation) | 3.5 | 641 or 33 nodes | 0.8 to 4.4 s each, 94 s |
+| B2, crack along the band, 10 runs (workstation, two threads; the two largest on the host) | 3.5 | 2,541 to 26,938 nodes, 30 to 50 steps | 175 to 3,604 s each |
 | B7a, twin with damage, and its control | 4 | 2,501 nodes, 24 steps | 39 s, 37 s |
 | B7b, with slip | 5 | 2,501 nodes, 24 steps | 72 s |
+| B7c, three grains with slip | 5.5 | 7,421 nodes, 24 steps | 356 s |
 | C1a: global, patch, reference | 6 | 2,501 / 7,081 / 21,901 nodes, 14 steps | 19 s, 63 s, 471 s |
 | C1b, two passes | 6 | as C1a | 182 s |
 | Al 2219 plate: global h20, one-way patch, reference h80 | 7 | 308 / 1,056 / 3,232 elements, 209 to 225 steps | 502 s, 2,162 s, 6,461 s |
 | Al 2219 plate, two-way, six passes | 7 | as above | 22,041 s |
 | Al 2219 plate refined during the run, $\theta$ = 0.10 / 0.05 / 0.03 | 8 | 308 elements at the start, 1,088 / 1,676 / 1,876 at the end, 197 to 205 steps | 1,144 s, 1,050 s, 1,445 s |
 | Al 2219 plate, control and all elements divided | 8 | 1,676 and 2,772 elements, 201 and 223 steps | 1,871 s, 12,425 s |
+| Al 2219 plate from the h40 mesh: coarse, refined during the run, control, all elements divided | 8.8 | 860, 5,100, 5,100 and 7,740 elements, 218 to 221 steps | 2,320 s, 4,386 s, 6,803 s; the plate with all elements divided not finished after 4.5 h |
 | J2 plate: coarse, refined during the run (four runs), control, all elements divided | 8.7 | 308, 1,752 to 2,092, 1,752 and 2,772 elements, 212 to 256 steps | 253 s, 941 to 1,303 s, 1,641 s, 2,521 s |
+| Lamella plate refined during the run: 1 µm, refined, 1/3 µm everywhere | 8.9 | 2,501 / 10,396 / 21,901 nodes, 24 steps | 39 s, 509 s, 1,558 s |
+| The same with slip | 8.9 | as above | 76 s, 558 s, 1,811 s |
 
 ## 11. References
 

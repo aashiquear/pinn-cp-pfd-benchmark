@@ -32,9 +32,19 @@ multiplier of `Gc` in space (1 away from the interface). Put a sharp step on ele
 boundaries, or use a smooth step a few elements wide. The multiplier written in the deck is
 the apparent fracture energy of the boundary only for a band several damage lengths `l0`
 wide: a crack along a band of width `l0` with the multiplier 0.25 pays 0.39 (sharp) or 0.48
-(smooth) of the bulk value, and a mesh of `h = l0/2` adds 4 to 12 %. The table of
-`docs/26_weak_band_width_check.md` §3 gives the multiplier to write for a wanted apparent
-ratio (case B2).
+(smooth) of the bulk value for a crack at rest that is resolved, and a mesh of
+`h = l0/2` adds 9 % to the smooth one. The table of `docs/26_weak_band_width_check.md`
+§3 gives the multiplier to write for a wanted apparent ratio (case B2). A crack that
+runs along the band pays more on a coarse mesh, and more in the band than in the bulk:
+with two elements per `l0` it needs 0.74 of the load of a crack in the bulk, with twelve
+0.55, at zero element size 0.49 to 0.50 (`docs/31_weak_band_crack_propagation_check.md`).
+A crack that has to open needs the block solve (`pf_fem_transient` with
+`stress_divergence damage_variable = d`) or a constitutive route; `staggered` with the
+plain elastic kernel drives the damage and does not degrade the stiffness.
+
+Elements are linear in every route. `[Variables] order` is the number of Gauss points
+per direction (on quadrilaterals and hexahedra both values give the 2 × 2 (× 2) rule;
+on a line `order = 1` is the one-point rule).
 
 ## 3. A prescribed twin lamella and its boundaries (PINNACLE Phase 51)
 
@@ -151,6 +161,61 @@ not the equilibrium one, keep the time step below the relaxation time of the pro
    `assumed` in this small-strain model with a resolved twin; say so in the deck header.
    Judge a step in which the slip increment is a large part of the strain by halving
    `dt`.
+
+## 6b. Grains with their own lattices (PINNACLE Phase 62)
+
+1. `[OrientationField]`: the lattice of each element. For a few grains a `point_file`
+   source with one point per grain and `interpolation = nearest`; set
+   `fallback = nearest` when the points do not span the mesh (the default gives the
+   elements outside their box a random lattice). File columns:
+   `x,y,z,phi1,Phi,phi2,grain_id` (Bunge angles in degrees; z = 0 on a 2-D mesh).
+2. `transformation_strain`: `orientation_field = true` in place of `euler_angles`. The
+   twin plane and the twin strain are then those of the lattice of each element. In a
+   2-D model every lattice must keep the twin shear in the plane; the run stops with the
+   first element that does not.
+3. `crystal_slip` with `twin = <that material>` follows it without a key of its own.
+4. A seeded lamella per grain: one `[Functions] kind = parsed` entry that sums the
+   lamellae (the profile of `tanh_interface`:
+   `0.5*(tanh(2*(s+T/2)/w)-tanh(2*(s-T/2)/w))` with `s` the distance from the mid-plane
+   along the twin-plane normal of the grain), read by `[ICs] kind = from_function`.
+   Functions of `math` are written by their bare names in a parsed expression.
+   The twin-plane normal of a lattice: build the material in Python and read
+   `plane_normals` (`scripts/twin_polycrystal_check.py` holds the three of case B7c).
+5. A lamella has to run from one free face to another inside its grain. One that ends
+   inside a grain, or crosses into a neighbor on a plane that is no twin plane there,
+   does not grow: Newton cuts the step again and again and the twin stays
+   half-transformed. Choose lattices and grain shapes accordingly, and say so in the
+   deck header.
+6. Grain boundaries with their own fracture energy: `pfd_fracture Gc_scale_function =
+   <an interface_band function>` beside `Gc_interface_variable` for the twin boundaries.
+   The apparent value of a band depends on its width (`docs/26`).
+7. Nucleation instead of seeds: `nucleation_inserter nucleus_normal_from_kernel = true`
+   puts each nucleus on the twin plane of the grain it forms in (PINNACLE example
+   `twin_nucleation_bicrystal_2d.i`). With slip resistances of a real alloy the grains
+   yield far below the stress the demonstration values of the nucleation rule need
+   (`docs/28` §4, `docs/29` §3): check the stress the plate reaches without events first.
+
+## 6c. Resolution switched on during a twin-field run (PINNACLE Phases 61 and 63)
+
+1. Wrap the executioner block of a twin-field deck (§4, §6, §6a):
+   `[Executioner] type = dynamic_refinement`, `indicator = eta`, `measure = variation`,
+   `threshold`, `layers`, `check_every = 1`, and the old block as `[./run]`.
+   `scripts/twin_dynamic_refinement_check.py` writes such a deck from a source deck.
+2. `threshold`: the change of the order parameter over one element of the starting mesh
+   in the middle of a boundary is about (element size) / (boundary width) times 1.4 for
+   a boundary at 45°; take a value below it. `layers`: the number of rings of starting
+   elements the boundary may cross before the next check.
+3. The run writes `dynamic_refinement.csv` (one row per mesh) and
+   `dynamic_refinement/marks.npz` (the divided elements); the field series is on the
+   last mesh. Compare a locally refined mesh by integrals (`mass` over the area), not by
+   nodal means (`eta_mean`): the nodes are not uniform.
+4. A run cuts its step when the damage localizes; `n_steps` counts steps, so a run with
+   cut steps ends earlier in time than one without. Compare runs at a time all of them
+   reached.
+5. With `nucleation_inserter` (PINNACLE Phase 63): the event log is carried from mesh to
+   mesh, so the mesh stays coarse until a twin forms and is refined on its boundaries
+   from the step of the event on. The events after the first refinement are not those of
+   the unrefined run (the random draw is keyed on the element).
 
 ## 7. A fine patch in a coarse run: one-way sub-model (PINNACLE Phase 56)
 

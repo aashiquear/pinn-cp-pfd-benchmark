@@ -196,6 +196,25 @@ three refined runs 18 to 24 min each, the control 31 min, the uniformly divided 
 3.5 h (of which 76 min in the failed last step). `figure` writes
 `figures/pfd/dynamic_h20.png` and `figures/pfd/dynamic_h20.gif`.
 
+The same scheme from mesh h40 (`docs/25` §9), with the mesh h40 of the mesh study in
+`results/pfd_study/mesh/h40_hole5/`:
+
+```bash
+D=decks/pfd_study/cp/bunge/dynamic_h40.i
+python scripts/pfd_dynamic_refinement.py $D deck
+python scripts/pfd_dynamic_refinement.py $D coarse
+python scripts/pfd_dynamic_refinement.py $D dynamic
+python scripts/pfd_dynamic_refinement.py $D uniform
+python scripts/pfd_dynamic_refinement.py $D deck
+python scripts/pfd_dynamic_refinement.py $D static:dynamic
+python scripts/pfd_dynamic_refinement.py $D compare figure
+```
+
+Wall times on the compute host (Torch CPU, two threads per run, the runs side by side):
+coarse 39 min, the refined run 73 min, the control 113 min; the plate with every element divided was not finished after 4.5 h
+(it has no stop at d = 0.95 and cuts its steps after the plate has separated). It
+writes `figures/pfd/dynamic_h40.png` and `figures/pfd/dynamic_h40.gif`.
+
 The same plate with J2 plasticity (`docs/25` §6), with the J2 fit of Part II
 (`results/pfd_study/j2_fit/j2_fit.json`) in place:
 

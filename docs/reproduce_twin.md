@@ -3,8 +3,11 @@
 Commands that rebuild the results of `docs/18_twin_material_point_check.md`,
 `docs/19_twin_boundary_fracture_check.md`, `docs/20_twin_phase_field_check.md`,
 `docs/21_twin_damage_check.md`, `docs/22_twin_submodel_check.md`,
-`docs/24_twin_slip_check.md` and `docs/26_weak_band_width_check.md`, and with them the
-two reports
+`docs/24_twin_slip_check.md`, `docs/26_weak_band_width_check.md`,
+`docs/27_twin_plate_refined_during_the_run.md`, `docs/28_twin_three_grains_check.md`,
+`docs/29_twin_class_v_against_class_p.md`,
+`docs/30_twin_boundary_network_routes_check.md` and
+`docs/31_weak_band_crack_propagation_check.md`, and with them the two reports
 `docs/reports/twin_boundary_pinnacle_benchmark_report.md` (Part VI) and
 `docs/reports/twin_fracture_pinnacle_benchmark_report.md` (Part VII). The plate runs of
 `docs/23_global_local_plate_check.md` (Part VII, section 7) are in
@@ -13,7 +16,9 @@ two reports
 `docs/workflow_dynamic_refinement_plate.md` and `docs/reproduce_al2219_plate.md`.
 
 Run from the study root with PINNACLE branch `feat/twin-boundary-fracture` at 44b5a40 or
-later, installed with PyTorch (the A3 decks use the consistent tangent). Earlier
+later, installed with PyTorch (the A3 decks use the consistent tangent); sections 10 to
+13 need b2c01bf (cases C1c, C1d) and ab1213d (cases B7c, A12) or later, and name their
+revision. Earlier
 revisions run the earlier cases with the same numbers (case A3: b91fd9b or later; B1:
 29e244e; A2 and A4: 4d9df0f; B7a: cdc25f7; C1a: 0158554; C1b: 3f48ba3), but without the
 mean stress and strain columns of the step history, so the figures of A4 and B7a then
@@ -22,7 +27,8 @@ Units are mm, MPa, s in case A3, µm, MPa in case B1, dimensionless in cases A1 
 µm, MPa, s in cases A4, B7a, B7b and C1a. Solver output is written under `results/twin/`
 and is not shipped; the figures under `figures/twin/` are. The runs are the rows
 `twin-A3-mg`, `twin-B1-mg`, `twin-A2-A4`, `twin-A4-nucleation`, `twin-B7a`, `twin-C1a`,
-`twin-C1b`, `twin-A1`, `twin-B7b`, `twin-B2-band-width` of `docs/run_ledger.md`; rows `twin-verify-804574a` and
+`twin-C1b`, `twin-A1`, `twin-B7b`, `twin-B2-band-width`, `twin-C1c`, `twin-C1d`,
+`twin-B7c`, `twin-A12`, `twin-A1-network`, `twin-B2-propagation` of `docs/run_ledger.md`; rows `twin-verify-804574a` and
 `twin-rerun-44b5a40` are their reruns on the compute host. Wall times below are those of
 the compute host (one process, four threads); the cloud container, where the first runs
 were made, took 1.4 to 1.8 times as long.
@@ -136,3 +142,83 @@ solution written in the script. Output: `results/twin/B2_summary.csv`,
 `figures/twin/B2_weak_band_width.png`. `--no-run` evaluates existing results (the wall
 times of the summary are then empty). NumPy, workstation; row `twin-B2-band-width` of the
 ledger.
+
+## 10. Cases C1c and C1d, the lamella plate refined during the run (`docs/27`)
+
+    python3 scripts/twin_dynamic_refinement_check.py --source B7a --threads 4    # C1c
+    python3 scripts/twin_dynamic_refinement_check.py --source B7b --threads 4    # C1d
+
+Needs PINNACLE at b2c01bf or later (Phase 61). Each command writes three decks derived
+from its source deck to `results/twin/` (`<case>_coarse.i`, `<case>_dynamic.i` with the
+executioner wrapped in `dynamic_refinement`, `<case>_reference.i` with 120 × 180
+elements) and runs them one after the other with `pinnacle run` (C1c: 39 s, 509 s,
+1,558 s on the compute host with 4 threads). Output: `results/twin/<case>_summary.csv`,
+`results/twin/<case>_wall.json`, `figures/twin/<case>_dynamic_refinement.png` (damage at
+0.7 s and at the last time the three runs share, stress-strain curves, largest damage
+and number of elements against time) and `.gif` (the refined run with the mesh of the
+time). `--only coarse|dynamic|reference` runs one of them; `--tag NAME --threshold T
+--layers N` adds a refined run with other values; `--no-run` evaluates existing results.
+On the compute host the wrapper `run_twin_dyn.sh` puts the source tree of b2c01bf
+(`~/projects/pinnacle_twin61b`) on the path.
+
+## 11. Case B7c, three grains (`docs/28`)
+
+    python3 scripts/twin_polycrystal_check.py
+
+Needs PINNACLE at ab1213d or later (Phase 62). Runs
+`decks/twin/B7c_mg_three_grains_twin_slip_damage.i` with the lattices of
+`decks/twin/B7c_grains.csv` (356 s on the compute host with 4 threads, NumPy). Output:
+`results/twin/B7c_summary.csv`, `figures/twin/B7c_mg_three_grains_twin_slip_damage.png`
+(twin order parameter, damage at the largest stress and at the end, accumulated slip,
+stress-strain curve) and `..._evolution.gif`. `--no-run` evaluates existing results; the
+wall time is then read from `results/twin/B7c_wall.json`. On the compute host the deck
+was run with the wrapper `run_twin62.sh` (source tree of ab1213d,
+`~/projects/pinnacle_twin62`).
+
+## 12. Case A12, class V against class P (`docs/29`)
+
+    python3 scripts/twin_a12_check.py
+
+Needs PyTorch (the class V decks use the consistent tangent). Runs, one after the other
+on one machine, `decks/twin/A12_mg_c_tension_class_v.i` (8 s),
+`decks/twin/A12_mg_c_tension_class_v_plate.i` (400 s),
+`decks/twin/A4_mg_twin_lamella_thickening.i` (141 s) and
+`decks/twin/A4_mg_twin_nucleation_at_boundary.i` (203 s); times of the workstation with
+two threads. The two A4 decks are those of §3 and overwrite their result folders with
+the same numbers. Output: `results/twin/A12_summary.csv`, `results/twin/A12_wall.json`
+and `figures/twin/A12_class_v_against_class_p.png`. `--no-run` evaluates existing
+results.
+
+## 13. Case A1 on the network routes (`docs/30`)
+
+    python3 scripts/twin_boundary_rest_network_check.py
+
+Needs PyTorch. Runs `decks/twin/A1_twin_boundary_at_rest_pinn.i` and
+`decks/twin/A1_twin_boundary_at_rest_pinn_fem.i`, each for the seeds 0, 1 and 2 of the
+network (seed 0 is the deck; the others are copies in `results/twin/A1_network/`), 7 to
+10 s per run on the workstation with two threads. Output:
+`results/twin/A1_network_summary.csv`, `results/twin/A1_network_wall.json` and
+`figures/twin/A1_twin_boundary_at_rest_network.png`. `--no-run` evaluates existing
+results.
+
+## 14. Case B2, a crack that runs along the band (`docs/31`)
+
+    python3 scripts/twin_b2_propagation_check.py --only band_2.50 bulk_2.50    # first: 3 and 8 min
+    python3 scripts/twin_b2_propagation_check.py
+
+Needs PINNACLE at b2c01bf or later (the coupled block solve with damage; run at 76984c2).
+The script writes one copy of `decks/twin/B2_weak_band_crack_propagation.i` per run to
+`results/twin/B2_propagation/<run>/deck.i` (with and without the band on elements of
+2.5, 1.25, 0.83 and 0.42 µm at the crack, one run with a quarter of the viscosity, one
+started at a lower load) and runs them one after the other with two threads. Wall times
+as run (workstation, two to four runs side by side): 175 s and 505 s on 2.5 µm, 2,851 s
+and 1,214 s on 1.25 µm, 1,684 s and 1,626 s on 0.83 µm (bulk, band); the two runs on
+0.42 µm were made on the compute host with four threads (3,111 s and 3,604 s). A run
+writes its fields when it ends; a run that is stopped leaves nothing. Output:
+`results/twin/B2_propagation_summary.csv` (per run: G at the start of growth, G for a
+tip at rest, surface energy behind and ahead of the tip),
+`results/twin/B2_propagation_ratios.csv` (band over bulk per element size and at zero
+size), `results/twin/B2_propagation_wall.json`,
+`figures/twin/B2_weak_band_crack_propagation.png` and `.gif`. `--no-run` evaluates
+existing results; `--only NAME ...` runs the named runs and evaluates all that exist.
+

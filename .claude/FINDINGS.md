@@ -2101,7 +2101,8 @@ Author asked for a full recheck. No campaign run; two checks on existing data.
   Apparent fracture energy over the bulk value: closed form r (1 + r tanh a) / (r + tanh a)
   with a = w / (2 l0) for a sharp band, reproduced to 0.003 %; smooth bands against a
   finite-volume solution to 0.10 %. The band of B1 and B7 (smooth, width l0, multiplier
-  0.25) acts as 0.48 of the bulk value (0.50 on the plate mesh), not 0.25. Multiplier to
+  0.25) acts as 0.48 of the bulk value (0.53 on the plate mesh; first written as 0.50, see
+  the correction in the section of 2026-12-14, later), not 0.25. Multiplier to
   write for an apparent 0.25 at that width: 0.061 (smooth), 0.142 (sharp). A propagation
   run is open.
 - **Host copy of PINNACLE for these runs:** `~/projects/pinnacle_twin60` (`src/`,
@@ -2132,3 +2133,114 @@ Author asked for a full recheck. No campaign run; two checks on existing data.
   the starting mesh, the threshold and the rings in `docs/physics/dynamic_refinement.md`,
   taken from `docs/25`. No source change; the runs name 3674a15. PINNACLE's default
   `layers` is 2; the plate runs set 1 and 3.
+
+## Twin studies: the dynamic scheme on the twin field, a lattice per element, nucleation carried through a refinement, class V against class P, network route of the boundary (2026-12-14, local session, later)
+
+- **Author, 2026-12-14:** "push both repos, following finish the rest of the items from
+  the plan." Pushed then: PINNACLE `feat/twin-boundary-fracture` at ca58d58, this
+  repository at 6663cb4. Everything after is local until the author decides again.
+- **PINNACLE Phase 61 (ADR 0079; commits 86f99a2, b2c01bf).** The quadrature-point state
+  of the kernels (damage history of `pfd_evolution`, slip state of `stress_divergence`
+  with `plasticity`) is part of the run state of `pf_fem_transient`; `dynamic_refinement`
+  owns that solve; `remap_checkpoint`. A plain restart of a block run with slip or
+  damage was incomplete before (the material restarted as virgin).
+- **Cases C1c and C1d (`docs/27`), compute host.** The lamella plates of B7a and B7b
+  refined where the twin order parameter varies (`measure = variation`, threshold 0.15,
+  two rings): 874 of 2,400 elements after the first step, 10,252 elements. Against
+  1/3 µm everywhere: damage 4.3 % (C1c) and 6.3 % (C1d) in L2 at 0.7 s (1 µm: 35 % and
+  27 %), stress within 0.5 %, a third of the wall time.
+- **Finding that corrects an earlier number:** the damage of 0.84 at the blocked corner
+  of case B7b (1 µm) is 0.30 on 1/3 µm and 0.35 in the refined run. Slip keeps that
+  corner far from a break; the "delayed, not removed" reading of `docs/24` was a mesh
+  effect. Without slip the corner breaks on all meshes.
+- **PINNACLE Phase 62 (ADR 0080; ab1213d).** `transformation_strain orientation_field =
+  true`, `crystal_slip` follows it, `nucleation_inserter nucleus_normal_from_kernel`,
+  point-file orientation source on 2-D meshes.
+- **Case B7c (`docs/28`), compute host.** Three layered grains, seeded lamellae, slip,
+  damage. Planes within 0.6° of the lattices; stress capped by basal slip of the tilted
+  grains (20 MPa / 0.138 = 145 MPa, measured 154 MPa); damage on twin boundaries 2.4
+  times the bulk, on equally weak grain boundaries equal to the bulk (no mismatch on
+  boundaries normal to the load).
+- **Traps found with B7c.** (1) A lamella that ends inside a grain, or crosses into a
+  neighbor on a plane that is no twin plane there, does not grow (Newton cuts the step
+  again and again). (2) With the alloy's slip resistances a grain tilted from the load
+  yields at about 150 MPa; the demonstration nucleation rule needs several hundred MPa:
+  **no stochastic twin nucleation in a polycrystal with slip with these values** (a
+  first B7c design with 18 to 25° tilts and nucleation stalled for 19 min and was
+  stopped; row `twin-B7c-trial`). (3) A parsed function takes `tanh(x)`, not
+  `math.tanh(x)`. (4) `[OrientationField] source` of kind `point_file` needs
+  `fallback = nearest` when the points do not span the mesh.
+- **Case A12 (`docs/29`), workstation.** Class V plateau 35.0 to 36.2 MPa; class P
+  2.4 to 5.7 MPa for a seeded lamella, 795 MPa before a nucleation event. Twin fractions
+  each within 2.1 % of the lever rule. **Class P has no resistance to the motion of a
+  boundary**: its stress-strain curve is not that of a crystal until a growth threshold
+  or a calibrated mobility is added. Run on the crystal of A4, not A5 (A5 sources not
+  read).
+- **PINNACLE Phase 63 (ADR 0081).** The event log of `nucleation_inserter` was not in
+  the run state (a list of objects is not plain data): a restart or a recovery inside
+  the hold time of a nucleus lost the nucleus, silently. Now a service writes its own
+  record (`checkpoint_state`), may declare `checkpoint_mesh_free`, and the log is
+  carried through a refinement; a fired site is retired by place afterwards.
+  **The benchmark's nucleation runs (A4 nucleation, A12) had no restart and are not
+  affected.**
+- **Case A1 on the network routes (`docs/30`), workstation.** `pf_pinn_stationary` and
+  `pf_pinn_fem_hybrid` give the boundary profile to 1e-4 to 4e-4 and the energy to
+  +0.052 %; the boundary ends 0.02 to 0.05 away from where it was seeded, differently
+  per seed. A stationary network gives the shape of a boundary, not its place. No
+  network route exists for the coupled u-eta solve.
+- **Trap (frames):** `fields_stepNNNN.vtk` of `pf_fem_transient` are numbered by frame,
+  not by step; the times are in `fields.pvd`. A run that cuts steps ends earlier in
+  time than one that does not (`n_steps` counts steps). Compare runs at a common time.
+- **Trap (staggered with a plain elastic kernel):** `staggered` over `fem_quasi_static`
+  with `stress_divergence` (no constitutive material) drives the damage from the elastic
+  energy and does **not** degrade the stiffness: the reaction stays linear and a node
+  set held at d = 1 does not open. Case B1 is such a one-way run by design. A crack that
+  has to open needs the block solve (`stress_divergence damage_variable`,
+  `pf_fem_transient`) or a constitutive route (J2, crystal plasticity).
+- **Host trees for these runs:** `~/projects/pinnacle_twin61b` (export of b2c01bf,
+  wrapper `run_twin_dyn.sh`), `~/projects/pinnacle_twin62` (source of ab1213d, wrapper
+  `run_twin62.sh <deck> [threads]`).
+- **Trap, and a correction of `docs/26` (found 2026-12-14 with the strip of `docs/31`):
+  PINNACLE has no quadratic elements.** `[Variables] order` is the number of Gauss
+  points per direction of a linear element (Line2: 1 or 2 points; Quad4 and Hex8: the
+  2 x 2 (x 2) rule for both values). The parameter text said "2 selects a quadratic
+  element"; corrected in PINNACLE c67dc80. Consequences here: the plates of the twin
+  studies (B1 with `order = 2`, B7 with `order = 1`) are all linear with 2 x 2 Gauss; the
+  "plate mesh" of case B2 is 32 linear elements, and `scripts/twin_b2_check.py` had
+  integrated its nodal values with a parabola through three nodes. Evaluated with the
+  linear shape functions the band of B1 and B7 acts as 0.527 of the bulk on that mesh
+  (written before: 0.501), and a sharp band of width l0 as 0.394 (before: 0.438). The
+  resolved values (0.483, Table 4 of the Part VII report) and the multipliers do not
+  change. A one-point rule on a line under-integrates mass and reaction terms: the 1-D
+  decks with `order = 1` (B2 fine mesh, A1 on the network routes) use it.
+- **Al 2219 plate refined from mesh h40 (`docs/25` §9), compute host.** Threshold 0.05,
+  three rings, 500 of 860 elements divided by 10.2 % strain. The refined run ends on the
+  stress-strain curve of h80 (largest nominal stress 537.4 against 537.5 MPa; coarse h40
+  547.7 MPa) and takes its inclined crack path; first d = 0.8 at 16.88 % (control
+  16.95 %) against 17.11 % coarse and 17.50 % on h80. The early failure of the refined
+  plate is a third of that from h20 (0.23 against 0.70 % strain), in step with the stress
+  difference between the resolutions (9.9 against 24.7 MPa at 10 % strain). The series
+  effect of `docs/25` §5 stays as long as the two resolutions differ in bulk stress.
+- **Trap (plate driver):** the run `uniform` has no stop at d = 0.95
+  (`[DynamicRefinement] stop_damage` is applied to the refined runs and the controls
+  only). Past the separation of the plate it cuts its steps for hours, and its history
+  is written when it ends. Legend texts of `coarse` and `uniform` are deck keys now
+  (`coarse_label`, `uniform_label`); a quoted value arrives as a list of words.
+- **Case B2 with a running crack (`docs/31`), workstation and host.** Pre-cracked strip,
+  block solve, G = sigma_far Delta. Band over bulk at the start of growth: 0.737, 0.647,
+  0.596, 0.548 on 2.5, 1.25, 0.83, 0.42 um elements; straight line to zero size 0.49 to
+  0.50; at rest 0.483. The mesh adds 0.21 MPa um per um of element to the band and 0.12
+  to 0.13 to the bulk. **On the plates of the twin studies (two elements per l0) a
+  twin boundary written with the multiplier 0.25 is about three quarters as tough as
+  the bulk for a running crack.** Absolute values at zero size lie 5 to 7 % below the
+  at-rest surface energies because AT2 damages the loaded strip everywhere (d of about
+  0.12) before the crack arrives. The start of growth is robust (0.3 % with the starting
+  load, 1.6 % with a quarter of the viscosity); the extrapolation to a tip at rest moves
+  by 4 % with the stretch of path used.
+- **Trap (block solve with a running crack):** the damage is not bounded (up to 1.035 on
+  2.5 um elements); the run cuts its steps while the crack runs and ends before the last
+  load of the deck; nothing is written before the end (two local runs with 26,938 nodes
+  were stopped before their time limit and made on the host: about an hour each).
+- **PINNACLE local commits after the push of ca58d58:** 86f99a2, b2c01bf (Phase 61),
+  ab1213d (Phase 62), 76984c2 (Phase 63), c67dc80 (text of `order`). Not pushed.
+

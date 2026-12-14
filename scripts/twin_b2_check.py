@@ -45,7 +45,9 @@ OUT = ROOT / "results" / "twin" / "B2_weak_band_width"
 GC, L0, LENGTH = 1.2, 5.0, 80.0  # MPa um, um, um: as in the deck
 RATIOS = (0.25, 0.5, 1.0, 2.0, 4.0, 8.0)  # width / l0
 MULTIPLIERS = (0.25, 0.5)
-# (label, divisions, order): the resolved mesh and the mesh of the plates of B1 and B7
+# (label, divisions, order): the resolved mesh and the mesh of the plates of B1 and B7.
+# ``order`` of a PINNACLE variable is the number of Gauss points per direction of a linear
+# element (one point on the fine line, two as in the plates); the elements are linear.
 MESHES = (("fine", 640, 1), ("plate", 32, 2))
 GAUSS_X, GAUSS_W = np.polynomial.legendre.leggauss(8)
 
@@ -116,13 +118,13 @@ def read_vtk(path: Path) -> tuple[np.ndarray, np.ndarray]:
     return x[order], d[order]
 
 
-def surface_energy(x: np.ndarray, d: np.ndarray, order: int, function) -> float:
-    """G_app / Gc of the nodal field with the shape functions of the run (8-point Gauss)."""
+def surface_energy(x: np.ndarray, d: np.ndarray, function) -> float:
+    """G_app / Gc of the nodal field with the linear shape functions of the run (8-point Gauss)."""
     total = 0.0
-    for first in range(0, x.size - 1, order):
-        nodes = x[first : first + order + 1]
-        values = d[first : first + order + 1]
-        poly = np.polynomial.Polynomial.fit(nodes, values, order)
+    for first in range(x.size - 1):
+        nodes = x[first : first + 2]
+        values = d[first : first + 2]
+        poly = np.polynomial.Polynomial.fit(nodes, values, 1)
         a, b = nodes[0], nodes[-1]
         xq = 0.5 * (b - a) * GAUSS_X + 0.5 * (a + b)
         s = scale(function, xq)
@@ -201,7 +203,7 @@ def main() -> None:
             wall = time.perf_counter() - start
         x, d = read_vtk(folder / "fields.vtk")
         function = band(width, profile, r)
-        measured = surface_energy(x, d, order, function)
+        measured = surface_energy(x, d, function)
         target = reference(function)
         h = LENGTH / divisions
         rows.append(

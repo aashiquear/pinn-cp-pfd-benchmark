@@ -491,15 +491,16 @@ The questions as they were asked:
     apparent fracture energy of a weak band against its width, against a closed form for
     a sharp band (0.003 %) and a finite-volume solution for the smooth one (0.10 %). The
     band of cases B1 and B7 (width l0, multiplier 0.25) acts as 0.48 of the bulk value.
-    Tier 2; the tier 3 comparison with (hansendorr 2019 interface) and a propagating
-    crack are open.
+    Tier 2; the tier 3 comparison with (hansendorr 2019 interface) is open; the
+    propagating crack is item 25. (The value on the mesh of the plates was first written
+    as 0.50; evaluated with the linear elements of the run it is 0.53, `docs/26` §3.)
 
 18. Route 4, item M5 (added after item 15: a patch has to be placed, and the failure path
     is not known before the run): the resolution is switched on during the run where an
     indicator of the coarse run marks it (PINNACLE Phase 60, ADR 0078: conforming 1:3
     refinement of marked elements, transfer of the state, executioner
     `dynamic_refinement`). Verified on a J2 plate in PINNACLE (the refined run joins the
-    mesh divided before the run within 0.6 %) and run on the Al 2219 plate (`docs/25`;
+    mesh divided before the run within 1.2 %) and run on the Al 2219 plate (`docs/25`;
     report of Study B, section 8). On that plate every locally refined run fails earlier
     than the coarse plate (15.3 to 15.9 % against 16.17 %; all elements divided 17.27 %,
     h80 17.50 %), because the coarse polycrystal is stiffer than the fine one and the
@@ -510,8 +511,78 @@ The questions as they were asked:
     and the run refined on the way reaches 15.47 % when its zone is kept three rings
     ahead of the damage (16.09 % with one ring). For Route 4 this means: any local
     scheme needs a starting mesh whose response away from the failing zone is
-    converged, and a zone that leads the feature it resolves. Open: the scheme on the block solve of the twin field
-    (`pf_fem_transient`), on the h40 plate, with an indicator of the bulk error.
+    converged, and a zone that leads the feature it resolves. Open at that point: the
+    scheme on the block solve of the twin field (`pf_fem_transient`; done, item 19), on
+    the h40 plate (item 24), with an indicator of the bulk error (not done).
+
+19. Route 4, item M5 on the twin field (PINNACLE Phase 61, ADR 0079: the state of the
+    kernels at the quadrature points is part of the run state of `pf_fem_transient`, and
+    `dynamic_refinement` owns that solve; `docs/27`; report of Study B, section 8.9).
+    Cases C1c (the plate of B7a) and C1d (the plate of B7b, with slip): the run that
+    divides its elements where the twin order parameter varies follows the plate with
+    every element divided to 4 to 6 % in damage (the 1 µm mesh: 27 to 35 %) and 0.5 % in
+    stress, with 47 % of its elements and a third of its time, without a region chosen
+    before the run. Found with C1d: the damage of 0.84 at the blocked corner of case B7b
+    is a mesh effect; on 1/3 µm the corner reaches 0.30 at the same strain.
+
+20. An orientation per element for the twin field and the slip (PINNACLE Phase 62,
+    ADR 0080: `transformation_strain orientation_field = true`, `crystal_slip` follows
+    it, a nucleus on the twin plane of its grain; `docs/28`; report of Study B, section
+    5.5). Case B7c, the third step toward case B7: three grains in layers, each with a
+    seeded lamella on its own twin plane, slip and damage, twin and grain boundaries
+    equally weak. Each grain twins on its plane (within 0.6°) and slips on its systems;
+    the stress is set by basal slip of the tilted grains (154 MPa); the damage follows
+    the twin boundaries and not the grain boundaries, which carry no mismatch in this
+    geometry. Limits that decide what comes next: the order parameter is one field, so a
+    twin passes a grain boundary without resistance; with the slip resistances of the
+    alloy the grains yield far below the stress the nucleation rule of case A4 needs, so
+    a polycrystal with slip does not nucleate twins with those values. Case B7 as posed
+    (grains side by side, nucleated twins, the figures of (hu 2026 microcrack)) stays
+    open.
+
+21. Case A12 run on the crystal of case A4 instead of case A5 (`docs/29`; report of
+    Study A, section 8): the twin fraction of the constitutive law against the twin
+    phase field for magnesium pulled along c. Same kinematics (each within 2.1 % of the
+    lever rule); stress levels not comparable (35 to 36 MPa against 2 to 6 MPa for a
+    boundary that exists and 795 MPa before one nucleates), because the phase field as
+    built has no resistance to the motion of a boundary. A measured single-crystal curve
+    can be compared with class V now and with class P only after such a resistance or a
+    calibration of mobility and nucleation.
+
+22. A twin that nucleates during the run is refined on the way (PINNACLE Phase 63,
+    ADR 0081: the event log of the nucleation service is part of the run state and is
+    carried from mesh to mesh; a restart inside the hold time of a nucleus had lost the
+    nucleus before, without a message). Shown on a PINNACLE example, no case of this
+    study.
+
+23. Network routes of the twin field, the part within reach (`docs/30`): the boundary at
+    rest of case A1 as a stationary problem on the PINN route and the PINN+FEM route.
+    Profile, width and energy are those of the closed form (energy +0.052 %); the place
+    of the boundary is not fixed by a stationary problem and moves by one to three
+    half-widths with the seed. The coupled solve of displacement and order parameter
+    has no network route in PINNACLE; cases A2 and A4 on a network route are not built.
+
+24. Route 4, item M5 on the Al 2219 plate from the starting mesh h40 (`docs/25` §9;
+    report of Study B, section 8.8), the check item 18 asked for. With threshold 0.05
+    and three rings the refined run ends on the stress-strain curve of the h80 plate
+    (largest nominal stress 537.4 against 537.5 MPa; coarse h40 547.7 MPa) and takes
+    its inclined crack path; the first d = 0.8 comes at 16.88 % against 17.11 % (coarse)
+    and 17.50 % (h80), so the fracture strain is still moved the wrong way, by a third
+    of the shift found from h20 (0.23 against 0.70 % strain), in step with the stress
+    difference between the two resolutions (9.9 against 24.7 MPa at 10 % strain). The
+    series effect of item 18 remains as long as the bulk stress of the starting mesh
+    differs from that of the refined zone. An indicator of the bulk error was not built.
+
+25. Case B2 for a crack that runs (`docs/31`; report of Study B, section 3.5): a
+    pre-cracked strip pulled until the crack grows along its middle line, with and
+    without the band of cases B1 and B7, in the coupled block solve, on elements of
+    2.5, 1.25, 0.83 and 0.42 µm. The load at which the crack runs along the band is
+    0.74, 0.65, 0.60 and 0.55 of that in the bulk; a straight line to zero element size
+    gives 0.49 to 0.50, the value of the crack at rest (0.48). The mesh adds more to the
+    band than to the bulk, so on the plates of this study (two elements per l0) the
+    band is 0.74 of the bulk for a running crack. Tier 2. Open: an inclined band
+    (deflection against penetration, case B1 as posed), other widths and multipliers,
+    tier 3.
 
 ## 10. Limits of this document
 

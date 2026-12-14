@@ -1,0 +1,6 @@
+# Lattices of the three grains of B7c_mg_three_grains_twin_slip_damage.i (Bunge angles, degrees).
+# One point in the middle of each grain; an element takes the lattice of the nearest point.
+x,y,z,phi1,Phi,phi2,grain_id
+20.0,30.0,0.0,180.0,90.0,90.0,0
+20.0,90.0,0.0,172.0,90.0,270.0,1
+20.0,150.0,0.0,188.0,90.0,90.0,2

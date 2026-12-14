@@ -85,6 +85,12 @@ the kernel `ac_interface_anisotropic` exists and was not used here).
 
 ## 3. Case B7b: the lamella plate of case B7a with slip
 
+> **Added 2026-12-14 (`docs/27` §4, case C1d).** The same plate on 1/3 µm elements has a
+> largest damage of 0.30 at the end of the run, not 0.84: the damage at the blocked
+> corner is not resolved by the 1 µm mesh of this case. Stress, twin fraction and the
+> damage away from the corner change by a few percent only. Read the corner values
+> below with that in mind.
+
 **Case.** Deck `decks/twin/B7b_mg_twin_lamella_slip_damage.i`: the deck of case B7a
 (`docs/21` §2: magnesium, 40 × 60 µm, plane strain, c axis along y, a {10-12} lamella 8 µm
 thick, boundary half-width 2 µm, 1 µm elements, top face pulled at 1 µm/s from the

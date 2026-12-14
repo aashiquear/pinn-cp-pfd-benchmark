@@ -22,6 +22,8 @@ plate) and one more block:
     layers        = 1                 # rings of coarse elements divided around a marked one
     check_every   = 1                 # load steps between two evaluations of the indicator
     uniform_box   = '-1 -1 -1 101 51 2'   # box of the run `uniform` (every element inside is divided)
+    coarse_label  = 'coarse plate (h40, 2.5 um)'   # optional: legend text of the runs `coarse`,
+                                      # `uniform`, `reference` (keys <run>_label; default: mesh h20)
     reference_run = <folder of a finished pfd_plate run on a fine mesh>   # optional
     compare_box   = '35 10 65 40'     # um, x_min y_min x_max y_max of the compared zone
   []
@@ -146,7 +148,8 @@ def _label(dr: dict, name: str) -> str:
         return f"refined during the run, threshold {threshold:g}{more}"
     if name.startswith("static"):
         return f"mesh of threshold {threshold:g}{more} from the start"
-    return LABELS[name]
+    text = dr.get(f"{name}_label") or LABELS[name]
+    return " ".join(str(word) for word in text) if isinstance(text, list) else str(text)
 
 
 def _color(dr: dict, name: str) -> str:
@@ -674,7 +677,7 @@ def _animation(pl, dr, pipe, report, name, folder, frames, root) -> None:
                 _stress(other, pl),
                 color=COLORS[other_name],
                 lw=0.8,
-                label=LABELS[other_name],
+                label=_label(dr, other_name),
             )
     curve.legend(fontsize=7)
     curve.set_xlabel("nominal strain (%)")

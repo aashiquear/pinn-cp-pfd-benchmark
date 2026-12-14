@@ -11,7 +11,7 @@ state is carried over and the same run goes on.
 
 **State: run on the compute host** (ledger rows `dyn-plate-first-attempts`,
 `dyn-plate-cp`, `dyn-plate-cp-uniform`, `dyn-plate-cp-static`, `dyn-plate-j2`,
-`dyn-plate-j2-rings`). Set-up
+`dyn-plate-j2-rings`, `dyn-plate-cp-h40`). Set-up
 and steps: `docs/workflow_dynamic_refinement_plate.md`.
 
 **Tier (PROJECT_GUIDELINES §5):** Tier 2: refined runs against the uniformly divided
@@ -319,9 +319,10 @@ beside one, so the two times are not a measure of the two meshes.
 
 ## 8. Limits
 
-- One plate, one grain realization, one starting mesh; thresholds 0.10, 0.05 and 0.03,
-  one ring of neighbors, one level of 1:3 on the polycrystal. A starting mesh h40 was
-  not run. The number of rings was varied once, on the J2 plate (1 and 3).
+- One plate, one grain realization; on the starting mesh h20 thresholds 0.10, 0.05 and
+  0.03, one ring of neighbors, one level of 1:3 on the polycrystal; on the starting mesh
+  h40 (§9) one threshold and three rings. The number of rings was varied once, on the J2
+  plate (1 and 3).
 - The J2 plate has no run on mesh h80 at this revision; its reference is the uniformly
   divided plate (1.67 µm).
 - The orientation of a quadrature point in a zone refined during the run is that of the
@@ -339,3 +340,103 @@ beside one, so the two times are not a measure of the two meshes.
   has its step history and its refinement table only.
 - Past separation the mechanics solve on a refined crystal-plasticity mesh is slow (§3);
   the refined runs end at d = 0.95.
+
+## 9. The polycrystal plate from mesh h40 (2026-12-14)
+
+**Question.** §5 names what a local scheme needs on this plate: a starting mesh on which
+the stress of the polycrystal away from the failing zone is close to that of the fine
+plate. Mesh h40 (2.5 µm, 860 elements) is the candidate of Part II: its largest nominal
+stress is 547.7 MPa against 537.5 MPa on h80 and 559.9 MPa on h20, its first node at
+d = 0.8 comes at 17.11 % against 17.50 % and 16.17 %.
+
+**Set-up.** `decks/pfd_study/cp/bunge/dynamic_h40.i`: the deck of §2 with mesh h40 in
+place of h20, threshold 0.05, three rings of h40 elements around a marked one (7.5 µm),
+cells of 0.83 µm in the refined zone; the control (last mesh of the refined run from the
+first step) and the plate with every element divided (7,740 elements). Reference: the
+h80 plate of `docs/23` (1.25 µm), as before. Compute host, Torch CPU, two threads per
+run, float64, the four runs side by side; PINNACLE source of 3674a15
+(`~/projects/pinnacle_twin60`). Ledger row `dyn-plate-cp-h40`.
+
+**Table 8.** The runs from mesh h40.
+
+| run | elements at the end | h40 elements divided | first refinement | first node at d = 0.8 | largest nominal stress | end of the run | wall time |
+|---|---|---|---|---|---|---|---|
+| coarse (h40) | 860 | 0 | | 17.11 % | 547.7 MPa at 15.47 % | 17.27 % (step 221) | 2,320 s |
+| dynamic, 0.05, three rings | 5,100 | 500 (58 %) | 3.05 % | 16.88 % | 537.4 MPa at 15.31 % | 17.03 % (step 218) | 4,386 s |
+| static (that mesh from the start) | 5,100 | 500 (58 %) | from the start | 16.95 % | 536.0 MPa at 15.31 % | 17.11 % (step 219) | 6,803 s |
+| uniform (0.83 µm everywhere) | 7,740 | 860 (100 %) | from the start | not finished at this revision: past the separation of the plate it cuts its steps (load factor 0.987 after 4.5 h); its history is written when it ends | | | |
+| reference, h80 | 3,232 | | | 17.50 % | 537.5 MPa at 15.70 % | 17.58 % (step 225) | 6,461 s |
+
+Refinements of the run `dynamic` (after step: nominal strain, h40 elements divided so
+far, elements of the mesh): 38: 3.05 %, 41, 1,316 · 62: 4.92 %, 130, 2,224 · 88: 6.95 %,
+206, 2,926 · 107: 8.44 %, 305, 3,662 · 130: 10.23 %, 500, 5,100. No refinement after
+10.2 % strain: the three rings have by then covered what the damage marks up to the end.
+
+**Table 9.** Nominal stress (MPa) at equal nominal strain.
+
+| run | 5 % | 10 % | 14 % | 15 % | 16 % |
+|---|---|---|---|---|---|
+| coarse (h40) | 460.1 | 520.4 | 544.7 | 547.3 | 546.5 |
+| dynamic | 457.6 | 514.3 | 534.8 | 537.2 | 535.5 |
+| static | 452.9 | 510.6 | 533.5 | 535.8 | 534.3 |
+| reference, h80 | 452.8 | 510.5 | 533.9 | 536.6 | 536.9 |
+
+**Table 10.** Damage in the box 35 < x < 65, 10 < y < 40 µm against the h80 plate,
+relative L2 difference in per cent, and (last two columns) the strain of the strip
+35 < x < 65 µm over the nominal strain at 10 % and the strain of the strip at the first
+d = 0.8 (as in Table 5).
+
+| run | 2.19 % | 6.25 % | 10.31 % | 14.06 % | 15.00 % | 15.94 % | 16.56 % | strip / nominal at 10 % | strip at first d = 0.8 |
+|---|---|---|---|---|---|---|---|---|---|
+| coarse (h40) | 1.6 | 1.9 | 2.1 | 2.5 | 2.7 | 3.3 | 4.4 | 1.150 | 21.7 % |
+| dynamic | 1.7 | 2.1 | 2.7 | 2.5 | 2.7 | 3.4 | 5.4 | 1.185 | 21.6 % |
+| static | 2.0 | 1.9 | 1.8 | 1.9 | 2.1 | 2.6 | 3.9 | 1.185 | 21.6 % |
+| reference, h80 | | | | | | | | 1.153 | 22.1 % |
+
+![Plate from h40](../figures/pfd/dynamic_h40.png)
+
+**Figure 3.** As Figure 1, from mesh h40: damage with the mesh at 16.56 % strain, at the
+last strain all runs share (16.88 %) and at the end of each run; below, nominal stress
+against nominal strain, largest nodal damage with the element count, difference of the
+damage in the box from the h80 plate, strain of the strip over the nominal strain.
+Animation of the refined run: `figures/pfd/dynamic_h40.gif`.
+
+1. **The stress of the plate becomes that of the fine plate.** The refined run leaves
+   the coarse curve as its zone grows and ends on the curve of h80: largest nominal
+   stress 537.4 MPa against 537.5 MPa (coarse plate 547.7 MPa, +1.9 %); 534.8 against
+   533.9 MPa at 14 % strain. The control, which has the fine zone from the first step,
+   lies within 0.4 MPa of h80 up to 14 % strain. From h20 the refined runs stayed near
+   the coarse curve (Table 3).
+2. **The crack takes the inclined path of the fine plate** (Figure 3, last row): from
+   the hole down and to the right, as on h80. The coarse h40 plate breaks straight below
+   and above the hole, as every run on h20 did.
+3. **The fracture strain is not improved.** First d = 0.8 at 16.88 % (control 16.95 %),
+   0.23 % strain before the coarse plate and 0.62 % before h80; the coarse plate is
+   0.39 % before h80. From h20 the same scheme (threshold 0.05, 47 % of the elements
+   divided) moved the fracture strain by 0.70 % in that direction (Table 1), so the
+   shift has fallen to a third with the starting mesh, and it has kept its sign.
+4. **The cause is the one of §5, at a third of its size.** The strip with the hole
+   takes 1.185 times the nominal strain at 10 % strain in the two refined plates and
+   1.150 and 1.153 in the plates of one resolution (Table 10); the stress difference
+   that drives it, coarse plate less h80, is 9.9 MPa at 10 % strain where it was
+   24.7 MPa from h20. Measured by the strain of its own strip the plate reaches d = 0.8
+   at 21.6 to 21.7 % in the three runs built on h40 and at 22.1 % on h80.
+5. **The damage in the box is as close to h80 as that of the coarse plate**, 2 to 3 %
+   up to 15 % strain in all three runs; on h20 the refined runs were farther from the
+   fine plate than the coarse run from the first refinement on (Table 4).
+6. **Carrying the state costs one load step**: the run that refines on the way reaches
+   d = 0.8 one step (0.08 % strain) before the control.
+
+Cost: the refined run takes 1.9 times the coarse h40 plate and 0.68 of the h80 plate
+(4,386 s against 2,320 s and 6,461 s), with 58 % of the h40 elements divided and 1.6
+times the elements of h80; the control takes 6,803 s. The runs shared the host, so the
+times are not those of a machine with one run.
+
+Reading. With a starting mesh whose bulk stress is within 2 % of the fine plate, the
+refinement during the run gives the stress-strain curve and the crack path of the fine
+plate, which the coarse plate does not, and leaves the fracture strain 0.2 % strain
+further from the fine plate than the coarse plate has it. What remains is the series
+effect of §5: any difference of the bulk stress between the two resolutions moves
+elongation into the fine zone. It vanishes only when the starting mesh has a converged
+polycrystal response, and then the refined zone is needed for the crack alone.
+

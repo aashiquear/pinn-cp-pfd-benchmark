@@ -34,6 +34,7 @@ singles out the ligament.
 |---|---|
 | `decks/pfd_study/j2/dynamic_h20.i` | the same pipeline for the J2 base case of Part II (`docs/25` §6): thresholds 0.05, 0.02, 0.01, one run with three rings, a control, the uniformly divided plate; results under `results/pfd_study/j2/dynamic_h20_j2`, figure `figures/pfd/dynamic_h20_j2.png` |
 | `decks/pfd_study/cp/bunge/dynamic_h20.i` | pipeline deck: `[Plate]` (the Part II base case on mesh h20, as in `global_local_h20_h80.i`) and `[DynamicRefinement]` (indicator, threshold, further thresholds `series`, layers, box of the uniformly divided mesh, reference run, box of the comparison) |
+| `decks/pfd_study/cp/bunge/dynamic_h40.i` | the same pipeline from mesh h40 (`docs/25` §9): threshold 0.05, three rings, a control, the plate with every element divided; results under `results/pfd_study/cp/bunge/dynamic_h40`, figure `figures/pfd/dynamic_h40.png`. Keys `coarse_label` and `uniform_label` of `[DynamicRefinement]` give the legend text of those runs (default: the text for mesh h20) |
 | `scripts/pfd_dynamic_refinement.py` | driver: stages `deck`, `coarse`, `dynamic`, `uniform`, `series:<t>`, `static:<run>`, `compare`, `figure` |
 | `scripts/pfd_global_local.py`, `scripts/pfd_plate.py` | used by the driver (deck rendering from the Part II template, run, history, comparison in a box) |
 
@@ -110,7 +111,8 @@ stress-strain curve; the run is named by `[DynamicRefinement] animation_run`, de
 
 The host has no PINNACLE installation of this branch; a copy of the source tree is put on
 the path (`~/projects/pinnacle_twin60`: `src/` and `schemas/`), with the environment that
-holds PINNACLE's dependencies. `run_dyn.sh` in the study root on the host is that wrapper:
+holds PINNACLE's dependencies. `run_dyn.sh` in the study root on the host is that wrapper
+(`run_dyn_h40.sh` is the same with the h40 deck):
 
 ```bash
 export PATH=$HOME/venvs/pinnacle/bin:$PATH

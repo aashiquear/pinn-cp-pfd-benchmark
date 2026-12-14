@@ -1,10 +1,10 @@
 # Deformation twins with PINNACLE: the twin fraction of the constitutive law and a twin phase field with slip (Part VI)
 
 Status 2026-12-14. Verification stage: seven single cases, each against a closed form or
-against a limit of its own model (tier 2). No case of this part is compared with a
-measurement yet, and no campaign was run; what is open is listed in section 9.
+against a limit of its own model, and one comparison of the two model classes (tier 2). No case of this part is compared with a
+measurement yet, and no campaign was run; what is open is listed in section 10.
 Plan: `docs/17_twin_boundary_fracture_research_plan.md`. Case documents: `docs/18`,
-`docs/20`, `docs/24`. Reproduction: `docs/reproduce_twin.md`. Set-up of a case:
+`docs/20`, `docs/24`, `docs/29`, `docs/30`. Reproduction: `docs/reproduce_twin.md`. Set-up of a case:
 `docs/workflow_twin.md`. Every deck named here is a complete input: `pinnacle run <deck>`.
 The companion report on fracture at twin boundaries is
 `twin_fracture_pinnacle_benchmark_report.md` (Part VII).
@@ -27,14 +27,23 @@ thickness. A $\{10\bar12\}$ lamella on a plane computed from the crystal thicken
 amount the applied elongation requires within 3 %, at a mean stress of 2 to 6 MPa, and
 nucleates at a boundary band by a declared stochastic law. With slip on the systems of
 the parent and of the reoriented twin lattice in the same solve, the lamella thickens
-5 % less and the plate carries 7 % less stress at 3.2 % strain. Two limits were found that
+5 % less and the plate carries 7 % less stress at 3.2 % strain. Put side by side on one
+crystal and one load, the two classes give the same twin fraction, each within 2.1 % of
+the lever rule of the twin, and stresses that cannot be compared: 35 to 36 MPa in the
+constitutive law, where the plateau is the critical resolved shear stress of the table,
+against 2 to 6 MPa for a boundary of the phase field that exists and 795 MPa before one
+nucleates, because the phase field as built has no resistance to the motion of a
+boundary. Two limits were found that
 decide how such cases can be set up: a resolved twin nucleus is at least two numerical
 boundary widths thick, so a nucleation threshold has to be scaled to the mesh and cannot
 be a twinning stress of the material; and a run in which the boundary profile itself
-relaxes needs time steps below the relaxation time of the profile. The network routes of
-PINNACLE are not built for the twin field, the twinned volume of the constitutive law is
-not reoriented, and the measured cases (single-crystal pillars, the Mg-4Al polycrystal)
-have not been run.
+relaxes needs time steps below the relaxation time of the profile. Of the network routes
+of PINNACLE only the stationary boundary was solved (profile and energy as on the
+finite-element route, the place of the boundary not determined); they are not built for
+the coupled twin field. The twinned volume of the constitutive law is
+not reoriented, the phase field has no growth resistance that would stand for a twinning
+stress, and the measured cases (single-crystal pillars, the Mg-4Al polycrystal) have not
+been run.
 
 ## 1. Introduction
 
@@ -69,14 +78,14 @@ PINNACLE had neither class at its revision `3aafe4f`. Both were added on the bra
 fraction first, the phase field second, the coupling of the phase field to slip third.
 This report documents the verification of each piece on the smallest case that has a
 closed form. Magnesium is the material, as the best measured one; the measured cases
-themselves (section 9) need a calibration campaign or data that are not in the
+themselves (section 10) need a calibration campaign or data that are not in the
 repository.
 
 The report is organized by model. Section 2 gives the components, the references and the
 revisions. Section 3 treats the volume-fraction law, sections 4 to 6 the twin phase field
 (boundary at rest and under shear, a lamella in a magnesium plate, nucleation), section 7
-slip next to the twin field. Section 8 gives the cost, section 9 the limits and what was
-not obtained.
+slip next to the twin field. Section 8 puts the two classes side by side on one crystal
+and one load. Section 9 gives the cost, section 10 the limits and what was not obtained.
 
 ## 2. Methods
 
@@ -102,18 +111,19 @@ and not the tensor.
 
 ### 2.2 Solution routes
 
-All cases of this part are solved on the finite-element route. The other routes of
-PINNACLE stand as follows.
+All cases of this part but one are solved on the finite-element route; the boundary at
+rest was also solved on the two network routes. The routes of PINNACLE stand as
+follows.
 
 | Route | Twin volume fraction | Twin phase field |
 |---|---|---|
 | FE | yes (this report) | yes (this report) |
-| PINN+FEM | available through the crystal-plasticity hybrid modes; not run | the patch of a global-local run may start its load steps from a network (Part VII, section 6.4); not built for the block solve of $u$ and $\eta$ |
-| PINN | the 0-D network route refuses a material with twin systems (it restates the hardening law from scalar parameters) | not built; a stationary boundary profile is within reach of `pf_pinn_stationary`, a transient coupled solve is structurally absent (PINNACLE ADR 0017, ADR 0037) |
+| PINN+FEM | available through the crystal-plasticity hybrid modes; not run | the stationary boundary profile with `pf_pinn_fem_hybrid` (section 4.4); the patch of a global-local run may start its load steps from a network (Part VII, section 6.4); not built for the block solve of $u$ and $\eta$ |
+| PINN | the 0-D network route refuses a material with twin systems (it restates the hardening law from scalar parameters) | the stationary boundary profile with `pf_pinn_stationary` (section 4.4); a transient coupled solve of $u$ and $\eta$ is structurally absent (PINNACLE ADR 0017, ADR 0037) |
 | Surrogate | available through `parametric_surrogate`; not run | not run |
 
-The network routes of the twin field are a planned phase of the framework (Phase 53) and
-are reported here as open, not as measured.
+The network routes of the coupled twin field are a planned phase of the framework
+(Phase 53) and are reported here as open, not as measured.
 
 ### 2.3 Independent references
 
@@ -124,7 +134,9 @@ strip under a held shear (section 4.2), the lever rule of a stress-free lamella 
 and the time at which a nucleation threshold is reached in an elastic plate (section 6).
 Section 7 has no closed form for the field problem; the constitutive update of that
 section is verified in PINNACLE against the same point equations integrated with an
-independent root finder.
+independent root finder. Section 8 compares the two classes with each other and each with
+the lever rule of the twin, evaluated with the stress and the elastic constants of its
+own run.
 
 ### 2.4 Accuracy tiers and provenance
 
@@ -145,7 +157,10 @@ sections 3 to 6 were first run in a cloud container at `b91fd9b` to `4d9df0f` an
 on the host at `804574a` with the same numbers (ledger row `twin-verify-804574a`); the
 phase-field cases of sections 4 to 6 were run once more at `44b5a40`, again with the same
 numbers, to obtain the stress-strain curves; sections 4.1 and 7 are from `44b5a40`. Wall
-times are those of the host.
+times are those of the host. The four runs of section 8 were made one after the other on
+a workstation (Intel Core i9-9980HK, one process with two threads) at `ab1213d`, so that
+their wall times can be compared with each other; they are not comparable with the host
+times of Table 13.
 
 ## 3. Twin volume fraction in the crystal-plasticity law
 
@@ -173,7 +188,7 @@ shear. A stress in the opposite sense does not twin; with a detwinning resistanc
 shrinks an existing twin. The resistance $g_\beta$ is a growth resistance, optionally
 raised by a nucleation barrier that fades linearly while the fraction of the variant
 grows to a small value $f_0$. The lattice of the twinned volume is not reoriented
-(section 9).
+(section 10).
 
 For a crystal pulled along c the six $\{10\bar12\}$ variants have the same Schmid factor
 $m$ and share the plastic strain rate, which gives the closed form
@@ -340,6 +355,28 @@ equilibrium width and relaxes over 120 steps of 0.025.
 $t = 3$ (points). Middle: difference from the closed form. Right: energy per unit area of
 the boundary against time. The strip is free of stress, so the case has no stress-strain
 curve.
+
+*The same boundary on the network routes.* A boundary at rest is free of stress, so the
+transformation strain drops out and the order parameter is the stationary state of the
+double-well energy on a line. This is the part of the twin field the network
+executioners of PINNACLE take without a change: `pf_pinn_stationary` fits a network
+(three layers of 32 neurons) to the seeded profile and trains it on the stationary
+residual, and `pf_pinn_fem_hybrid` uses such a network as the starting state of a Newton
+solve of the finite-element equations (decks
+`decks/twin/A1_twin_boundary_at_rest_pinn.i` and `..._pinn_fem.i`, 200 elements, three
+seeds of the network each; the settings are those of the framework's stationary
+examples and were not tuned). The network alone gives the profile within
+$1.1\times10^{-4}$ to $4.1\times10^{-4}$, depending on the seed, and the width 0.17 to
+0.24 % high; followed by Newton the profile is within $1.8\times10^{-4}$ to
+$1.9\times10^{-4}$ for every seed and the width 0.11 to 0.19 % high. The energy is
+0.052 % high in all six runs, as on the finite-element route (Table 4): it is evaluated
+on the same elements. The place of the boundary is not that of the seeded profile: it
+ends at 0.319 to 0.352 instead of 0.3, in another place for each seed, and Newton keeps
+the place the network left. A stationary problem does not fix the place of a boundary
+far from both ends, and the path of an optimizer is not the relaxation in time, which
+holds the boundary at 0.30000. A network thus gives the shape of a twin boundary and
+not its place, which in the plates of sections 5 to 7 follows from the history of the
+load. Tier 2; 7 to 10 s per run on the workstation.
 
 **Case A2, boundary under a held shear** (`decks/twin/A2_twin_boundary_shear_strip.i`).
 The top face is displaced by $U = 0.05$ and held. The shear stress is uniform,
@@ -690,9 +727,132 @@ slipped.
 72 s with slip against 39 s without on the host: the stress update at 9,600 quadrature
 points in every assembly, and two more Newton iterations per step.
 
-## 8. Computational cost
+## 8. The two classes on one crystal
 
-**Table 11.** Wall times on the compute host (one process, four threads, float64).
+### 8.1 Purpose
+
+The two model classes of this part were verified separately, each against its own closed
+form. The literature survey found no comparison of the two on one crystal with the cost
+of each (`docs/17` section 7, case A12). This section makes it on the magnesium crystal
+of sections 5 and 6: do the classes give the same twin fraction and the same stress, and
+what does each cost? The case was posed on the crystal of the micropillar tests (case
+A5), which has not been run; the values of those tests are `unavailable`.
+
+### 8.2 What is compared
+
+The volume-fraction law of section 3.2 and the twin phase field of sections 4.2 and 6.2
+describe the same twin system. Both read the twin plane, the shear direction and the
+shear $\gamma_{tw} = 0.1289$ of the $\{10\bar12\}$ mode from the crystal library, and for a
+load along c both lengthen the crystal by $\gamma_{tw} m = 0.0643$ per unit twin fraction
+($m$ the Schmid factor). A twin fraction $f$ therefore follows the same lever rule in
+both,
+
+$$
+f = \frac{\varepsilon - \varepsilon^{e}}{\gamma_{tw}\, m},
+$$
+
+with the elastic strain $\varepsilon^e$ from the stress of the run and its own elastic
+constants. The classes differ in what resists the twin (Table 11).
+
+**Table 11.** The two classes as compared.
+
+| | Volume-fraction law (class V) | Twin phase field (class P) |
+|---|---|---|
+| twin systems | six $\{10\bar12\}$ variants | variant 1 of the same family |
+| strain along c per unit twin fraction | 0.0643 | 0.0643 |
+| elasticity | hexagonal constants of magnesium, `reported_table`, (yaghoobi 2022 detwinning) Table 1 | isotropic, $E = 48{,}490$ MPa, $\nu = 0.2897$, `derived` from (hu 2026 microcrack) Table 1 |
+| resistance to twinning | critical resolved shear stress 16 MPa, `reported_table`, (yaghoobi 2022 detwinning) Table 3; rate law `assumed` | none for a boundary that exists (mobility `assumed`); a threshold of the driving force for a nucleus, `assumed` |
+| kinematics | finite strain, three-dimensional elements | small strain, plane strain |
+| the twin | a fraction at every point | a lamella with two boundaries |
+
+### 8.3 Parameters
+
+Magnesium pulled along c with no strain in the third direction, at
+$8.33\times10^{-3}$ /s, the nominal rate of the plate of sections 5 and 6 (0.5 µm/s on
+60 µm). Class V: the deck of section 3 with a monotonic load to 1.8 % strain in 36 steps
+and both faces of the third direction held, once on two elements with uniform fields and
+once on $60\times40\times1$ elements. Class P: the two decks of sections 5 and 6 without
+a change. All other values are those of Tables 2 and 6 and of section 6.3.
+
+### 8.4 Cases and results
+
+Decks `decks/twin/A12_mg_c_tension_class_v.i`, `A12_mg_c_tension_class_v_plate.i`,
+`A4_mg_twin_lamella_thickening.i` and `A4_mg_twin_nucleation_at_boundary.i`; script
+`scripts/twin_a12_check.py`.
+
+**Table 12.** The volume-fraction law against the twin phase field. Tier 2: each run
+against the lever rule; the comparison between the classes is one of two models of the
+same code, and no measurement enters.
+
+| Quantity | Class V | Class P, seeded lamella | Class P, nucleation |
+|---|---|---|---|
+| stress while the twin grows | 35.0 to 36.2 MPa | 2.4 to 5.7 MPa | −50 to −38 MPa (nucleus held) |
+| largest stress | 36.2 MPa | 5.7 MPa | 794.7 MPa, before the event |
+| twin fraction at the end of the load | 0.2674 at 1.80 % | 0.3585 at 2.33 % | 0.2732 at 1.72 % |
+| lever rule there | 0.2698 | 0.3611 | 0.2792 |
+| deviation from the lever rule | −0.9 % | −0.7 % | −2.1 % |
+| twin fraction at 1.72 % strain | 0.2557 | 0.2667 | 0.2732 |
+| steps | 36 | 80 | 60 |
+| wall time (workstation, two threads) | 7.7 s on two elements, 400 s on 2,400 | 141 s | 203 s |
+
+![A12](../../figures/twin/A12_class_v_against_class_p.png)
+
+**Figure 7.** Magnesium pulled along c: mean axial stress against strain over the whole
+range (left) and below 60 MPa (middle), and twin volume fraction against strain (right),
+for the volume-fraction law and the two phase-field runs. The dotted line is the
+fraction of a twin that carries all the strain.
+
+*Twin fraction.* Each run follows its lever rule within 2.1 %. At one strain (1.72 %)
+the three fractions are 0.256, 0.267 and 0.273; the differences are the elastic strains
+of three different stresses (36, 4 and −38 MPa). The classes agree in the kinematics of
+the twin, as two models with the same twin shear and Schmid factor must.
+
+*Stress.* The classes do not agree, and the cause is in the models. In class V the
+plateau is the critical resolved shear stress over the Schmid factor
+(16 MPa / 0.499 = 32 MPa), raised by the rate factor of the flow rule and by the held
+third direction: an input read from a table. In class P a boundary that exists moves
+under any driving force, so the stress during growth is what the mobility needs at the
+applied rate, 2 to 6 MPa here, and it falls with the rate. A nucleus needs the threshold
+of the nucleation rule, a driving force of 40 MPa, which the elastic plate reaches at
+622 MPa; the event comes at 795 MPa, and after it the stress is negative while the
+nucleus is held (section 6.4). The volume-fraction law on the mesh of the plate gives the
+stress of the two-element run within 0.03 MPa and its twin fraction within
+$2\times10^{-6}$.
+
+*Use.* The phase field as built answers where a twin is, on which plane and how thick;
+its stress-strain curve is not that of the crystal. The volume-fraction law answers at
+which stress the crystal twins and how much, and says nothing on where. A measured
+single-crystal curve can be compared with the volume-fraction law at once, and with the
+phase field only after a resistance to the motion of the boundary, or a mobility and a
+nucleation rule calibrated on that curve, takes the place of the critical resolved shear
+stress.
+
+### 8.5 What to expect when the parameters change
+
+- **Loading rate.** The class P stress during growth scales with the rate over the
+  mobility (section 5.5); the class V plateau changes by the rate factor of the flow
+  rule only (section 3.5).
+- **Load direction.** Along c all six variants of class V are driven and class P holds
+  one. A load that favors one variant is the stricter comparison of the stress.
+- **Nucleation threshold.** It is set by the mesh (sections 6.3 and 6.4), so the stress before the
+  event in class P is a property of the resolution and not of magnesium.
+- **Mobility, barrier, boundary width of class P.** They are demonstration values
+  (`assumed`); every class P stress of Table 12 follows from them.
+
+### 8.6 Cost
+
+As a material point the volume-fraction law takes 7.7 s for the curve. On the mesh of
+the plate it takes 11 s per step, against 1.8 and 3.4 s per step of the two phase-field
+runs. The work per element differs: the class V run is three-dimensional (15,006
+unknowns, 18 slip and twin systems per point, a consistent tangent by automatic
+differentiation in PyTorch), the class P runs are two-dimensional (7,503 unknowns, one
+variant, NumPy). Where the twin fraction and the stress of a crystal or a polycrystal
+are asked for, the volume-fraction law needs no mesh finer than the grains; the phase
+field is paid for where the boundary itself is the result.
+
+## 9. Computational cost
+
+**Table 13.** Wall times on the compute host (one process, four threads, float64).
 
 | Case | Section | Unknowns | Steps | Wall time |
 |---|---|---|---|---|
@@ -708,10 +868,12 @@ All cases are desktop runs. The cost that decides the use of the phase-field cla
 in this table: a twin boundary resolved with six elements per half-width, as a result on
 the boundary requires, multiplies the elements of the plate by nine in two dimensions
 (Part VII, section 4.5); the global-local pipeline of Part VII, section 6, is the answer
-developed for that. The refinement of the mesh during a run (Part VII, section 8) does
-not yet take the block solve of the twin field.
+developed for that, and the refinement of the mesh during a run where the order
+parameter varies (Part VII, section 8.9) the one that needs no region chosen before the
+run: on the lamella plate with damage it reproduces the plate with every element divided
+at 47 % of its elements and a third of its time.
 
-## 9. Limits and what was not obtained
+## 10. Limits and what was not obtained
 
 **Limits of the models as built.**
 
@@ -720,8 +882,14 @@ not yet take the block solve of the twin field.
   after exhaustion. The 0-D network route refuses a material with twin systems.
 - Twin phase field: small strain, although the twinning shear is 0.13 and
   (liu 2018 integrated) uses finite strain; one isotropic stiffness for parent and twin;
-  one order parameter, so variants do not compete; one crystal orientation per deck, so a
-  polycrystal with a resolved twin cannot be stated yet.
+  one order parameter, so variants do not compete. The lattice may differ from element to
+  element (PINNACLE Phase 62; three grains in Part VII, section 5.5), but the order
+  parameter is one field over the mesh: a twin that reaches a grain boundary continues
+  into the neighbor as the twin of that lattice, without the resistance a boundary has.
+- Twin phase field: no resistance to the motion of a boundary that exists. The stress
+  while a twin grows is set by the mobility and the loading rate, not by a critical
+  resolved shear stress (section 8); a stress-strain curve of this class is not that of
+  a crystal until such a resistance, or a calibrated mobility, is part of the model.
 - Slip beside the twin: small strain, with a slip of 0.29 at the blocked end; the mixture
   rule in the diffuse boundary is the implementation's; plane strain only in two
   dimensions.
@@ -739,12 +907,13 @@ not yet take the block solve of the twin field.
   reorientation of the twinned volume.
 - A twin with a tip (case A4 as posed) and the anisotropic boundary energy (second half
   of case A1).
-- The comparison of the two classes on one crystal with wall time (case A12), which the
-  literature search did not find and which this study can produce once A5 is run.
-- The network routes of the twin field (PINNACLE Phase 53) and the finite-strain form
-  $F = F^e F^{tw}(\eta) F^p$.
+- The comparison of the two classes on the crystal of the micropillar tests (case A12 as
+  posed, on case A5). Section 8 makes it on the crystal and the load of case A4.
+- The network routes of the coupled solve of displacement and order parameter (PINNACLE
+  Phase 53; the boundary under shear and the lamella plate on a network route) and the
+  finite-strain form $F = F^e F^{tw}(\eta) F^p$.
 
-## 10. References
+## 11. References
 
 - (allen 1979 antiphase) S. Allen, J. Cahn, "A microscopic theory for antiphase boundary motion and its application to antiphase domain coarsening", Acta Metallurgica 27 (1979) 1085-1095. doi:10.1016/0001-6160(79)90196-2
 - (clayton 2011 twinning) J. D. Clayton et al., "A phase field model of deformation twinning: Nonlinear theory and numerical simulations", Physica D: Nonlinear Phenomena (2011). doi:10.1016/j.physd.2010.12.012
