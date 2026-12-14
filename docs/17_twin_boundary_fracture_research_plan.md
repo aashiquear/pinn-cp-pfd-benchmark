@@ -566,8 +566,8 @@ The questions as they were asked:
     report of Study B, section 8.8), the check item 18 asked for. With threshold 0.05
     and three rings the refined run ends on the stress-strain curve of the h80 plate
     (largest nominal stress 537.4 against 537.5 MPa; coarse h40 547.7 MPa) and takes
-    its inclined crack path; the first d = 0.8 comes at 16.88 % against 17.11 % (coarse)
-    and 17.50 % (h80), so the fracture strain is still moved the wrong way, by a third
+    its inclined crack path; the first d = 0.8 comes at 16.88 % against 17.11 % (coarse),
+    17.50 % (h80) and 17.66 % (every h40 element divided), so the fracture strain is still moved the wrong way, by a third
     of the shift found from h20 (0.23 against 0.70 % strain), in step with the stress
     difference between the two resolutions (9.9 against 24.7 MPa at 10 % strain). The
     series effect of item 18 remains as long as the bulk stress of the starting mesh

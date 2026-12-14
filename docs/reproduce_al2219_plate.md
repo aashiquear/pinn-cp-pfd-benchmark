@@ -211,8 +211,8 @@ python scripts/pfd_dynamic_refinement.py $D compare figure
 ```
 
 Wall times on the compute host (Torch CPU, two threads per run, the runs side by side):
-coarse 39 min, the refined run 73 min, the control 113 min; the plate with every element divided was not finished after 4.5 h
-(it has no stop at d = 0.95 and cuts its steps after the plate has separated). It
+coarse 39 min, the refined run 73 min, the control 113 min, the plate with every element divided 6.4 h (it has no stop at
+d = 0.95 and cuts its steps after the plate has separated). It
 writes `figures/pfd/dynamic_h40.png` and `figures/pfd/dynamic_h40.gif`.
 
 The same plate with J2 plasticity (`docs/25` §6), with the J2 fit of Part II

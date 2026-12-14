@@ -364,7 +364,7 @@ run, float64, the four runs side by side; PINNACLE source of 3674a15
 | coarse (h40) | 860 | 0 | | 17.11 % | 547.7 MPa at 15.47 % | 17.27 % (step 221) | 2,320 s |
 | dynamic, 0.05, three rings | 5,100 | 500 (58 %) | 3.05 % | 16.88 % | 537.4 MPa at 15.31 % | 17.03 % (step 218) | 4,386 s |
 | static (that mesh from the start) | 5,100 | 500 (58 %) | from the start | 16.95 % | 536.0 MPa at 15.31 % | 17.11 % (step 219) | 6,803 s |
-| uniform (0.83 µm everywhere) | 7,740 | 860 (100 %) | from the start | not finished at this revision: past the separation of the plate it cuts its steps (load factor 0.987 after 4.5 h); its history is written when it ends | | | |
+| uniform (0.83 µm everywhere) | 7,740 | 860 (100 %) | from the start | 17.66 % | 533.5 MPa at 15.94 % | 17.81 % (step 228) | 22,973 s |
 | reference, h80 | 3,232 | | | 17.50 % | 537.5 MPa at 15.70 % | 17.58 % (step 225) | 6,461 s |
 
 Refinements of the run `dynamic` (after step: nominal strain, h40 elements divided so
@@ -379,6 +379,7 @@ far, elements of the mesh): 38: 3.05 %, 41, 1,316 · 62: 4.92 %, 130, 2,224 · 8
 | coarse (h40) | 460.1 | 520.4 | 544.7 | 547.3 | 546.5 |
 | dynamic | 457.6 | 514.3 | 534.8 | 537.2 | 535.5 |
 | static | 452.9 | 510.6 | 533.5 | 535.8 | 534.3 |
+| uniform | 449.8 | 506.6 | 529.6 | 532.4 | 533.1 |
 | reference, h80 | 452.8 | 510.5 | 533.9 | 536.6 | 536.9 |
 
 **Table 10.** Damage in the box 35 < x < 65, 10 < y < 40 µm against the h80 plate,
@@ -391,6 +392,7 @@ d = 0.8 (as in Table 5).
 | coarse (h40) | 1.6 | 1.9 | 2.1 | 2.5 | 2.7 | 3.3 | 4.4 | 1.150 | 21.7 % |
 | dynamic | 1.7 | 2.1 | 2.7 | 2.5 | 2.7 | 3.4 | 5.4 | 1.185 | 21.6 % |
 | static | 2.0 | 1.9 | 1.8 | 1.9 | 2.1 | 2.6 | 3.9 | 1.185 | 21.6 % |
+| uniform | 1.0 | 1.2 | 1.5 | 1.8 | 2.0 | 2.3 | 2.7 | 1.157 | 23.0 % |
 | reference, h80 | | | | | | | | 1.153 | 22.1 % |
 
 ![Plate from h40](../figures/pfd/dynamic_h40.png)
@@ -398,38 +400,49 @@ d = 0.8 (as in Table 5).
 **Figure 3.** As Figure 1, from mesh h40: damage with the mesh at 16.56 % strain, at the
 last strain all runs share (16.88 %) and at the end of each run; below, nominal stress
 against nominal strain, largest nodal damage with the element count, difference of the
-damage in the box from the h80 plate, strain of the strip over the nominal strain.
+damage in the box from the plate with every element divided, strain of the strip over
+the nominal strain.
 Animation of the refined run: `figures/pfd/dynamic_h40.gif`.
 
-1. **The stress of the plate becomes that of the fine plate.** The refined run leaves
+1. **The stress of the plate becomes that of the fine plates.** The refined run leaves
    the coarse curve as its zone grows and ends on the curve of h80: largest nominal
-   stress 537.4 MPa against 537.5 MPa (coarse plate 547.7 MPa, +1.9 %); 534.8 against
-   533.9 MPa at 14 % strain. The control, which has the fine zone from the first step,
+   stress 537.4 MPa against 537.5 MPa on h80 and 533.5 MPa with every element divided
+   (coarse plate 547.7 MPa, +1.9 % and +2.7 %); 534.8 against 533.9 and 529.6 MPa at
+   14 % strain. The control, which has the fine zone from the first step,
    lies within 0.4 MPa of h80 up to 14 % strain. From h20 the refined runs stayed near
    the coarse curve (Table 3).
-2. **The crack takes the inclined path of the fine plate** (Figure 3, last row): from
-   the hole down and to the right, as on h80. The coarse h40 plate breaks straight below
-   and above the hole, as every run on h20 did.
+2. **The crack takes the inclined path of the fine plates** (Figure 3, last row): from
+   the hole down and to the right, as on h80 and on the plate with every element
+   divided. The coarse h40 plate breaks straight below and above the hole, as every run
+   on h20 did.
 3. **The fracture strain is not improved.** First d = 0.8 at 16.88 % (control 16.95 %),
-   0.23 % strain before the coarse plate and 0.62 % before h80; the coarse plate is
-   0.39 % before h80. From h20 the same scheme (threshold 0.05, 47 % of the elements
+   0.23 % strain before the coarse plate, 0.62 % before h80 and 0.78 % before the plate
+   with every element divided (17.66 %); the coarse plate is 0.39 % and 0.55 % before
+   the two fine plates. The two fine plates differ by 0.16 % strain. From h20 the same scheme (threshold 0.05, 47 % of the elements
    divided) moved the fracture strain by 0.70 % in that direction (Table 1), so the
    shift has fallen to a third with the starting mesh, and it has kept its sign.
 4. **The cause is the one of §5, at a third of its size.** The strip with the hole
    takes 1.185 times the nominal strain at 10 % strain in the two refined plates and
    1.150 and 1.153 in the plates of one resolution (Table 10); the stress difference
    that drives it, coarse plate less h80, is 9.9 MPa at 10 % strain where it was
-   24.7 MPa from h20. Measured by the strain of its own strip the plate reaches d = 0.8
-   at 21.6 to 21.7 % in the three runs built on h40 and at 22.1 % on h80.
+   24.7 MPa from h20. The plate with every element divided has the ratio of the plates
+   of one resolution (1.157). Measured by the strain of its own strip the plate reaches
+   d = 0.8 at 21.6 to 21.7 % in the three runs built on h40, at 22.1 % on h80 and at
+   23.0 % with every element divided: the refined zone fails at a somewhat lower local
+   strain than the fine plates too, so the series effect is not the whole difference.
 5. **The damage in the box is as close to h80 as that of the coarse plate**, 2 to 3 %
-   up to 15 % strain in all three runs; on h20 the refined runs were farther from the
+   up to 15 % strain in all three runs (the plate with every element divided: 1 to
+   2 %); on h20 the refined runs were farther from the
    fine plate than the coarse run from the first refinement on (Table 4).
 6. **Carrying the state costs one load step**: the run that refines on the way reaches
    d = 0.8 one step (0.08 % strain) before the control.
 
 Cost: the refined run takes 1.9 times the coarse h40 plate and 0.68 of the h80 plate
 (4,386 s against 2,320 s and 6,461 s), with 58 % of the h40 elements divided and 1.6
-times the elements of h80; the control takes 6,803 s. The runs shared the host, so the
+times the elements of h80; the control takes 6,803 s. The plate with every element
+divided took 22,973 s, more than half of it after its first node had reached d = 0.8:
+that run has no stop at d = 0.95 and cut its steps down to a load factor increment of
+1e-5 before it ended. The runs shared the host, so the
 times are not those of a machine with one run.
 
 Reading. With a starting mesh whose bulk stress is within 2 % of the fine plate, the

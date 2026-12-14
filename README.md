@@ -194,7 +194,7 @@ magnesium cases are assumed.
   (2.5 µm, stress 1.9 % above h80 instead of 4.8 %) the refined run ends on
   the stress-strain curve of h80 and takes its inclined crack path, and the
   early failure falls from 0.70 to 0.23 % strain (16.88 % against 17.11 %
-  coarse and 17.50 % on h80). A local scheme
+  coarse, 17.50 % on h80 and 17.66 % with every h40 element divided). A local scheme
   needs a starting mesh whose response away from the failing zone is
   converged.
 - **The same scheme on the twin field** (cases C1c, C1d): the lamella plate

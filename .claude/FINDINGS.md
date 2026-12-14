@@ -2217,7 +2217,8 @@ Author asked for a full recheck. No campaign run; two checks on existing data.
   three rings, 500 of 860 elements divided by 10.2 % strain. The refined run ends on the
   stress-strain curve of h80 (largest nominal stress 537.4 against 537.5 MPa; coarse h40
   547.7 MPa) and takes its inclined crack path; first d = 0.8 at 16.88 % (control
-  16.95 %) against 17.11 % coarse and 17.50 % on h80. The early failure of the refined
+  16.95 %) against 17.11 % coarse, 17.50 % on h80 and 17.66 % with every element divided
+  (0.83 um, 533.5 MPa, same inclined path, 22,973 s). The early failure of the refined
   plate is a third of that from h20 (0.23 against 0.70 % strain), in step with the stress
   difference between the resolutions (9.9 against 24.7 MPa at 10 % strain). The series
   effect of `docs/25` §5 stays as long as the two resolutions differ in bulk stress.

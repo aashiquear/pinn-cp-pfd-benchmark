@@ -1239,13 +1239,14 @@ Tier 2.
 | coarse, h40 | 860 | 17.11 % | 547.7 MPa at 15.47 % | 520.4 MPa | 1.150 | 2.1 % / 2.7 % | 2,320 s |
 | refined on the way, 500 of 860 elements divided | 5,100 | 16.88 % | 537.4 MPa at 15.31 % | 514.3 MPa | 1.185 | 2.7 % / 2.7 % | 4,386 s |
 | control: that mesh from the first step | 5,100 | 16.95 % | 536.0 MPa at 15.31 % | 510.6 MPa | 1.185 | 1.8 % / 2.1 % | 6,803 s |
-| all elements divided (0.83 µm) | 7,740 | run not finished at this revision | | | | | |
+| all elements divided (0.83 µm) | 7,740 | 17.66 % | 533.5 MPa at 15.94 % | 506.6 MPa | 1.157 | 1.5 % / 2.0 % | 22,973 s |
 | reference, h80 | 3,232 | 17.50 % | 537.5 MPa at 15.70 % | 510.5 MPa | 1.153 | | 6,461 s |
 
 ![Plate from h40](../../figures/pfd/dynamic_h40.png)
 
 **Figure 13.** The Al 2219 plate refined during the run from the h40 mesh, as Figure 11;
-the damage difference is taken against the h80 plate. The animation of the refined run
+the damage difference in the lower row is taken against the plate with all elements
+divided. The animation of the refined run
 is `figures/pfd/dynamic_h40.gif`.
 
 The mesh is refined five times between 3.0 % and 10.2 % strain (41, 130, 206, 305 and
@@ -1253,28 +1254,32 @@ The mesh is refined five times between 3.0 % and 10.2 % strain (41, 130, 206, 30
 
 1. **The stress of the plate becomes that of the fine plate.** The refined run leaves
    the coarse curve as its zone grows and ends on the curve of the h80 plate, with a
-   largest nominal stress of 537.4 MPa against 537.5 MPa; the coarse plate is 1.9 %
-   above. The control lies within 0.4 MPa of the h80 plate up to 14 % strain. From the
+   largest nominal stress of 537.4 MPa against 537.5 MPa; the plate with all elements
+   divided gives 533.5 MPa and the coarse plate 547.7 MPa. The control lies within
+   0.4 MPa of the h80 plate up to 14 % strain. From the
    h20 mesh the refined runs stayed near the coarse curve (Table 18).
-2. **The crack takes the inclined path of the fine plate**, from the hole down and
+2. **The crack takes the inclined path of the two fine plates**, from the hole down and
    toward the right, where the coarse h40 plate breaks straight below and above the
    hole as every run on the h20 mesh did (Figure 13, third row).
 3. **The fracture strain is not improved.** The refined run reaches $d = 0.8$ at
-   16.88 %, 0.23 % strain before the coarse plate and 0.62 % before the h80 plate. From
+   16.88 %, 0.23 % strain before the coarse plate, 0.62 % before the h80 plate and
+   0.78 % before the plate with all elements divided, which differ by 0.16 %. From
    the h20 mesh the same threshold moved it by 0.70 % strain in that direction, so the
    shift has fallen to a third, in step with the stress difference between the two
    resolutions (9.9 against 24.7 MPa), and it has kept its sign.
 4. **The cause is that of section 8.6.** The strip with the hole takes 1.185 times the
    nominal strain in the two plates with a fine zone and 1.150 and 1.153 in the plates
-   of one resolution. Measured by the strain of that strip, the three runs built on the
-   h40 mesh reach $d = 0.8$ at 21.6 to 21.7 % and the h80 plate at 22.1 %.
+   of one resolution, 1.157 with all elements divided. Measured by the strain of that
+   strip, the three runs built on the h40 mesh reach $d = 0.8$ at 21.6 to 21.7 %, the
+   h80 plate at 22.1 % and the plate with all elements divided at 23.0 %, so the series
+   effect accounts for most of the difference and not for all of it.
 5. **The transfer of the state costs one load step**, 0.08 % strain between the run
    refined on the way and the control.
 
 On a starting mesh whose bulk stress is within 2 % of the fine plate, the refinement
 during the run thus recovers the stress-strain curve and the crack path of the fine
-plate at 0.68 of its wall time, and leaves the fracture strain 0.2 % strain further
-from it than the coarse plate has it. The remainder is the series effect: a difference
+plate at 0.68 of the wall time of the h80 plate, and leaves the fracture strain 0.2 %
+strain further from the fine plates than the coarse plate has it. The remainder is the series effect: a difference
 of the bulk stress between the two resolutions, however small, moves elongation into
 the fine zone, and it disappears only on a starting mesh with a converged polycrystal
 response.
@@ -1416,7 +1421,9 @@ on the largest mesh (with $\theta = 0.10$: 505 s for the 200 steps before the la
 refinement, 632 s for the five steps after it). The control, on its final mesh from the
 first step, takes 1.8 times the run that reaches that mesh on the way. From the h40 mesh
 the refined run takes 1.9 times the coarse plate and 0.68 of the reference (4,386 s
-against 2,320 s and 6,461 s) and its control 6,803 s (Table 20). The wall times
+against 2,320 s and 6,461 s), its control 6,803 s and the plate with all elements
+divided 22,973 s, more than half of it after the first node had reached $d = 0.8$
+(Table 20). The wall times
 were taken with up to five runs side by side and are not a measure of single runs.
 
 ## 9. Limits and what was not obtained
@@ -1500,8 +1507,8 @@ four threads, plate runs two threads each).
 | Al 2219 plate, two-way, six passes | 7 | as above | 22,041 s |
 | Al 2219 plate refined during the run, $\theta$ = 0.10 / 0.05 / 0.03 | 8 | 308 elements at the start, 1,088 / 1,676 / 1,876 at the end, 197 to 205 steps | 1,144 s, 1,050 s, 1,445 s |
 | Al 2219 plate, control and all elements divided | 8 | 1,676 and 2,772 elements, 201 and 223 steps | 1,871 s, 12,425 s |
-| Al 2219 plate from the h40 mesh: coarse, refined during the run, control, all elements divided | 8.8 | 860, 5,100, 5,100 and 7,740 elements, 218 to 221 steps | 2,320 s, 4,386 s, 6,803 s; the plate with all elements divided not finished after 4.5 h |
 | J2 plate: coarse, refined during the run (four runs), control, all elements divided | 8.7 | 308, 1,752 to 2,092, 1,752 and 2,772 elements, 212 to 256 steps | 253 s, 941 to 1,303 s, 1,641 s, 2,521 s |
+| Al 2219 plate from the h40 mesh: coarse, refined during the run, control, all elements divided | 8.8 | 860, 5,100, 5,100 and 7,740 elements, 218 to 228 steps | 2,320 s, 4,386 s, 6,803 s, 22,973 s |
 | Lamella plate refined during the run: 1 µm, refined, 1/3 µm everywhere | 8.9 | 2,501 / 10,396 / 21,901 nodes, 24 steps | 39 s, 509 s, 1,558 s |
 | The same with slip | 8.9 | as above | 76 s, 558 s, 1,811 s |
 
