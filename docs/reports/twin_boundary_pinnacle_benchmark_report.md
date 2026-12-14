@@ -1,6 +1,6 @@
 # Deformation twins with PINNACLE: the twin fraction of the constitutive law and a twin phase field with slip (Part VI)
 
-Status 2026-12-13. Verification stage: seven single cases, each against a closed form or
+Status 2026-12-14. Verification stage: seven single cases, each against a closed form or
 against a limit of its own model (tier 2). No case of this part is compared with a
 measurement yet, and no campaign was run; what is open is listed in section 9.
 Plan: `docs/17_twin_boundary_fracture_research_plan.md`. Case documents: `docs/18`,
@@ -65,12 +65,12 @@ with cost was found in the literature search of `docs/17`, which was made on abs
 index summaries, not on full texts.
 
 PINNACLE had neither class at its revision `3aafe4f`. Both were added on the branch
-`feat/twin-boundary-fracture` in the order the author decided on 2026-12-12: the volume
+`feat/twin-boundary-fracture` in order of increasing resolution of the twin: the volume
 fraction first, the phase field second, the coupling of the phase field to slip third.
 This report documents the verification of each piece on the smallest case that has a
 closed form. Magnesium is the material, as the best measured one; the measured cases
-themselves (section 9) need a calibration campaign or data that are not in the repository
-and are left to the author's decision.
+themselves (section 9) need a calibration campaign or data that are not in the
+repository.
 
 The report is organized by model. Section 2 gives the components, the references and the
 revisions. Section 3 treats the volume-fraction law, sections 4 to 6 the twin phase field
@@ -708,7 +708,8 @@ All cases are desktop runs. The cost that decides the use of the phase-field cla
 in this table: a twin boundary resolved with six elements per half-width, as a result on
 the boundary requires, multiplies the elements of the plate by nine in two dimensions
 (Part VII, section 4.5); the global-local pipeline of Part VII, section 6, is the answer
-developed for that.
+developed for that. The refinement of the mesh during a run (Part VII, section 8) does
+not yet take the block solve of the twin field.
 
 ## 9. Limits and what was not obtained
 

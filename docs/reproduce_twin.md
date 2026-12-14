@@ -2,12 +2,15 @@
 
 Commands that rebuild the results of `docs/18_twin_material_point_check.md`,
 `docs/19_twin_boundary_fracture_check.md`, `docs/20_twin_phase_field_check.md`,
-`docs/21_twin_damage_check.md`, `docs/22_twin_submodel_check.md` and
-`docs/24_twin_slip_check.md`, and with them the two reports
+`docs/21_twin_damage_check.md`, `docs/22_twin_submodel_check.md`,
+`docs/24_twin_slip_check.md` and `docs/26_weak_band_width_check.md`, and with them the
+two reports
 `docs/reports/twin_boundary_pinnacle_benchmark_report.md` (Part VI) and
 `docs/reports/twin_fracture_pinnacle_benchmark_report.md` (Part VII). The plate runs of
 `docs/23_global_local_plate_check.md` (Part VII, section 7) are in
-`docs/workflow_global_local_plate.md`.
+`docs/workflow_global_local_plate.md`, those of
+`docs/25_dynamic_refinement_plate_check.md` (Part VII, section 8) in
+`docs/workflow_dynamic_refinement_plate.md` and `docs/reproduce_al2219_plate.md`.
 
 Run from the study root with PINNACLE branch `feat/twin-boundary-fracture` at 44b5a40 or
 later, installed with PyTorch (the A3 decks use the consistent tangent). Earlier
@@ -19,7 +22,7 @@ Units are mm, MPa, s in case A3, µm, MPa in case B1, dimensionless in cases A1 
 µm, MPa, s in cases A4, B7a, B7b and C1a. Solver output is written under `results/twin/`
 and is not shipped; the figures under `figures/twin/` are. The runs are the rows
 `twin-A3-mg`, `twin-B1-mg`, `twin-A2-A4`, `twin-A4-nucleation`, `twin-B7a`, `twin-C1a`,
-`twin-C1b`, `twin-A1`, `twin-B7b` of `docs/run_ledger.md`; rows `twin-verify-804574a` and
+`twin-C1b`, `twin-A1`, `twin-B7b`, `twin-B2-band-width` of `docs/run_ledger.md`; rows `twin-verify-804574a` and
 `twin-rerun-44b5a40` are their reruns on the compute host. Wall times below are those of
 the compute host (one process, four threads); the cloud container, where the first runs
 were made, took 1.4 to 1.8 times as long.
@@ -118,3 +121,18 @@ with and without slip, stress-strain curves),
 `figures/twin/B7b_mg_twin_lamella_slip_damage_evolution.png` (damage where its largest
 value first passes 0.5 and at the end) and `..._evolution.gif` (animation of both runs).
 `--no-run` evaluates existing results.
+
+## 9. Case B2, apparent fracture energy of a weak band (`docs/26`)
+
+    python3 scripts/twin_b2_check.py --one     # the base deck alone, 1 s
+    python3 scripts/twin_b2_check.py           # the series: 48 runs, 94 s in all
+
+Runs copies of `decks/twin/B2_weak_band_width.i` (written to
+`results/twin/B2_weak_band_width/<profile>_w<width/l0>_r<multiplier>_<mesh>/deck.i`), one
+per width, profile, multiplier and mesh; integrates the surface energy of each damage
+profile and compares it with the closed form of the sharp band and with a finite-volume
+solution written in the script. Output: `results/twin/B2_summary.csv`,
+`results/twin/B2_multiplier.csv` (the multiplier to write for a wanted apparent ratio) and
+`figures/twin/B2_weak_band_width.png`. `--no-run` evaluates existing results (the wall
+times of the summary are then empty). NumPy, workstation; row `twin-B2-band-width` of the
+ledger.

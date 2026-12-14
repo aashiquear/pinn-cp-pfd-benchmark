@@ -487,6 +487,32 @@ The questions as they were asked:
     "not obtained" list the cases of §7 and §8 that are open; each of the measured ones is
     a campaign and waits for the author's decision.
 
+17. Case B2 run for a crack at rest (`docs/26`; report of Study B, section 3.5): the
+    apparent fracture energy of a weak band against its width, against a closed form for
+    a sharp band (0.003 %) and a finite-volume solution for the smooth one (0.10 %). The
+    band of cases B1 and B7 (width l0, multiplier 0.25) acts as 0.48 of the bulk value.
+    Tier 2; the tier 3 comparison with (hansendorr 2019 interface) and a propagating
+    crack are open.
+
+18. Route 4, item M5 (added after item 15: a patch has to be placed, and the failure path
+    is not known before the run): the resolution is switched on during the run where an
+    indicator of the coarse run marks it (PINNACLE Phase 60, ADR 0078: conforming 1:3
+    refinement of marked elements, transfer of the state, executioner
+    `dynamic_refinement`). Verified on a J2 plate in PINNACLE (the refined run joins the
+    mesh divided before the run within 0.6 %) and run on the Al 2219 plate (`docs/25`;
+    report of Study B, section 8). On that plate every locally refined run fails earlier
+    than the coarse plate (15.3 to 15.9 % against 16.17 %; all elements divided 17.27 %,
+    h80 17.50 %), because the coarse polycrystal is stiffer than the fine one and the
+    fine zone takes more of the elongation; a control on the final mesh from the first
+    step shows that the change of the mesh during the run adds 0.15 % strain only. On
+    the same plate with J2 plasticity (one material) the mesh of two resolutions is
+    sound (control 15.31 % against 15.23 % with all elements divided, coarse 17.34 %),
+    and the run refined on the way reaches 15.47 % when its zone is kept three rings
+    ahead of the damage (16.09 % with one ring). For Route 4 this means: any local
+    scheme needs a starting mesh whose response away from the failing zone is
+    converged, and a zone that leads the feature it resolves. Open: the scheme on the block solve of the twin field
+    (`pf_fem_transient`), on the h40 plate, with an indicator of the bulk error.
+
 ## 10. Limits of this document
 
 - Reading level as stated in §0; the equations of §3.2 are the common form of the class, not

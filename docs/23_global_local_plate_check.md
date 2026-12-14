@@ -214,6 +214,12 @@ size of one step of the break, which would explain the stall at 3e-2.
   steps that could change this are a patch that spans the plate height, the h40 plate as
   the global run, and a feedback of forces; each is a series of runs or a framework step
   and none was made.
+- Added 2026-12-14 from `docs/25` §5: the h20 polycrystal is also stiffer than the fine
+  one away from the hole (535 against 511 MPa at 10 % strain), and a fine zone in a
+  coarse plate takes a larger share of the elongation. A mesh that is fine around the
+  hole and coarse elsewhere fails 1.65 % strain earlier than the plate that is fine
+  everywhere. A taller patch on the h20 plate would therefore not repair the fracture
+  strain either; the starting mesh has to be converged away from the failing zone.
 
 
 ## 5. Limits known before the runs

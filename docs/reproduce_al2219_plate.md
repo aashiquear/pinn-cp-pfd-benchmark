@@ -168,6 +168,48 @@ The dry run of `docs/23` §3 (any machine with PINNACLE and netCDF4; stand-in me
 written by `scripts/tools/exodus_box_plate.py`, a made-up grain file and a copy of the
 pipeline deck with a short path, as described there) is not part of the study results.
 
+## Resolution switched on during the run (`docs/25`; Part VII report, section 8)
+
+Decks, driver and what to look at: `docs/workflow_dynamic_refinement_plate.md`; result:
+`docs/25_dynamic_refinement_plate_check.md`. PINNACLE branch
+`feat/twin-boundary-fracture` at 3674a15 or later (Phase 60). From the repository root,
+with the mesh h20 of step 9, the Bunge grain file in `results/` and the h80 run of the
+section above as the reference:
+
+```bash
+D=decks/pfd_study/cp/bunge/dynamic_h20.i
+python scripts/pfd_dynamic_refinement.py $D deck
+python scripts/pfd_dynamic_refinement.py $D coarse
+python scripts/pfd_dynamic_refinement.py $D dynamic
+python scripts/pfd_dynamic_refinement.py $D series:0.05
+python scripts/pfd_dynamic_refinement.py $D series:0.03
+python scripts/pfd_dynamic_refinement.py $D uniform
+python scripts/pfd_dynamic_refinement.py $D deck
+python scripts/pfd_dynamic_refinement.py $D static:dynamic_0.05
+python scripts/pfd_dynamic_refinement.py $D compare figure
+```
+
+The run stages can go side by side, except `static:dynamic_0.05`, which needs the
+finished run `dynamic_0.05` and a second `deck` stage after it. Wall times on the compute
+host (Torch CPU, two threads per run, up to five runs side by side): coarse 9 min, the
+three refined runs 18 to 24 min each, the control 31 min, the uniformly divided plate
+3.5 h (of which 76 min in the failed last step). `figure` writes
+`figures/pfd/dynamic_h20.png` and `figures/pfd/dynamic_h20.gif`.
+
+The same plate with J2 plasticity (`docs/25` §6), with the J2 fit of Part II
+(`results/pfd_study/j2_fit/j2_fit.json`) in place:
+
+```bash
+D=decks/pfd_study/j2/dynamic_h20.i
+python scripts/pfd_dynamic_refinement.py $D deck
+python scripts/pfd_dynamic_refinement.py $D coarse
+python scripts/pfd_dynamic_refinement.py $D dynamic
+python scripts/pfd_dynamic_refinement.py $D uniform
+python scripts/pfd_dynamic_refinement.py $D compare figure
+```
+
+It writes `figures/pfd/dynamic_h20_j2.png` and `figures/pfd/dynamic_h20_j2.gif`.
+
 ## Provenance record
 
 | Item | Where |

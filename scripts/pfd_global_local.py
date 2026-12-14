@@ -386,7 +386,12 @@ def history(path: Path, pl: dict) -> dict:
     rows = [r for r in rows if r.get("time") not in (None, "", "nan")]
     strain, t_end = float(pl.get("strain", 0.2)), float(pl.get("t_end", 200.0))
     threshold = float(pl.get("damage_threshold", 0.8))
-    eps = np.array([float(r["time"]) for r in rows]) / t_end * strain
+    # The load factor is the fraction of the path in every mechanics executioner; the
+    # time column is the pseudo-time of the load step in a rate-independent (J2) run.
+    if all(r.get("load_factor") not in (None, "", "nan") for r in rows):
+        eps = np.array([float(r["load_factor"]) for r in rows]) * strain
+    else:
+        eps = np.array([float(r["time"]) for r in rows]) / t_end * strain
     damage = np.array([float(r["max_damage"]) for r in rows])
     order = np.argsort(eps, kind="stable")
     eps, damage = eps[order], damage[order]

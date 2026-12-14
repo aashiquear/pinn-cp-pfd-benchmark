@@ -29,9 +29,12 @@ Limits to state in every report: the lattice of the twinned volume is not reorie
 
 `pfd_fracture` with `Gc_scale_function = <name>`; the `[Functions]` entry `<name>` is the
 multiplier of `Gc` in space (1 away from the interface). Put a sharp step on element
-boundaries, or use a smooth step a few elements wide. The band should be of the order of the
-damage length `l0` wide; the apparent toughness of a thinner band depends on the ratio (case
-B2 of `docs/17`).
+boundaries, or use a smooth step a few elements wide. The multiplier written in the deck is
+the apparent fracture energy of the boundary only for a band several damage lengths `l0`
+wide: a crack along a band of width `l0` with the multiplier 0.25 pays 0.39 (sharp) or 0.48
+(smooth) of the bulk value, and a mesh of `h = l0/2` adds 4 to 12 %. The table of
+`docs/26_weak_band_width_check.md` §3 gives the multiplier to write for a wanted apparent
+ratio (case B2).
 
 ## 3. A prescribed twin lamella and its boundaries (PINNACLE Phase 51)
 

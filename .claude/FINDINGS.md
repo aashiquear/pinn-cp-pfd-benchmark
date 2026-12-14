@@ -2041,3 +2041,90 @@ Author asked for a full recheck. No campaign run; two checks on existing data.
   the pipeline deck, comparison at every common snapshot, `compare_strains` and
   `figure_strain`, figure with initiation, last shared strain, end of each run and the
   stress-strain curves (reaction over the gross section).
+
+## Twin studies: resolution switched on during the run (PINNACLE Phase 60), band width (case B2), revised reports (2026-12-14, local session)
+
+- **Author, 2026-12-13 (second message of the local session):** the reports do not name
+  the author's decisions; they follow the format of a journal article. The pre-placed
+  global-local decomposition needs the failure path in advance; wanted instead is a
+  dynamic multiscale scheme in which the high resolution starts where an indicator of
+  the low-resolution run marks it. Push of both repositories at 44b5a40 / 0f7a5ec was
+  asked for and made; later commits are local until the author decides.
+- **PINNACLE `feat/twin-boundary-fracture` at 3674a15 (Phase 60, ADR 0078; local, not
+  pushed).** `mesh/refinement.py`: conforming 1:3 division of marked quadrilaterals and
+  layered hexahedra by node-marked templates (no hanging nodes), `transfer_between`
+  (nodal fields by interpolation, quadrature-point state by injection inside the element
+  of the starting mesh). `[Mesh] refine_boxes`, `refine_levels`, `refine_layer_axis`,
+  `refine_marks_file`. Executioner `dynamic_refinement` owns a `staggered` run: indicator
+  after every accepted step (measures `excess`, `variation`, `value`), refinement of the
+  starting mesh by the set of all elements marked so far, carried checkpoint, restart at
+  the step reached. **Refused:** `dirichlet value_functions`, `field_series_recorder`,
+  `[Mesh] refine_marks_file` in the deck, `pf_fem_transient` as the owned run (its
+  kernels keep quadrature-point state outside the checkpoint). Whole suite at that tree:
+  4,879 passed, 46 skipped, 0 failed (row `pinnacle-tests-3674a15`).
+- **Al 2219 plate with the scheme (`docs/25`), measured on the compute host.** First node
+  at d = 0.8: coarse h20 16.17 %; refined during the run 15.94 % (threshold 0.10, 24 % of
+  the h20 elements divided), 15.47 % (0.05, 47 %), 15.31 % (0.03, 55 %); all elements
+  divided (1.67 µm) 17.27 %; h80 17.50 %. **Every locally refined run fails earlier than
+  the coarse plate.** Control (the last mesh of the 0.05 run from the first step, own
+  orientation sampling): 15.62 %. So 1.65 % strain of the shift belongs to the mesh of
+  two resolutions and 0.15 % to the change of the mesh during the run.
+- **Why (supported by the strip-strain diagnostic and the control, not by a further
+  separation):** the coarse polycrystal is stiffer than the fine one over the whole plate
+  (535 against 513 MPa at 10 % strain), the plate is loaded in series, the hardening is
+  low (tangent about 700 MPa), so a fine zone takes a larger share of the elongation:
+  the strip 35 < x < 65 µm strains 1.23 to 1.24 times the plate in the control, 1.15 to
+  1.18 in the plates of one resolution. Measured by the strain of that strip every run
+  on h20 reaches d = 0.8 at 20.6 to 21.6 %. **The same argument applies to the patch of
+  `docs/23`.** The crack path stays straight below the hole in every refined run; the
+  uniformly divided plate also breaks nearly straight, so the inclined band is a feature
+  of h80 only.
+- **Rule read from it:** a local scheme (patch, locally fine mesh, refinement during the
+  run) needs a starting mesh whose response away from the failing zone is converged. On
+  this polycrystal h20 is not. Candidates, none run: h40 as the starting mesh; an
+  indicator that also marks the bulk (it would mark every grain boundary).
+- **Trap:** past separation the mechanics solve on a refined crystal-plasticity mesh
+  takes more than 30 min per failed attempt (ten inner cutbacks per cutback of the
+  coupled step). The refined runs end at `[DynamicRefinement] stop_damage = 0.95`.
+  **Trap:** a `dynamic_refinement` run writes its field series when it ends; a stopped
+  run has only the history of its last segment and its checkpoints. The three first
+  attempts were stopped for this reason (row `dyn-plate-first-attempts`).
+- **Trap:** the mean in the measure `excess` is over the nodes of the mesh of the time
+  and drifts toward the refined zone as it grows.
+- **Trap:** `nohup … &` over ssh without `< /dev/null` keeps the ssh session open until
+  the run ends.
+- **Driver `scripts/pfd_dynamic_refinement.py`:** stages `deck`, `coarse`, `dynamic`,
+  `uniform`, `series:<t>`, `static:<run>`, `compare`, `figure`; `compare` reads finished
+  runs only (`run_wall.txt`); the figure and the animation are named after the folder of
+  `out_root`, so two pipeline decks need two folder names.
+- **Case B2 (`docs/26`), measured on the workstation:** a crack at rest in a weak band.
+  Apparent fracture energy over the bulk value: closed form r (1 + r tanh a) / (r + tanh a)
+  with a = w / (2 l0) for a sharp band, reproduced to 0.003 %; smooth bands against a
+  finite-volume solution to 0.10 %. The band of B1 and B7 (smooth, width l0, multiplier
+  0.25) acts as 0.48 of the bulk value (0.50 on the plate mesh), not 0.25. Multiplier to
+  write for an apparent 0.25 at that width: 0.061 (smooth), 0.142 (sharp). A propagation
+  run is open.
+- **Host copy of PINNACLE for these runs:** `~/projects/pinnacle_twin60` (`src/`,
+  `schemas/`; the Phase 60 tree before the two last edits of 3674a15, which change no
+  number). Wrappers `run_dyn.sh` and `run_dyn_j2.sh` in the study root on the host.
+- **The same plate with J2 plasticity (`docs/25` §6), measured on the compute host:**
+  coarse 17.34 % (as Part II), all elements divided 15.23 %; the fine J2 plate fails
+  EARLIER than the coarse one, the polycrystal later. Stress at 10 % strain 537.1 against
+  533.7 MPa: no bulk mesh dependence. Control (last mesh of the 0.01 run from the first
+  step): 15.31 %, so with one material a mesh of two resolutions is sound, which is the
+  contrast the reading of the polycrystal result predicts. Refined on the way with one
+  ring: 16.64 / 16.33 / 16.09 % (thresholds 0.05 / 0.02 / 0.01); with three rings at
+  0.01: 15.47 %. **Rule:** the indicator read from the coarse solution is late (excess
+  0.05 at 12.3 % strain on h20, at 9.5 % on the fine mesh, which peaks at 12.1 %); the
+  zone has to lead the damage, by a low threshold and by rings.
+- **Trap:** the `time` column of the step history is a pseudo-time in a rate-independent
+  (J2) run; `pfd_global_local.history` now takes the strain from `load_factor`. Before
+  the change the J2 comparison read every strain as 0.10 %.
+- **Driver:** a `series` entry `<t>L<n>` runs threshold `<t>` with `<n>` rings;
+  `[DynamicRefinement] animation_run` names the run of the animation.
+- **Not built, proposed as the next PINNACLE phase:** `dynamic_refinement` over
+  `pf_fem_transient` (the twin field with damage and slip). It needs the kernel state
+  at the quadrature points (damage history, slip state) in the checkpoint, a way for an
+  observer to end the block run with a checkpoint, and the remap of that checkpoint.
+- **Candidates on the plate, none run:** h40 as the starting mesh of the polycrystal
+  plate (with rings); an indicator on the plastic work instead of the damage.
