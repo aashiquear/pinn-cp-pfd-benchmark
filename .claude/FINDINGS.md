@@ -2245,3 +2245,107 @@ Author asked for a full recheck. No campaign run; two checks on existing data.
 - **PINNACLE local commits after the push of ca58d58:** 86f99a2, b2c01bf (Phase 61),
   ab1213d (Phase 62), 76984c2 (Phase 63), c67dc80 (text of `order`). Not pushed.
 
+
+## Twin studies: fine mesh taken back, a threshold of boundary motion, second-order elements, first validation case (2026-12-14, local session, last)
+
+- **Author, 2026-12-14 (after the review of the figures and animations of the push of
+  abcecb2 / c67dc80):** the figures are accepted. Wanted next: the dynamic scheme takes
+  the fine mesh back where the marker no longer asks for it; the current development
+  stays documented; go-ahead for the runs against measured data and published
+  simulations of the plan; order: second-order elements first, then most of the
+  validation runs, cohesive elements last; the whole PINNACLE test suite only after a
+  report has been agreed. Question: what resists the motion of a twin boundary in the
+  phase-field twin, and is its absence a defect of the implementation or of the
+  available model; if a model exists in the literature, validation for it enters the
+  plan ("a crucial element in the twin boundary fracture predictive model").
+- **Answer on the resistance (`docs/33`, `docs/17` item 27).** A property of the model
+  class: the Allen-Cahn law is the gradient flow with a viscous dissipation, any stress
+  moves a boundary. The model with a threshold is the rate-independent part of the
+  dissipation, f_c |dη/dt| ((tuma 2018 rateindependent), (rezaeehajidehi 2021
+  micromorphic); neither full text could be obtained: metadata and abstract only).
+- **PINNACLE Phases 64 to 68 (local, not pushed: ff58a52, f8bc34f, 4e002ab, efdf750;
+  Phases 67 and 68 are below).** Phases 64 to 66: Phase 64 (ADR
+  0082): `dynamic_refinement coarsen_threshold`, `coarsen_after`, `coarsen_min_fraction`,
+  `coarsen_hold_field`. Phase 65 (ADR 0083): kernel `ac_dissipation_threshold`
+  (`threshold`, `rate_scale`, `mobility`). Phase 66 (ADR 0084): `[Mesh] second_order =
+  true` (Line3, Quad9, Hex27, three Gauss points per direction), executioners that have
+  not been checked refuse such a mesh. The contractions of the block assembly are taken
+  in two steps: block runs are about four times faster with the same results.
+- **Cases A2b and A12b (`docs/33`).** The strip with f_c = 0.001: stops at 0.37642
+  (closed form 0.37631), way back 0.14731 (0.14739), no motion inside the band; cycle
+  stress ±0.01166 (closed form 0.011667). Mg lamella with f_c = 16 MPa × γ_tw: thickens
+  at 32.5 MPa (16 MPa / 0.499 = 32.1; class V 36.2; without threshold 2.4 to 5.7).
+- **Traps of the threshold kernel.** (1) `rate_scale` times the length of the run should
+  be 0.001 to 0.01: larger creeps below the threshold, smaller costs Newton iterations
+  and lets a coarse mesh pin the boundary. (2) The boundary profile changes shape
+  between moving and standing (the threshold acts pointwise): the mean of η is not the
+  twin thickness; measure the integral of h(η) or the place of η = 1/2. (3) On a
+  boundary of 1.5 elements per half-width the first step needs `line_search =
+  backtracking`.
+- **Second-order elements: what they cost.** Same nodes: about 5 times the time of
+  linear cells on the block route. Same cells: `twin_boundary_damage_2d.i` 1,027 s
+  against 96 s. Linear elements are exact at the nodes for a quadratic field on a
+  uniform mesh, so a residual test cannot tell the two apart; the parasitic shear strain
+  of a bent linear element can.
+- **Case A7, mapping of the source's input (data set on the workstation, not in the
+  repository).** Orientations are Rodrigues vectors, crystal to sample (the c axes lie
+  across the loading direction x with that sense: mean |c·x| = 0.147; 0.50 with the
+  inverse). The twin systems of the source and of PINNACLE `hcp` agree one by one (a1
+  along x in both). The source's <c+a> family is the second-order pyramidal (6 systems),
+  PINNACLE `pyramidal_ca` the first-order (12). Hardening: for one active system the
+  Kocks-Mecking law equals the source's law with exponent 1 when k1 = 2 h0 / (α0 μ) and
+  k2 = 2 h0 b / (ss − s0). The measured strain to use is `exx_interped_by_dic_r`
+  (elongation scaled to the DIC strains at the stops, as the source's load file ends at
+  −1.86 %; the strain gage reads −2.50 % at the reversal, and the scaled elongation
+  gives an elastic slope near 100 GPa, so the slope is compared with the gage).
+  The cube of the source holds 1,167 grains (5,078 in the orientation list).
+- **Sources not obtainable through the literature tool (no PDF):** (liu 2018
+  integrated), (tuma 2018 rateindependent), (rezaeehajidehi 2021 micromorphic). The
+  author's copies of (liu 2018 integrated), (kawamura 2021 single) and (hu 2026
+  microcrack) are not on the workstation. (liu 2019 precipitates) was read in full by
+  the reading sub-agent: `data/extracted/mg_precipitates_liu2019_tables.csv`.
+- **Trap (wall times of this session):** several runs side by side on the workstation;
+  the rerun of C1c_dynamic took 2,088 s against 509 s before. Wall times of this session
+  are stated per run with that note and not compared with earlier sessions.
+- **Case C1e (`docs/32`).** The way back on the lamella plate: 117 of 886 divided
+  starting elements joined again in the last three steps, result unchanged (peak 219.320
+  against 219.315 MPa). Little is saved because the lamella is there from the start and
+  the fine zone is already the zone of its boundaries. The repeated runs of case C1c
+  reproduce `docs/27` to six digits with f8bc34f.
+- **Piece Q on the plate (`docs/35`).** Nine-node cells of 1 µm: damage 4.3 % from the
+  plate with every element divided (linear 1 µm 35 %, refined during the run 4.2 %),
+  damage on the boundary 0.0616 (reference 0.0652, linear 0.0935). The mesh effect on an
+  inclined twin boundary (item 10) is an effect of the linear element. The largest
+  damage of the second-order run stays at 0.99 (cause not examined).
+- **PINNACLE Phase 67 (4e002ab): a twin that shrinks to nothing.** The local Newton of
+  the implicit slip update had no derivative of the twin gates; a twin below
+  `twin_nucleation_fraction` under a reversed stress stopped the iteration, the update
+  fell to sub-increments and the stencil tangent, and a step of case A7 took more than an
+  hour. Any deck with `twin_detwin_tau_c0` and a load reversal needs 4e002ab or later.
+  `pinnacle run --log-level debug` now prints why a local solve was refused.
+- **PINNACLE Phase 68 (efdf750): `twin_nucleation_lagged`.** With a formation barrier
+  above the growth resistance and load steps that form more than
+  `twin_nucleation_fraction`, set it to true, or the steps that form twins take minutes
+  (softening inside the local solve).
+- **Case A7 (`docs/34`): the comparison fails, cause open.** Source parameters carried
+  over, 512 elements: −136.2 MPa at −1.86 % (measured −94.0), 189.9 MPa at zero strain
+  after the reversal (105.2), twin fraction 0.183 (0.22). One eighth of the
+  microstructure on 4³ and 8³ elements: −124.3 and −118.8 MPa. The formation barrier
+  changes only the first 0.3 % of strain. A twin resistance of 31 MPa gives the yield
+  near the measured place and −146 MPa at the end. Not tested: the hardening law. The
+  input file of the source has hardening moduli of 7, 12 and 10 GPa, exponents 1, 1, 2,
+  a 24 × 24 latent-hardening matrix of ones over 12 slip and 12 twin entries, twin
+  entries with resistances 21 (six) and 16 (six) and hardening modulus 10 MPa. In
+  PINNACLE the twin systems are not hardened by slip. The paper is needed to read how
+  the source uses these.
+- **Trap (`scripts/twin_a7_check.py`):** variants are named by their options
+  (`--voxels`, `--cells`, `--formation-barrier`); the stage `prepare` must be run with
+  the same options as `run`, because it writes the lattice file of that variant.
+- **Survey for cohesive elements (piece C), 2026-12-14.** PINNACLE has no interface
+  element, no node duplication along an internal side set, no vector boundary term in
+  `pf_fem_transient` (vector Neumann is refused there) and no extra-term hook in
+  `fem_quasi_static`. Every variable has a degree of freedom at every node. Side set
+  `gb` of `bicrystal_2d` is two-sided in `Element.FACES` numbering; the `gb` sets of the
+  Voronoi mesh are one-sided with their own face numbering. The scalar
+  `bc interface_flux` (a spring between coincident duplicated nodes) is the nearest
+  existing pattern.

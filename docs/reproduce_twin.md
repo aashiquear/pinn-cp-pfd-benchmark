@@ -222,3 +222,70 @@ size), `results/twin/B2_propagation_wall.json`,
 `figures/twin/B2_weak_band_crack_propagation.png` and `.gif`. `--no-run` evaluates
 existing results; `--only NAME ...` runs the named runs and evaluates all that exist.
 
+## 15. Cases A2b and A12b, a threshold of boundary motion (`docs/33`)
+
+    python3 scripts/twin_threshold_check.py        # A2b: seven held-load runs and the cycle, about 4 min
+    python3 scripts/twin_a12_check.py              # case A12, if its results are not there (about 13 min)
+    python3 scripts/twin_a12b_check.py             # A12b: the lamella plate with the threshold, about 7 min
+
+Needs PINNACLE at f8bc34f or later (Phase 65: kernel `ac_dissipation_threshold`).
+`twin_threshold_check.py` runs `decks/twin/A2b_twin_boundary_threshold_strip.i`, writes
+six variants of it to `results/twin/A2b_*.i` (other `rate_scale`, other top displacement,
+the kernel taken out) and runs them, then runs
+`decks/twin/A2b_twin_boundary_threshold_cycle.i`; two threads. It reads the field series
+of every run (`fields_step*.vtk`) and writes `results/twin/A2b_summary.csv`,
+`results/twin/A2b_cycle.csv`, `results/twin/A2b_wall.json` and
+`figures/twin/A2b_twin_boundary_threshold.png`. `twin_a12b_check.py` runs
+`decks/twin/A12b_mg_twin_lamella_threshold.i` and compares it with the class V run and
+the seeded lamella of case A12: `results/twin/A12b_summary.csv`,
+`figures/twin/A12b_class_p_threshold.png`. Both scripts take `--no-run`.
+
+## 16. Case C1e, the fine mesh taken back during the run (`docs/32`)
+
+    python3 scripts/twin_dynamic_refinement_check.py --source B7a --threads 4    # case C1c, if not there
+    python3 scripts/twin_dynamic_refinement_check.py --source B7a --tag coarsen \
+        --coarsen-threshold 0.03 --coarsen-after 3 --coarsen-min-fraction 0.02 \
+        --coarsen-hold d 0.3 --threads 4
+
+Needs PINNACLE at ff58a52 or later (Phase 64). The second command writes
+`results/twin/C1c_dynamic_coarsen.i` (the refined deck of case C1c with the five
+`coarsen_*` keys), runs it and compares it with the three runs of case C1c, which must be
+in `results/twin/`. Output: `results/twin/C1c_coarsen_summary.csv`,
+`results/twin/C1c_dynamic_coarsen/dynamic_refinement.csv` (one row per mesh with the
+elements divided and joined), `figures/twin/C1c_dynamic_coarsen_refinement.png` and
+`.gif`. About 20 to 25 minutes on four threads of the workstation. `--no-run` evaluates
+existing results.
+
+## 17. Piece Q, the lamella plate on second-order cells (`docs/35`)
+
+    python3 scripts/twin_dynamic_refinement_check.py --source B7a --threads 4    # case C1c, if not there
+    python3 scripts/twin_second_order_check.py --threads 4
+
+Needs PINNACLE at f8bc34f or later (Phase 66). The second command writes
+`results/twin/C1c_second_order.i` (the coarse deck of case C1c with
+`[Mesh] second_order = true`), runs it (about 12 minutes on four threads of the
+workstation) and compares it with the three runs of case C1c at the nodes the meshes
+share. Output: `results/twin/C1c_second_order_summary.csv`,
+`figures/twin/C1c_second_order.png` and `.gif`. `--no-run` evaluates existing results.
+The strip values of `docs/35`, Table 1, are those of the PINNACLE example decks
+`twin_boundary_shear_strip_2d.i` and `twin_boundary_shear_strip_2d_second_order.i` with
+their `divisions` changed.
+
+## 18. Case A7, extruded Mg-4Al in compression and unloading (`docs/34`)
+
+    python3 scripts/twin_a7_check.py                                 # prepare, run, evaluate: 512 elements
+    python3 scripts/twin_a7_check.py --voxels 72 --cells 4           # one eighth of the microstructure, 64 elements
+    python3 scripts/twin_a7_check.py --voxels 72 --cells 8           # the same part on 512 elements
+
+Needs PINNACLE at 4e002ab or later (Phase 67; before it the run stands still at the first
+twins that shrink) and the data set of (yaghoobi 2022 detwinning) in
+`~/projects/deformation-twinning-and-detwinning-in-extruded-mg-4al` (`--dataset PATH`
+for another place; the data set is not in this repository). Set `OMP_NUM_THREADS=2`.
+The stage `prepare` checks the slip and twin systems of the source against the PINNACLE
+tables, writes the lattice of every element (`results/twin/A7/orientations_<tag>.csv`),
+the texture record and the measured curve as used; `run` calls `pinnacle run` on
+`decks/twin/A7_mg4al_compression_unloading.i` (a copy with other divisions for a
+variant); `evaluate` writes `results/twin/A7_summary.csv` (variants
+`A7_summary_<tag>.csv`) and `figures/twin/A7_mg4al_compression_unloading.png`. The first
+command takes about 21 minutes on two threads of the workstation, the second about
+2 minutes.

@@ -16,17 +16,17 @@ simulations and exact solutions:
 - **Part V.** The laser powder bed fusion process chain (heat, melt-pool flow,
   free surface, grains, stress, defects) on NIST AM Bench alloy 718 and a
   published 316L case, and runs on several GPUs.
-- **Parts VI and VII (verification stage, 2026-12-14).** Twin boundaries in
+- **Parts VI and VII (verification stage; first case against a measurement, 2026-12-14).** Twin boundaries in
   hexagonal metals (Part VI) and fracture at twin boundaries (Part VII), on
   magnesium, with a global-local pipeline and a refinement of the mesh during
   the run that are also checked on the Al 2219 plate of Part II. Every case is compared with a closed form, a control or a
-  fine run of the whole body (tier 2); nothing is compared with a measurement
-  yet and no campaign has been run. Plan, literature and the author's
+  fine run of the whole body (tier 2). One case has been compared with a
+  measurement (extruded Mg-4Al, case A7) and does not agree with it yet; no
+  campaign has been run. Plan, literature and the author's
   decisions:
   [`docs/17_twin_boundary_fracture_research_plan.md`](docs/17_twin_boundary_fracture_research_plan.md).
-  Framework branch: PINNACLE `feat/twin-boundary-fracture` at c67dc80
-  (Phases 48, 49, 51, 52, 54 to 63; ADRs 0068 to 0081; c67dc80 corrects the
-  text of `[Variables] order` after the source of 76984c2), not merged.
+  Framework branch: PINNACLE `feat/twin-boundary-fracture` at efdf750
+  (Phases 48, 49, 51, 52, 54 to 68; ADRs 0068 to 0084), not merged.
 
 **Study files live here. The framework lives in
 `/mnt/extended/projects/pinnacle`. Everything Parts I to V needed of it is merged:
@@ -35,7 +35,7 @@ request 29 and one fix of decomposed runs after it), which contains the branches
 (`feat/pinn_benchmark` for Parts I to IV, `feat/multi-gpu-and-am-process` and
 `feat/multi-gpu-and-am-feature-update` for Part V). Every run names the commit
 it was made with; for Parts I to V all of them are ancestors of 4dfa958. Parts VI
-and VII run on the branch `feat/twin-boundary-fracture` (c67dc80), which is not
+and VII run on the branch `feat/twin-boundary-fracture` (efdf750), which is not
 merged. Meshing tooling lives in `/mnt/extended/projects/hexaform`.**
 
 Read `PROJECT_GUIDELINES.md` first: it binds every conversation in this
@@ -89,7 +89,7 @@ reproduction documents give the commands that regenerate the output.
 | `decks/lpbf/in718/` | Part V, alloy 718: single tracks (`k1/`), absorptivity models and the rays (`k1_absorptivity/`), build column (`k2/`), tensile cube (`k3/`), process stress (`k4/`), defects (`defects/`), the process-window and acceptance decks (`window/`), decks not yet run (`window_next/`) |
 | `decks/lpbf/ss316l/` | Part V, 316L track with crystal plasticity |
 | `scripts/` | Deck-driven drivers and figure scripts (`lpbf_*.py` for Part V, `twin_*.py`, `pfd_global_local.py` and `pfd_dynamic_refinement.py` for Parts VI and VII); `scripts/tools/` holds the host chains |
-| `decks/twin/` | Parts VI and VII: one standalone deck per magnesium case (A1 to A4 and A12, A1 on the two network routes, B1, B2 at rest and with a running crack, B7a, B7b, B7c with its grain file, C1a; the decks of cases C1c and C1d are written by `scripts/twin_dynamic_refinement_check.py` from the B7a and B7b decks); the decks of the Al 2219 plate are `decks/pfd_study/cp/bunge/global_local_h20_h80.i` (global-local) and `decks/pfd_study/cp/bunge/dynamic_h20.i`, `decks/pfd_study/cp/bunge/dynamic_h40.i`, `decks/pfd_study/j2/dynamic_h20.i` (refinement during the run) |
+| `decks/twin/` | Parts VI and VII: one standalone deck per magnesium case (A1 to A4 and A12, A1 on the two network routes, B1, B2 at rest and with a running crack, B7a, B7b, B7c with its grain file, C1a; A2b and A12b with the threshold of boundary motion; A7, the Mg-4Al polycrystal, whose lattice file is written from the source's data set by `scripts/twin_a7_check.py`; the decks of cases C1c, C1d, C1e and of the second-order plate are written by `scripts/twin_dynamic_refinement_check.py` and `scripts/twin_second_order_check.py` from the B7a and B7b decks); the decks of the Al 2219 plate are `decks/pfd_study/cp/bunge/global_local_h20_h80.i` (global-local) and `decks/pfd_study/cp/bunge/dynamic_h20.i`, `decks/pfd_study/cp/bunge/dynamic_h40.i`, `decks/pfd_study/j2/dynamic_h20.i` (refinement during the run) |
 | `figures/report/`, `figures/pfd/`, `figures/ni/`, `figures/crystallization/`, `figures/lpbf/`, `figures/twin/` | Figures of the reports |
 | `docs/notes/` | Source notes of the H200 run sets (reported in Part V, not rerun here) |
 | `archive/` | Superseded campaigns, decks, notebooks and report versions; see `archive/README.md` |
@@ -119,6 +119,10 @@ reproduction documents give the commands that regenerate the output.
 | `docs/29_twin_class_v_against_class_p.md` | The twin fraction of the constitutive law against the twin phase field on one crystal and one load, with wall times (case A12) |
 | `docs/30_twin_boundary_network_routes_check.md` | The twin boundary at rest on the PINN and PINN+FEM routes against the closed form (case A1) |
 | `docs/31_weak_band_crack_propagation_check.md` | A crack that runs along the weak band on a pre-cracked strip, with and without the band, on four element sizes (case B2, second part) |
+| `docs/32_dynamic_coarsening_plate_check.md` | The lamella plate refined during the run with the fine mesh taken back where the order parameter has become uniform (case C1e) |
+| `docs/33_twin_boundary_threshold_check.md` | A twin boundary that moves only above a stress: the strip against its closed forms and the magnesium lamella against the constitutive law (cases A2b, A12b) |
+| `docs/34_mg4al_compression_unloading_check.md` | Extruded Mg-4Al in compression and unloading against the measured curve: first run and three diagnostic runs; agreement not reached (case A7) |
+| `docs/35_second_order_elements_check.md` | Second-order elements on the twin field: the strip against its closed form and the lamella plate on nine-node cells (piece Q) |
 | `docs/workflow_dynamic_refinement_plate.md` | How the runs of `docs/25` are made: the scheme, files, steps, the control, what to look at |
 | `data/reference/mg4al_yaghoobi2022_dataset_inventory.md` | Inventory of the Mg-4Al data set of case A7 (held by the author, not in the repository) |
 | `docs/02_backend_envelope.md`, `docs/03_material_point_verification.md` | Backend timing envelope and the material-point verification of the crystal-plasticity law |
@@ -129,11 +133,13 @@ reproduction documents give the commands that regenerate the output.
 
 ## Status (2026-12-14)
 
-### Parts VI and VII: twin boundaries and fracture at twin boundaries (PINNACLE `feat/twin-boundary-fracture` at c67dc80)
+### Parts VI and VII: twin boundaries and fracture at twin boundaries (PINNACLE `feat/twin-boundary-fracture` at efdf750)
 
-Verification stage. Every number below is tier 2 (closed form, control, or a
-fine run of the whole body with the same code); the fracture parameters of the
-magnesium cases are assumed.
+Verification stage, with the first case against a measurement. Every number
+below is tier 2 (closed form, control, or a fine run of the whole body with the
+same code) unless it says otherwise; the fracture parameters of the magnesium
+cases are assumed. The two reports (`docs/reports/`) are at the state of
+c67dc80: the results of `docs/32` to `docs/35` are not in them yet.
 
 - **Twin law at a material point** (case A3): plateau stress, twin fraction,
   return and compression of a magnesium crystal along the c axis agree with the
@@ -151,8 +157,32 @@ magnesium cases are assumed.
   constitutive law and the twin phase field give the same kinematics (each
   within 2.1 % of the lever rule) and stresses that cannot be compared (35 to
   36 MPa against 2 to 6 MPa for a boundary that exists and 795 MPa before one
-  nucleates): the phase field as built has no resistance to the motion of a
+  nucleates): the viscous phase field has no resistance to the motion of a
   boundary.
+- **A twin boundary that moves only above a stress** (cases A2b, A12b;
+  PINNACLE kernel `ac_dissipation_threshold`). The absence of a resistance is
+  a property of the viscous Allen-Cahn law, not of its implementation; the
+  model with a threshold is the rate-independent part of the dissipation. On a
+  strip the boundary stops, returns and stands inside the band as the closed
+  form says (place 0.37642 against 0.37631; cycle stress ±0.01166 against
+  ±0.011667). The magnesium lamella with the threshold of the constitutive
+  law thickens at 32.5 MPa (threshold 32.1 MPa; constitutive law 36.2 MPa;
+  viscous field 2 to 6 MPa).
+- **Second-order elements** (piece Q; `[Mesh] second_order = true`). Nine-node
+  cells of 1 µm give the lamella plate to 4.3 % of the plate with every element
+  divided in damage (linear cells of 1 µm 35 %, refined during the run 4.2 %):
+  the mesh effect on an inclined boundary is an effect of the linear element.
+  With the same nodes they cost about five times the linear cells.
+- **Extruded Mg-4Al in compression and unloading against the measured curve**
+  (case A7, tier 4 comparison, **agreement not reached**). With the parameters
+  of the source carried over and nothing fitted, 512 elements: −136 MPa at
+  −1.86 % strain against −94 MPa measured, 190 against 105 MPa near zero strain
+  after the reversal, twin fraction 0.18 against 0.22. Element size accounts
+  for a part (−119 MPa on a finer mesh of one eighth of the microstructure);
+  the formation barrier of twins and the level of the twin resistance do not.
+  The hardening law differs from the source's and is the open point. The case
+  needed two corrections of the twin law's local solver (PINNACLE Phases 67
+  and 68), without which a run with detwinning did not finish.
 - **Twin with damage.** A lamella that thickens against a fixed face breaks the
   plate there, at 2.6 % strain with a boundary at a quarter of the fracture
   energy and at 3.2 % without. At two elements per boundary half-width part of
@@ -203,22 +233,35 @@ magnesium cases are assumed.
   stress, with 47 % of its elements and a third of its time; no region is
   chosen before the run. A twin that nucleates during the run is refined when
   it forms (PINNACLE Phase 63, shown on a framework example).
+- **The fine mesh taken back** (case C1e; `dynamic_refinement`
+  `coarsen_threshold`). Divided elements whose order parameter has become
+  uniform and that carry no damage are joined again. The result of the lamella
+  plate does not change (peak stress 219.320 against 219.315 MPa); 117 of 886
+  divided elements are joined, late in the run, because the lamella is there
+  from the start. On a strip where the boundary travels, the fine zone follows
+  it (207 against 271 elements at the end, same twin thickness).
 - **Tests.** The whole PINNACLE suite on the workstation at the tree of
   3674a15: 4,879 passed, 46 skipped, none failed (ledger row
   `pinnacle-tests-3674a15`). After Phases 61 to 63 the whole suite was not
   rerun; the framework, phase-field, damage, refinement and nucleation test
   files pass at ab1213d (1,733 passed) and at 76984c2 (1,668 passed; ledger
   row `pinnacle-tests-phases-61-63`).
+- **After Phases 64 to 68** the whole suite was not rerun either (it follows an
+  agreed report, by the author's order); the framework, phase-field, finite
+  element and mesh test files pass at f8bc34f (1,711 passed), the
+  crystal-plasticity and material files at efdf750 (409 passed).
 - **Open** (each a campaign or a framework step that waits for the author): the
-  measured cases of `docs/17` §7 and §8, a polycrystal with nucleated twins
-  and grains side by side (case B7 as posed), a resistance to the motion of a
-  twin boundary, finite strain for the twin field, network routes of the
+  cause of the disagreement of case A7 (hardening law, mesh series); the other
+  measured cases of `docs/17` §7 and §8, most of which wait for papers that
+  are not on the workstation; a polycrystal with nucleated twins
+  and grains side by side (case B7 as posed), the threshold of boundary motion
+  against a published simulation (case A13), finite strain for the twin field, network routes of the
   coupled twin solve, a trained operator as the patch, cohesive interfaces,
   an indicator of the bulk error for the refinement during the run, a crack
   that can choose between a weak band and the bulk (an inclined band).
-- **Corrected in this revision:** PINNACLE has linear elements only
+- **Corrected at abcecb2:** every run up to that revision used linear elements
   (`[Variables] order` is the number of Gauss points; its text said
-  "quadratic" until c67dc80). `docs/26` and Part VII, section 3.5, called the
+  "quadratic" until c67dc80; second-order elements exist since Phase 66). `docs/26` and Part VII, section 3.5, called the
   plate mesh quadratic and gave 0.50 for the band on it; evaluated with the
   linear elements of the runs it is 0.53. The resolved value 0.48 stands.
 

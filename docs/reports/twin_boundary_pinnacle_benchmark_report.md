@@ -9,6 +9,24 @@ Plan: `docs/17_twin_boundary_fracture_research_plan.md`. Case documents: `docs/1
 The companion report on fracture at twin boundaries is
 `twin_fracture_pinnacle_benchmark_report.md` (Part VII).
 
+**Results after this text (PINNACLE `feat/twin-boundary-fracture` at efdf750), not yet
+worked into the sections below.** The sections describe the state of c67dc80. Three
+results obtained since then change statements of this report and are documented in the
+case documents until the report is revised. (i) The twin phase field of sections 4 to 8 has
+no resistance to the motion of a boundary because its evolution law is viscous; with the
+rate-independent part of the dissipation added (kernel `ac_dissipation_threshold`) a
+boundary moves only above a stress, the strip of section 4 follows the closed forms of
+that law, and the lamella of section 8 thickens at 32.5 MPa against 36.2 MPa of the
+constitutive law (`docs/33`, tier 2). (ii) The elements of every run reported here are
+linear; with second-order elements the mesh demand of an inclined boundary falls
+(`docs/35`, tier 2). (iii) The twin law of sections 2 and 3 has been run on a polycrystal
+of extruded Mg-4Al in compression and unloading and compared with the measured curve of
+(yaghoobi 2022 detwinning): with the parameters of that source and no fit the stress is
+−136 MPa at −1.86 % strain against −94 MPa measured and the twin fraction 0.18 against
+0.22, so agreement with a measurement is not reached; element size explains a part of
+the difference and the hardening law, which differs from the source's, is the open point
+(`docs/34`, comparison of tier 4).
+
 ## Abstract
 
 Deformation twinning carries a large part of the plastic strain of hexagonal metals and of

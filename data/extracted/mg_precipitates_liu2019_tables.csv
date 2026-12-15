@@ -1,0 +1,41 @@
+# Source: (liu 2019 precipitates), Acta Mater. 2019, doi:10.1016/j.actamat.2019.07.046.
+# Reading level: full text (24 pages) read on 2026-12-14 by the reading sub-agent of the literature tool; the values below are its report and have not been checked against the PDF by eye.
+# Mg with non-shearable precipitates; crystal plasticity with a twin phase field (DAMASK, finite elements); 2-D single crystal, twin band present at the start, simple shear.
+# Columns: quantity,value,unit,provenance,location,note
+twin_shear,0.129,-,reported_text,Section 2.2,{10-12} tensile twin
+interface_energy_form,Delta_f (1 - phi) phi + kappa grad(phi).grad(phi),-,reported_text,Eq. 2,two-obstacle form (maximum Delta_f / 4 at phi = 0.5); not the fourth-order double well of PINNACLE ac_bulk
+kinetic_law,phi_dot / M = Div(kappa grad phi) + Delta_f (2 phi - 1) - d psi_mech / d phi,-,reported_text,Eq. 3,no threshold of the driving force
+interpolation,3 phi^2 - 2 phi^3,-,reported_text,Eq. 4,twin shear rate = gamma_ct h'(phi) phi_dot
+Delta_f,4.4e8,Pa (unit not printed in the table),reported_table,Table A.1,energy barrier
+kappa_over_Delta_f_l0_squared,1.0,-,reported_table,Table A.1,the same for the three components of kappa
+l0,1.0,dimensionless,reported_table,Table A.1,no length in nm is given; sizes of precipitates are in elements
+M_over_Delta_f,5.0,1/s,reported_table,Table A.1,mobility
+C11,5.93e10,Pa,reported_table,Table A.1,matrix and precipitates
+C33,6.15e10,Pa,reported_table,Table A.1,
+C44,1.64e10,Pa,reported_table,Table A.1,
+C12,2.57e10,Pa,reported_table,Table A.1,
+C13,2.14e10,Pa,reported_table,Table A.1,
+peierls_stress_basal,1.5e7,Pa,reported_table,Table A.1,dislocation-density law of the source (Appendix A); not a critical resolved shear stress
+peierls_stress_prismatic,7.3e7,Pa,reported_table,Table A.1,
+peierls_stress_pyramidal,1.15e8,Pa,reported_table,Table A.1,
+precipitates,elastic only with the stiffness of the matrix; no slip and no twinning inside,-,reported_text,Section 2.3,the rule that keeps the order parameter out of a precipitate is not written in the source
+mesh,512 x 512,elements,reported_text,Section 2.3,2-D single crystal in X and Z; periodic
+twin_band_width,10,elements,reported_text,Section 2.3,present at the start
+bunge_angles,90 -43 -60,deg,reported_text,Section 2.3,twinning direction along the applied shear
+loading,simple shear along X to 11.0 % at 0.001 1/s,-,reported_text,Section 2.3,periodic boundary conditions
+realizations,5,-,reported_text,Section 2.3,random arrangements per case
+threshold_definition,mean flow stress from the first stress peak to 11 % strain; increment = with precipitates minus without,-,reported_text,Section 3.2,
+threshold_without_precipitates,29,MPa,reported_text,Section 3.1 and Fig. 1b,
+peak_stress_two_basal_plates,67,MPa,reported_text,Section 3.1 and Fig. 1b,two plates of aspect ratio 10 beside the band; 38 MPa above the threshold (Discussion)
+increase_after_engulfment_two_basal_plates,6,MPa,reported_text,Section 3.1,
+increment_plates_22.5deg,60,MPa,reported_text,Section 3.2 and Fig. 4b,plates of 4 % and aspect ratio 10; angle between habit plane and twin plane
+increment_plates_90deg,22,MPa,reported_text,Section 3.2 and Fig. 4b,
+threshold_spheres_6_elements_8pct,105,MPa,reported_text,Section 3.3 and Fig. 6b,absolute value; increment 76 MPa derived
+increment_spheres_6_elements_12pct,118,MPa,reported_text,Section 3.3 and Fig. 6b,increment about linear in the volume fraction
+increment_spheres_20_elements_12pct,80,MPa,reported_text,Section 3.3,
+increment_spheres_6_elements_4pct,43,MPa,reported_text,Section 3.4 and Fig. 8b,
+increment_spheres_20_elements_4pct,28,MPa,reported_text,Section 3.4 and Fig. 8b,no dependence on size above 20 elements
+increment_basal_plates_aspect_1,28,MPa,reported_text,Section 3.5 and Fig. 10b,4 %; volume of a sphere of 20 elements
+increment_basal_plates_aspect_16,55,MPa,reported_text,Section 3.5 and Fig. 10b,
+experiment_basal_plates_peak_aged_MgAl,31 to 46,MPa,reported_text,Section 4,values the source cites from experiments (its references 26 and 30); not read here
+curves_and_intermediate_points,,MPa,unavailable,Fig. 1b 4b 6b 8b 10b,not digitized

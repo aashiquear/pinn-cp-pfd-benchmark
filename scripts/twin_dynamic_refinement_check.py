@@ -24,6 +24,11 @@ Usage:
 ``--tag`` names a further refined run (``<case>_dynamic_<tag>``) with other ``--threshold``
 and ``--layers``; the coarse run and the reference are not repeated.
 
+``--coarsen-threshold`` (with ``--coarsen-after``, ``--coarsen-min-fraction`` and
+``--coarsen-hold FIELD VALUE``) adds the way back of PINNACLE Phase 64 (ADR 0082) to the
+refined run: divided elements in which the order parameter no longer varies are joined
+again (case C1e when run on case B7a with ``--tag coarsen``).
+
 Writes results/twin/<case>_summary.csv, results/twin/<case>_wall.json and
 figures/twin/<case>_dynamic_refinement.png and .gif.
 """
@@ -70,7 +75,12 @@ def executioner_block(text: str) -> tuple[int, int]:
 
 
 def derived_deck(
-    source: str, name: str, *, divisions: str | None, dynamic: tuple[float, int] | None
+    source: str,
+    name: str,
+    *,
+    divisions: str | None,
+    dynamic: tuple[float, int] | None,
+    coarsen: tuple[float, int, float, str, float] | None = None,
 ) -> Path:
     """The source deck with another output folder, mesh or executioner (run from results/twin)."""
     text = source_text(source)
@@ -96,7 +106,33 @@ def derived_deck(
             f"  threshold   = {dynamic[0]}\n"
             f"  layers      = {dynamic[1]}\n"
             "  check_every = 1\n"
-            "  [./run]\n" + "\n".join("  " + line for line in inner) + "\n  []\n[]\n"
+            + (
+                ""
+                if coarsen is None
+                else (
+                    "  # the way back: a divided element in whose parts the order parameter has\n"
+                    "  # varied by less than `coarsen_threshold` at `coarsen_after` checks in a\n"
+                    "  # row, outside the rings of every element that varies more"
+                    + (
+                        " and of every\n  # element held by the damage"
+                        if coarsen[3]
+                        else ""
+                    )
+                    + ", becomes one\n  # element again\n"
+                    f"  coarsen_threshold    = {coarsen[0]}\n"
+                    f"  coarsen_after        = {coarsen[1]}\n"
+                    f"  coarsen_min_fraction = {coarsen[2]}\n"
+                    + (
+                        f"  coarsen_hold_field   = {coarsen[3]}\n"
+                        f"  coarsen_hold_value   = {coarsen[4]}\n"
+                        if coarsen[3]
+                        else ""
+                    )
+                )
+            )
+            + "  [./run]\n"
+            + "\n".join("  " + line for line in inner)
+            + "\n  []\n[]\n"
         )
         text = text[:start] + block + text[end:]
     path = ROOT / "results" / "twin" / f"{name}.i"
@@ -290,6 +326,12 @@ def main() -> None:
         "--no-run", action="store_true", help="only evaluate existing results"
     )
     parser.add_argument("--threads", type=int, default=4)
+    parser.add_argument("--coarsen-threshold", type=float, default=None)
+    parser.add_argument("--coarsen-after", type=int, default=3)
+    parser.add_argument("--coarsen-min-fraction", type=float, default=0.05)
+    parser.add_argument(
+        "--coarsen-hold", nargs=2, default=("", "0"), metavar=("FIELD", "VALUE")
+    )
     parser.add_argument("--compare-time", type=float, default=0.7)
     parser.add_argument("--break-damage", type=float, default=0.95)
     args = parser.parse_args()
@@ -306,7 +348,19 @@ def main() -> None:
             args.source, names["coarse"], divisions=None, dynamic=None
         ),
         "dynamic": derived_deck(
-            args.source, dynamic, divisions=None, dynamic=(args.threshold, args.layers)
+            args.source,
+            dynamic,
+            divisions=None,
+            dynamic=(args.threshold, args.layers),
+            coarsen=None
+            if args.coarsen_threshold is None
+            else (
+                args.coarsen_threshold,
+                args.coarsen_after,
+                args.coarsen_min_fraction,
+                args.coarsen_hold[0],
+                float(args.coarsen_hold[1]),
+            ),
         ),
         "reference": derived_deck(
             args.source, names["reference"], divisions="120 180", dynamic=None
@@ -430,6 +484,20 @@ def main() -> None:
     rows.append(
         (
             dynamic,
+            "largest number of divided starting elements",
+            max(part["divided_elements"] for part in parts),
+        )
+    )
+    rows.append(
+        (
+            dynamic,
+            "starting elements joined again over the run",
+            sum(part.get("released_elements", 0.0) for part in parts),
+        )
+    )
+    rows.append(
+        (
+            dynamic,
             "divided fraction of the starting elements at the end",
             parts[-1]["divided_elements"] / 2400.0,
         )
@@ -448,7 +516,12 @@ def main() -> None:
     figures.mkdir(parents=True, exist_ok=True)
     titles = {
         "coarse": "h = 1 um",
-        "dynamic": f"refined during the run\n(threshold {args.threshold:g}, {args.layers} rings)",
+        "dynamic": f"refined during the run\n(threshold {args.threshold:g}, {args.layers} rings"
+        + (
+            ")"
+            if args.coarsen_threshold is None
+            else f";\njoined again below {args.coarsen_threshold:g})"
+        ),
         "reference": "h = 1/3 um everywhere",
     }
     fig = plt.figure(figsize=(16.0, 10.5))

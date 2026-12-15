@@ -584,6 +584,186 @@ The questions as they were asked:
     (deflection against penetration, case B1 as posed), other widths and multipliers,
     tier 3.
 
+Instructions of the author (2026-12-14, after the review of the figures and animations of
+items 19 to 25):
+
+- the refinement during the run should also be taken back: once the lamella has passed
+  a region and nothing asks for the fine mesh there, the elements are joined again
+  (item 26);
+- the held sources are to be used and the model-to-model and measured cases of §7 and §8
+  run, to finish the planned items. Order: quadratic elements in PINNACLE first (piece Q
+  of §6), then the validation runs, then cohesive elements (Route 5, piece C, case B10);
+- the whole test suite of PINNACLE is run once the full report is agreed;
+- the resistance to the motion of a twin boundary, missing in the phase field as built
+  (item 21), is to be checked against the literature and, if a model exists, added with
+  its validation (item 27).
+
+26. Route 4, item M6: the fine mesh taken back during the run (PINNACLE Phase 64,
+    ADR 0082: `dynamic_refinement coarsen_threshold`, `coarsen_after`,
+    `coarsen_min_fraction`, `coarsen_hold_field`). A divided element in whose parts the
+    measure of the indicator has stayed below a second, lower threshold, outside the
+    rings of every element that still needs the mesh and not held by a second field
+    (the damage), becomes one element again; the state returns by the rules of the
+    refinement (shared nodes keep their values, a quadrature point takes the state of
+    the nearest point of the former parts; no average). Verified in PINNACLE on a strip
+    with a twin boundary driven by a held shear, which has a closed form: twin thickness
+    0.45241 with and without coarsening (closed form 0.45263), 16 instead of 24 of the
+    67 starting elements divided at the end. Case C1e (the plate of case C1c with the
+    way back; `docs/32`, tier 2): the result of the plate is unchanged (peak stress
+    219.320 against 219.315 MPa, d = 0.95 at 0.850 s in both runs, damage against the
+    plate with every element divided 4.3 % in L2 in both), and 117 of the 886 divided
+    starting elements are joined again in the last three steps (9,912 elements against
+    10,252; 21,600 with every element divided). The saving is small on this plate because
+    the lamella is there from the start and its boundaries stay: the fine zone of case
+    C1c is already the zone of the two boundaries. The rule pays where a boundary
+    travels (the strip above: 207 against 271 elements at the end). *Open:* a plate in
+    which a twin nucleates and crosses a grain during the run (the deck of case B7c with
+    refinement and coarsening), and the plate with slip (case C1d), where the state inside
+    a joined element is not uniform.
+
+27. The resistance to the motion of a twin boundary (question of the author; literature
+    checked 2026-12-14 with the search index and, where a full text was available,
+    through its reading sub-agent; reading level of each source in `bib/references.bib`).
+
+    *Finding.* The missing resistance is a property of the model class, not a defect of
+    the implementation. The twin phase fields in use evolve the order parameter by a
+    time-dependent Ginzburg-Landau law with a mobility, in which the driving force of
+    an existing boundary is the resolved shear stress times the twin shear and any
+    stress moves the boundary: (liu 2019 precipitates) Eq. 3, the model of (liu 2018
+    integrated); (amirian 2022 evolution) Eq. 11 and 14, with the mobility set from
+    molecular dynamics; (hu 2026 microcrack), as read on 2026-12-13 (mobility and
+    barrier in its Table 1, no threshold in the equations noted). PINNACLE has that
+    law. In these models a stress level of twin growth comes from three sources, none
+    of which is a threshold: the rate (a boundary that has to move at the speed the
+    loading asks for needs a stress in proportion to that speed over the mobility; the
+    2 to 6 MPa of case A12), obstacles ((liu 2019 precipitates): pinning at
+    precipitates gives an increase of the critical resolved shear stress of about
+    38 MPa for basal plates, against 31 to 46 MPa reported there from experiments on
+    peak-aged Mg-Al, `reported_text` read by the sub-agent), and nucleation.
+
+    *A model with a threshold exists.* For displacive transformations the dissipation
+    potential of the order parameter has been given a rate-independent part beside the
+    viscous one, D = f_c |η̇| + η̇²/(2L): the boundary moves only when the driving force
+    exceeds the critical value f_c, forward or backward, which gives a hysteresis of
+    2 f_c in the driving force (tuma 2018 rateindependent, title and metadata only;
+    (rezaeehajidehi 2021 micromorphic), abstract: finite-strain multivariant phase field
+    with rate-independent dissipation, the non-smooth incremental problem solved with
+    an augmented Lagrangian). It was found for martensite; whether the twin model of
+    the same group (rezaeehajidehi 2022 displacive) carries the term could not be read
+    (no full text). No twin paper found states a measured twin-growth stress as the
+    value of such a threshold; the number is available from the constitutive side:
+    the twin growth resistance of 16 MPa of (yaghoobi 2022 detwinning) Table 3, which
+    case A12 uses for class V.
+
+    *Piece T7 (new in §6): a threshold of the driving force on the Allen-Cahn row.* A
+    kernel that adds the rate-independent part of the dissipation, f_c s(η̇), with s
+    the sign of the rate, regularized near zero rate so that the block solve keeps a
+    tangent (the regularization rate is a declared numerical parameter, with a
+    convergence check). For a planar boundary the threshold in terms of the resolved
+    shear stress is τ_c = f_c / γ_tw. Reused by any order parameter with a transformation
+    strain (martensite, precipitates). The augmented-Lagrangian form of the papers is
+    the alternative if the regularized one proves too stiff.
+
+    *Validation added to §7.*
+
+    | id | case | target | tier |
+    |---|---|---|---|
+    | A2b | planar boundary under a held shear with the threshold: the boundary stops at τ = f_c/γ_tw instead of at zero stress; velocity 6 L δ (γ_tw τ − f_c) above it; no motion on reversal until τ = −f_c/γ_tw | closed form | 2 |
+    | A12b | case A12 with the threshold set from the twin growth resistance of class V (16 MPa): plateau stress of class P against class V on the same crystal and load | own comparison | 2 |
+    | A13 | a twin boundary pinned at non-shearable precipitates: increase of the stress of twin growth against volume fraction and size | (liu 2019 precipitates) | 3 |
+
+    *State 2026-12-14.* Piece T7 is built: PINNACLE Phase 65 (ADR 0083), kernel
+    `ac_dissipation_threshold` (smoothed sign with `rate_scale`). Cases A2b and A12b are
+    run (`docs/33`). A2b: the boundary stops with the stress τ_c left (transformed
+    thickness 0.37642 against the closed form 0.37631; way back 0.14731 against
+    0.14739), does not move for a stress inside the band (0.30009 against 0.3, where the
+    viscous law gives 0.33818), and in a load cycle the stress while it moves is
+    ±(τ_c + viscous part) to 0.05 % (loop height 0.023314 against 0.023333). A12b: with
+    f_c = 16 MPa × γ_tw the Mg lamella of case A4 thickens at 32.5 MPa (threshold stress
+    32.1 MPa; class V 36.2 MPa; without the threshold 2.4 to 5.7 MPa), and its twin
+    fraction at equal strain moves to that of class V (0.270 against 0.267). Open: the
+    profile of the boundary changes shape between moving and standing (1.3 % of the
+    distance of a half cycle in case A2b; a fall of the stress of 15 % in the hold of case
+    A12b), which the augmented-Lagrangian form of the cited work may not show; case A13.
+
+    *Set-up of case A13 as read (2026-12-14).* The full text of (liu 2019 precipitates)
+    was read through the reading sub-agent of the literature tool; its values are in
+    `data/extracted/mg_precipitates_liu2019_tables.csv` (not checked against the PDF by
+    eye). The source runs a 2-D single crystal of 512 × 512 elements, periodic, in simple
+    shear to 11 % at 0.001 1/s, with a twin band of 10 elements at the start and
+    precipitates that deform only elastically; the threshold stress is the mean flow
+    stress from the first peak to 11 % (29 MPa without precipitates), and the reported
+    increments are 38 MPa at the peak for two basal plates, 28 to 43 MPa for 4 % of
+    spheres of 20 to 6 elements, about linear in the volume fraction (118 MPa at 12 %),
+    22 to 60 MPa with the angle of plates to the twin plane. What stands between these
+    numbers and a PINNACLE run: (a) lengths are in elements with l0 = 1 (an interface of
+    about three elements), so a part of the reported stress may be an effect of the grid,
+    and no physical length is given; (b) the source uses a two-obstacle potential
+    Δf φ(1 − φ), PINNACLE `ac_bulk` a fourth-order double well: the same energy and width
+    of the boundary can be set, the profile differs; (c) the rule that keeps the order
+    parameter out of a precipitate is not written in the source; in PINNACLE it can be a
+    held value of the order parameter on the nodes of a precipitate (node sets from
+    boxes), which holds for precipitates that follow the element edges; (d) the slip law
+    of the source (dislocation density with a thermally activated velocity) is not in
+    PINNACLE: `crystal_slip` with the resistances of case B7b is the nearest; (e) periodic
+    simple shear. The case is therefore set up as a tier 3 comparison of the increments
+    (two plates; spheres against volume fraction), not of the absolute stress, and is not
+    run yet.
+
+    Cases A5 and A7 for class P (twinning stress of pillars; the Mg-4Al polycrystal)
+    and cases B6 and B7 (damage where a twin is blocked) are run with the threshold:
+    the stress at a blocked twin, which drives the damage of Study B, is the stress
+    the boundary needs to move.
+
+28. Order of work from here (the author's order, with the pieces each step needs):
+    1. item 26 (done) and its case;
+    2. piece Q, quadratic elements, with a patch test, a convergence test and the
+       mesh study of class P the plan asked for (§3.3: whether linear elements are the
+       cause of the mesh effect on an inclined boundary found in item 10);
+    3. piece T7 with cases A2b and A12b;
+    4. the cases with held sources, one case first each: A7 (data set and paper held:
+       Mg-4Al, class V, tier 4), A6 ((kawamura 2021 single) held: CrMnFeCoNi single
+       crystals, class V, tier 4), A4 and A10 against (liu 2018 integrated) (held,
+       tier 3), B7 against (hu 2026 microcrack) (held, tier 3), A13 (full text
+       available);
+    5. the cases whose sources are not held (A5, A8, A9, A11, B3 to B6, B8, B9): the
+       sources are searched and read first; a case is set up only from values that can
+       be tagged, and a case whose source cannot be obtained is reported as such;
+    6. piece C, interface elements with a traction-separation law, and case B10;
+    7. the reports of Parts VI and VII revised to the validation stage, then the whole
+       test suite of PINNACLE.
+
+29. State after the first validation stage (2026-12-14, PINNACLE efdf750, local):
+    - *Item 26, case C1e* (`docs/32`): done; the way back does not change the plate and
+      saves 3 % of its elements there.
+    - *Piece Q* (`docs/35`): done. On cells of 1 µm the nine-node element gives the
+      lamella plate to 4.3 % of the plate with every element divided (linear 35 %,
+      refined during the run 4.2 %): the mesh effect of item 10 is an effect of the
+      linear element. Not finished: the slip example on second-order cells.
+    - *Piece T7* (`docs/33`): done for the strip and the lamella; case A13 not run.
+    - *Case A7, first run and three diagnostic runs* (`docs/34`): the twin law runs the
+      case since PINNACLE Phases 67 (a twin that shrinks to nothing in the local Newton)
+      and 68 (`twin_nucleation_lagged`). With the parameters of the source carried over
+      the model does not reproduce the measurement (−136 against −94 MPa at −1.86 %,
+      twin fraction 0.18 against 0.22). Element size accounts for a part; the formation
+      barrier and the level of the twin resistance do not. Not tested: the hardening law
+      (the source hardens slip and twin systems with a latent-hardening matrix of ones;
+      twin systems are not hardened by slip in PINNACLE) and the pyramidal family.
+      *For the author:* the paper on the workstation; the source's hardening law as an
+      option of `dislocation_density_cp`, or a calibration of the present law; a mesh
+      series on the compute host.
+    - *Cases A6, A4 and A10 against (liu 2018 integrated), B7 against (hu 2026
+      microcrack):* not started. Their papers are not on the workstation and could not be
+      obtained through the literature tool.
+    - *Step 5 (cases without held sources), step 6 (piece C and case B10), step 7 (the
+      reports):* not started. For piece C the framework was surveyed (2026-12-14): there
+      is no interface element, no function that duplicates the nodes of an internal side
+      set, no vector boundary term in `pf_fem_transient` and no extra term in
+      `fem_quasi_static`; every variable has a value at every node, so a split for the
+      displacement also splits the order parameter and the damage, which then have to be
+      tied. The natural route is a mesh operation that splits along a two-sided side set
+      and an interface term in the block solve next to the nonlinear boundary terms.
+
 ## 10. Limits of this document
 
 - Reading level as stated in §0; the equations of §3.2 are the common form of the class, not

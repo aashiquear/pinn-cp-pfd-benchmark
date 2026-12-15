@@ -10,6 +10,20 @@ Set-up of a case: `docs/workflow_twin.md`. Every
 deck named here is a complete input: `pinnacle run <deck>`. The companion report on the
 twin models themselves is `twin_boundary_pinnacle_benchmark_report.md` (Part VI).
 
+**Results after this text (PINNACLE `feat/twin-boundary-fracture` at efdf750), not yet
+worked into the sections below.** The sections describe the state of c67dc80. Two
+results obtained since then belong to section 8 and are documented in the case documents
+until the report is revised. (i) The refinement during the run can take the fine mesh
+back: divided elements in which the order parameter has become uniform and that carry no
+damage are joined again. On the lamella plate the result does not change (peak stress
+219.320 against 219.315 MPa) and 117 of 886 divided elements are joined, late in the run,
+because the lamella is present from the start; on a strip in which the boundary travels
+the fine zone follows it (`docs/32`, tier 2). (ii) On second-order elements of 1 µm the
+lamella plate is within 4.3 % of the plate with every element divided in damage, against
+35 % on linear elements of the same size and 4.2 % with linear elements refined during
+the run: the excess damage on an inclined boundary reported in sections 4 and 6 is an
+effect of the linear element (`docs/35`, tier 2).
+
 ## Abstract
 
 Twin boundaries and the places where a twin is blocked are sites of damage in hexagonal

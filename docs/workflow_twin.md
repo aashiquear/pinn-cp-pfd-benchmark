@@ -22,6 +22,21 @@ numbered documents, commands in `docs/reproduce_twin.md`.
 6. Every value in the deck header with its provenance (PROJECT_GUIDELINES §4) and a row in
    `data/extracted/`.
 
+7. A polycrystal that is unloaded (twins shrink) needs PINNACLE at 4e002ab or later
+   (Phase 67). With `twin_nucleation_tau_c0` above `twin_tau_c0` and load steps that form
+   more than `twin_nucleation_fraction` at once, set `twin_nucleation_lagged = true`
+   (Phase 68, efdf750); without it the steps that form twins take minutes.
+   `pinnacle run --log-level debug` prints why a local stress update was refused.
+8. A microstructure from a file of voxels (case A7, `scripts/twin_a7_check.py`):
+   `[OrientationField] type = point_file` with one row per element center (Bunge angles,
+   crystal to sample) and `interpolation = nearest`. Check the sense of the source's
+   orientations on the texture (mean |c·x| of an extruded bar is small) and its slip and
+   twin systems against the PINNACLE tables before the first run.
+9. Hardening parameters from a source with ds/dγ = h0 (1 − s/ss): k1 = 2 h0 / (α0 μ),
+   k2 = 2 h0 b / (ss − s0) give the same law for one active system only; with several
+   active systems, another exponent or latent hardening onto the twin systems the laws
+   differ (`docs/34`, the open point of case A7).
+
 Limits to state in every report: the lattice of the twinned volume is not reoriented; the
 0-D network route (`cp_constitutive`) refuses a material with twin systems.
 
@@ -216,6 +231,41 @@ not the equilibrium one, keep the time step below the relaxation time of the pro
    mesh, so the mesh stays coarse until a twin forms and is refined on its boundaries
    from the step of the event on. The events after the first refinement are not those of
    the unrefined run (the random draw is keyed on the element).
+
+## 6d. The fine mesh taken back (PINNACLE Phase 64)
+
+1. Add to the `dynamic_refinement` block of §6c: `coarsen_threshold` (a fifth of
+   `threshold` in case C1e), `coarsen_after` (checks in a row below it),
+   `coarsen_min_fraction` (smallest share of the starting mesh worth a new mesh) and, in a
+   run with damage, `coarsen_hold_field = d` with `coarsen_hold_value` (an element with
+   damage above it is never joined). `scripts/twin_dynamic_refinement_check.py
+   --coarsen-threshold ...` writes such a deck.
+2. `dynamic_refinement.csv` gains the column `released_elements`.
+3. Expect a saving only where a boundary travels. A lamella that is there from the start
+   keeps its fine zone (`docs/32`).
+
+## 6e. A twin boundary with a threshold of motion (PINNACLE Phase 65)
+
+1. Add `[Kernels] [./resistance] type = ac_dissipation_threshold`, `variable = eta`,
+   `threshold = f_c`, `rate_scale`, `mobility` (the mobility of the Allen-Cahn row) to a
+   twin-field deck. A resolved shear stress threshold `tau_c` is `f_c = tau_c × twin
+   shear`.
+2. `rate_scale` times the length of the run between 0.001 and 0.01.
+3. Measure the twin thickness by the integral of h(η) or the place of η = 1/2, not by the
+   mean of η: the profile changes shape between a moving and a standing boundary.
+4. On a boundary of fewer than two elements per half-width add `line_search =
+   backtracking` and `max_newton_iter = 40` to the executioner.
+
+## 6f. Second-order cells (PINNACLE Phase 66)
+
+1. `[Mesh] second_order = true` turns the lines, quadrilaterals or hexahedra of a
+   generated or read mesh into `Line3`, `Quad9`, `Hex27`. Nothing else in the deck
+   changes; executioners that were not checked on such a mesh refuse it.
+2. With the same cells expect about ten times the time of the block solve, with the same
+   nodes about five times. On the lamella plate nine-node cells of 1 µm are as close to
+   the fine plate as linear cells refined to 1/3 µm at the boundaries (`docs/35`).
+3. A reader of the VTK output has to take nine nodes per cell (type 28); the corner
+   nodes come first.
 
 ## 7. A fine patch in a coarse run: one-way sub-model (PINNACLE Phase 56)
 
