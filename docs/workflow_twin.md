@@ -267,6 +267,28 @@ not the equilibrium one, keep the time step below the relaxation time of the pro
 3. A reader of the VTK output has to take nine nodes per cell (type 28); the corner
    nodes come first.
 
+## 6g. A boundary as a cohesive interface (PINNACLE Phase 69)
+
+1. The boundary has to lie along element faces. `[Mesh] split_boxes = 'name x_min y_min
+   x_max y_max'`: the elements whose centroid is in the box get their own copies of the
+   nodes they share with the rest. Dirichlet conditions on outer faces hold both copies.
+2. `[BCs]` `kind = cohesive_interface`, `variable` (the displacement), `interface =
+   name`, `strength`, `fracture_energy`; `precrack_box` for a part that starts separated.
+   Executioner `pf_fem_transient`; a deck with a displacement and the interface alone
+   runs in load steps.
+3. Strength: above the stress the interface carries far from the crack when the crack
+   runs, or the whole interface fails at once. Elements: several node pairs in the
+   process zone E′ × fracture energy / strength².
+4. If the run stops with step cutbacks at the peak load, set `relaxation_time` (a small
+   part of the time over which the load changes) and repeat with half the value: the
+   result depends on it (1 to 2 % in `docs/36`).
+5. A second variable (order parameter, damage) has two values on the interface: add
+   `kind = interface_tie` with a `penalty` to keep it continuous, or leave it as a wall.
+6. Read `<bc>_broken_area`, `<bc>_dissipated_energy` and `<bc>_max_opening` from
+   `solver_history.csv` and the state of every node pair from `interface_<bc>.csv`. The
+   opening along the interface in the field series is the difference of the
+   displacement of the two nodes at one place.
+
 ## 7. A fine patch in a coarse run: one-way sub-model (PINNACLE Phase 56)
 
 1. Global deck: the whole body on the coarse mesh. Add

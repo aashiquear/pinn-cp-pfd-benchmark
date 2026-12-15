@@ -25,8 +25,8 @@ simulations and exact solutions:
   campaign has been run. Plan, literature and the author's
   decisions:
   [`docs/17_twin_boundary_fracture_research_plan.md`](docs/17_twin_boundary_fracture_research_plan.md).
-  Framework branch: PINNACLE `feat/twin-boundary-fracture` at efdf750
-  (Phases 48, 49, 51, 52, 54 to 68; ADRs 0068 to 0084), not merged.
+  Framework branch: PINNACLE `feat/twin-boundary-fracture` at 5f3bafa
+  (Phases 48, 49, 51, 52, 54 to 69; ADRs 0068 to 0085), not merged.
 
 **Study files live here. The framework lives in
 `/mnt/extended/projects/pinnacle`. Everything Parts I to V needed of it is merged:
@@ -35,7 +35,7 @@ request 29 and one fix of decomposed runs after it), which contains the branches
 (`feat/pinn_benchmark` for Parts I to IV, `feat/multi-gpu-and-am-process` and
 `feat/multi-gpu-and-am-feature-update` for Part V). Every run names the commit
 it was made with; for Parts I to V all of them are ancestors of 4dfa958. Parts VI
-and VII run on the branch `feat/twin-boundary-fracture` (efdf750), which is not
+and VII run on the branch `feat/twin-boundary-fracture` (5f3bafa), which is not
 merged. Meshing tooling lives in `/mnt/extended/projects/hexaform`.**
 
 Read `PROJECT_GUIDELINES.md` first: it binds every conversation in this
@@ -89,7 +89,7 @@ reproduction documents give the commands that regenerate the output.
 | `decks/lpbf/in718/` | Part V, alloy 718: single tracks (`k1/`), absorptivity models and the rays (`k1_absorptivity/`), build column (`k2/`), tensile cube (`k3/`), process stress (`k4/`), defects (`defects/`), the process-window and acceptance decks (`window/`), decks not yet run (`window_next/`) |
 | `decks/lpbf/ss316l/` | Part V, 316L track with crystal plasticity |
 | `scripts/` | Deck-driven drivers and figure scripts (`lpbf_*.py` for Part V, `twin_*.py`, `pfd_global_local.py` and `pfd_dynamic_refinement.py` for Parts VI and VII); `scripts/tools/` holds the host chains |
-| `decks/twin/` | Parts VI and VII: one standalone deck per magnesium case (A1 to A4 and A12, A1 on the two network routes, B1, B2 at rest and with a running crack, B7a, B7b, B7c with its grain file, C1a; A2b and A12b with the threshold of boundary motion; A7, the Mg-4Al polycrystal, whose lattice file is written from the source's data set by `scripts/twin_a7_check.py`; the decks of cases C1c, C1d, C1e and of the second-order plate are written by `scripts/twin_dynamic_refinement_check.py` and `scripts/twin_second_order_check.py` from the B7a and B7b decks); the decks of the Al 2219 plate are `decks/pfd_study/cp/bunge/global_local_h20_h80.i` (global-local) and `decks/pfd_study/cp/bunge/dynamic_h20.i`, `decks/pfd_study/cp/bunge/dynamic_h40.i`, `decks/pfd_study/j2/dynamic_h20.i` (refinement during the run) |
+| `decks/twin/` | Parts VI and VII: one standalone deck per magnesium case (A1 to A4 and A12, A1 on the two network routes, B1, B2 at rest and with a running crack, B7a, B7b, B7c with its grain file, C1a; A2b and A12b with the threshold of boundary motion; B10 with the cohesive interface on the strip of B2; A7, the Mg-4Al polycrystal, whose lattice file is written from the source's data set by `scripts/twin_a7_check.py`; the decks of cases C1c, C1d, C1e and of the second-order plate are written by `scripts/twin_dynamic_refinement_check.py` and `scripts/twin_second_order_check.py` from the B7a and B7b decks); the decks of the Al 2219 plate are `decks/pfd_study/cp/bunge/global_local_h20_h80.i` (global-local) and `decks/pfd_study/cp/bunge/dynamic_h20.i`, `decks/pfd_study/cp/bunge/dynamic_h40.i`, `decks/pfd_study/j2/dynamic_h20.i` (refinement during the run) |
 | `figures/report/`, `figures/pfd/`, `figures/ni/`, `figures/crystallization/`, `figures/lpbf/`, `figures/twin/` | Figures of the reports |
 | `docs/notes/` | Source notes of the H200 run sets (reported in Part V, not rerun here) |
 | `archive/` | Superseded campaigns, decks, notebooks and report versions; see `archive/README.md` |
@@ -123,6 +123,7 @@ reproduction documents give the commands that regenerate the output.
 | `docs/33_twin_boundary_threshold_check.md` | A twin boundary that moves only above a stress: the strip against its closed forms and the magnesium lamella against the constitutive law (cases A2b, A12b) |
 | `docs/34_mg4al_compression_unloading_check.md` | Extruded Mg-4Al in compression and unloading against the measured curve: first run and three diagnostic runs; agreement not reached (case A7) |
 | `docs/35_second_order_elements_check.md` | Second-order elements on the twin field: the strip against its closed form and the lamella plate on nine-node cells (piece Q) |
+| `docs/36_cohesive_interface_crack_propagation_check.md` | The crack of case B2 on a cohesive interface against the closed form and against the weak band (case B10, first part) |
 | `docs/workflow_dynamic_refinement_plate.md` | How the runs of `docs/25` are made: the scheme, files, steps, the control, what to look at |
 | `data/reference/mg4al_yaghoobi2022_dataset_inventory.md` | Inventory of the Mg-4Al data set of case A7 (held by the author, not in the repository) |
 | `docs/02_backend_envelope.md`, `docs/03_material_point_verification.md` | Backend timing envelope and the material-point verification of the crystal-plasticity law |
@@ -133,13 +134,13 @@ reproduction documents give the commands that regenerate the output.
 
 ## Status (2026-12-14)
 
-### Parts VI and VII: twin boundaries and fracture at twin boundaries (PINNACLE `feat/twin-boundary-fracture` at efdf750)
+### Parts VI and VII: twin boundaries and fracture at twin boundaries (PINNACLE `feat/twin-boundary-fracture` at 5f3bafa)
 
 Verification stage, with the first case against a measurement. Every number
 below is tier 2 (closed form, control, or a fine run of the whole body with the
 same code) unless it says otherwise; the fracture parameters of the magnesium
 cases are assumed. The two reports (`docs/reports/`) are at the state of
-c67dc80: the results of `docs/32` to `docs/35` are not in them yet.
+c67dc80: the results of `docs/32` to `docs/36` are not in them yet.
 
 - **Twin law at a material point** (case A3): plateau stress, twin fraction,
   return and compression of a magnesium crystal along the c axis agree with the
@@ -233,6 +234,17 @@ c67dc80: the results of `docs/32` to `docs/35` are not in them yet.
   stress, with 47 % of its elements and a third of its time; no region is
   chosen before the run. A twin that nucleates during the run is refined when
   it forms (PINNACLE Phase 63, shown on a framework example).
+- **A crack on a cohesive interface** (case B10, first part; PINNACLE
+  `[Mesh] split_boxes` and BC `cohesive_interface`, Phase 69). The strip of case
+  B2 with its middle line as an interface with a traction-separation law of
+  fracture energy 0.3 MPa µm (0.25 of the bulk value, the multiplier written for
+  the weak band). The crack leaves the pre-crack at 0.303 to 0.306 MPa µm and
+  is 2 µm past it at 0.307 to 0.317; the element size on the path (2.5 to
+  0.83 µm) changes that load by 1 %. The weak band on the same elements starts
+  at 1.08 to 0.73. A run takes 46 to 259 s against 505 to 1,626 s. The crack of
+  this strip needs a rate (a relaxation time of the interface damage), whose
+  effect is 1 to 2 %. Not run: a boundary inclined to the mesh, mixed mode, the
+  interface beside the twin field or bulk damage.
 - **The fine mesh taken back** (case C1e; `dynamic_refinement`
   `coarsen_threshold`). Divided elements whose order parameter has become
   uniform and that carry no damage are joined again. The result of the lamella
@@ -246,10 +258,11 @@ c67dc80: the results of `docs/32` to `docs/35` are not in them yet.
   rerun; the framework, phase-field, damage, refinement and nucleation test
   files pass at ab1213d (1,733 passed) and at 76984c2 (1,668 passed; ledger
   row `pinnacle-tests-phases-61-63`).
-- **After Phases 64 to 68** the whole suite was not rerun either (it follows an
+- **After Phases 64 to 69** the whole suite was not rerun either (it follows an
   agreed report, by the author's order); the framework, phase-field, finite
   element and mesh test files pass at f8bc34f (1,711 passed), the
-  crystal-plasticity and material files at efdf750 (409 passed).
+  crystal-plasticity and material files at efdf750 (409 passed), and
+  the test folders around the block transient at 5f3bafa (1,387 passed; 3 failed, of which one fails at efdf750 too and two pass when run alone; none uses the interface).
 - **Open** (each a campaign or a framework step that waits for the author): the
   cause of the disagreement of case A7 (hardening law, mesh series); the other
   measured cases of `docs/17` §7 and §8, most of which wait for papers that

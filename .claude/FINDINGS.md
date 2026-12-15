@@ -2349,3 +2349,33 @@ Author asked for a full recheck. No campaign run; two checks on existing data.
   Voronoi mesh are one-sided with their own face numbering. The scalar
   `bc interface_flux` (a spring between coincident duplicated nodes) is the nearest
   existing pattern.
+
+## Twin studies: cohesive interface, first part of case B10 (2026-12-15, local session)
+
+- **PINNACLE Phase 69 (ADR 0085; 5f3bafa, local, not pushed).** `[Mesh] split_boxes`, BCs `cohesive_interface` and
+  `interface_tie`, run by `pf_fem_transient` only. The split follows element faces and
+  takes a box of elements, not a marked side set. Linear cells, small strain.
+- **A crack in the strip of case B2 has no equilibrium with a partial crack** (G does not
+  depend on the crack length). A rate-independent traction-separation law stops the run
+  at the critical load with step cutbacks; this is the problem, not a solver defect.
+  `relaxation_time` is needed, as the damage viscosity is in `docs/31`. The same holds
+  for a bar whose interface softens faster than the bar is stiff (snap-back).
+- **Case B10, first part (`docs/36`).** Fracture energy 0.3 MPa µm on the interface:
+  first motion of the tip at G = 0.303 to 0.306, 2 µm past the pre-crack at 0.307 to
+  0.317; 1 % between 2.5 and 0.83 µm elements. Weak band of `docs/31` on the same
+  elements: 1.08 to 0.73. Cost a fifth to a tenth.
+- **"G for a tip at rest" of `docs/31` (straight line through speed against G) fails for
+  the interface runs**: it gives values below the fracture energy, because the speed is
+  not linear in G there. Use the first motion of the tip.
+- **Trap:** a higher strength with the same relaxation time gives a slower crack (shorter
+  final opening); shorten the relaxation time with the strength.
+- **Trap:** the column `gb_dissipated_energy` is the work of the tractions with the mean
+  over the step; a step that takes a node pair from intact to separated counts nothing.
+- **Trap:** `pinnacle run` resolves `output_dir` against the folder it is started in, not
+  against the deck: start it from the folder of the deck (the scripts do).
+- **PINNACLE tests at 5f3bafa.** `tests/integration/phase_field/test_split_ch_spinodal.py::
+  test_energy_is_monotone_from_a_state_outside_the_wells` fails on the workstation, at
+  efdf750 as well. Two more (`test_critical_nucleus.py`, `test_pf_pinn_fem_residual.py`)
+  failed in a run of several folders together and pass alone. Not examined; to look at
+  when the whole suite is run.
+

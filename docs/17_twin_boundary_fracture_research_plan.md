@@ -764,6 +764,23 @@ items 19 to 25):
       tied. The natural route is a mesh operation that splits along a two-sided side set
       and an interface term in the block solve next to the nonlinear boundary terms.
 
+30. Piece C and the first part of case B10 (2026-12-15, PINNACLE 5f3bafa, Phase 69, ADR 0085):
+    - *Piece C, built:* `[Mesh] split_boxes` (the nodes between the elements in a box and
+      the rest doubled), BC `cohesive_interface` (bilinear traction-separation law on the
+      displacement jump, contact in closing, pre-crack, relaxation time), BC
+      `interface_tie` (a scalar kept continuous), assembled by `pf_fem_transient`. The
+      split follows element faces; linear cells, small strain, one fracture energy for
+      opening and shear, no friction.
+    - *Case B10, first part* (`docs/36`): the strip of case B2 with the middle line as a
+      cohesive interface of fracture energy 0.3 MPa µm (0.25 of the bulk). The crack
+      leaves the pre-crack at G = 0.303 to 0.306 MPa µm and the element size changes the
+      load by 1 %; the weak band on the same elements starts at 0.73 to 1.08. A run costs
+      a fifth to a tenth of the band run.
+    - *Open in case B10:* the plates of cases B1 and B4 (a boundary inclined to the mesh:
+      needs a mesh with faces along it), mixed-mode loading, the interface beside the
+      twin field, slip or bulk damage, a published simulation with an interface
+      ((grilli 2021 boundaries)).
+
 ## 10. Limits of this document
 
 - Reading level as stated in §0; the equations of §3.2 are the common form of the class, not

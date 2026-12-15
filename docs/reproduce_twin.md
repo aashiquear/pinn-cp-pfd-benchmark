@@ -289,3 +289,18 @@ variant); `evaluate` writes `results/twin/A7_summary.csv` (variants
 `A7_summary_<tag>.csv`) and `figures/twin/A7_mg4al_compression_unloading.png`. The first
 command takes about 21 minutes on two threads of the workstation, the second about
 2 minutes.
+
+## 19. Case B10, first part: the crack of case B2 on a cohesive interface (`docs/36`)
+
+    python3 scripts/twin_b10_cohesive_check.py            # five runs, evaluation, figure
+    python3 scripts/twin_b10_cohesive_check.py --no-run   # evaluate what is on disk
+
+Needs PINNACLE at 5f3bafa or later (Phase 69, ADR 0085: `[Mesh] split_boxes`, BC `cohesive_interface`).
+The script writes one copy of `decks/twin/B10_cohesive_interface_crack_propagation.i`
+per case into `results/twin/B10_cohesive/<case>/` (element size at the interface, half
+the relaxation time, strength 60 MPa) and runs them one after another: 46 to 259 s each
+on two threads of the workstation. `--only <case> ...` runs a part. Output:
+`results/twin/B10_cohesive_summary.csv`, `results/twin/B10_cohesive_wall.json`,
+`figures/twin/B10_cohesive_interface_crack_propagation.png` and `.gif`. The last panel
+of the figure reads `results/twin/B2_propagation_summary.csv` (§14); without it the
+band of case B2 is left out.
