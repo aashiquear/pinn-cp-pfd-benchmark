@@ -2379,3 +2379,92 @@ Author asked for a full recheck. No campaign run; two checks on existing data.
   failed in a run of several folders together and pass alone. Not examined; to look at
   when the whole suite is run.
 
+
+## Twin studies: validation cases A7 (source law, mesh series), A4c, B7d, A6; PINNACLE Phases 70 to 74 (2026-12-15 and 2026-12-16, local session)
+
+- **PINNACLE branch `feat/twin-boundary-fracture`: Phases 70 to 74, local, not pushed.**
+  Phase 70 (ADR 0086, 05f09c3): `hardening_law = saturation`, `pyramidal_ca2`. Phase 71
+  (ADR 0087, 5332ae7): `damage_split = volumetric_deviatoric`, `hardening_law = sech2`
+  of `crystal_slip`, `gradient_normal` of `ac_interface`, the damage row of the block
+  solve with the slope of the named degradation. Phase 72 (ADR 0088):
+  `tangent_continuation` of `pfd_degradation`, `irreversible` of `pfd_driving_force`.
+  Phase 73 (ADR 0089): `q_forest` of `dislocation_density_cp`. Phase 74 (ADR 0090):
+  `control_side_sets`, `control_displacement` of `cp_quasi_static`. Phases 72 to 74 are
+  one commit (5ee59a4).
+- **Case A7 (`docs/37`): the source's parameter set with its law, mesh series 8³ to
+  24³.** −117.4, −118.5, −111.7, −105.9 MPa at −1.86 % (measured −94.0, source's
+  simulation −97.6): not converged, not in agreement (tier 4). Every mesh samples other
+  voxels of the microstructure. 72³ of the source was not run.
+- **Case A4c (`docs/40`):** stress while the twin thickens and rate of the twin fraction
+  agree with (liu 2018 integrated) (tier 3); the peak does not (double well against
+  double obstacle, nucleus held).
+- **Case B7d (`docs/38`), three findings on a published model run as a deck.**
+  (1) The cubic degradation is a negative stiffness for d < −0.5, and the damage of a
+  block solve undershoots to −0.46 beside a running crack: the Newton iteration stalls.
+  `tangent_continuation = true` is needed. (2) With the history field the crack behind
+  the tip widens to a wedge; the source states none; `irreversible = false`. (3) Both
+  order parameters rest at zero for any load; a constant source on the twin fields
+  (1e-16 1/s) and a slope of the degradation (1e-4) start them, and the onsets move
+  with the logarithm of these seeds (0.011 % strain per decade of the twin source).
+  The comparison of onsets with a model that states no seed is a calibration.
+- **Case B7d, final runs (2 µm).** Case 5: peak, first twin and the sequence agree with
+  the source; the stress after the drop (15 against 4 MPa), the twin fraction (6.9
+  against 11.1 %) and the first crack (0.42 % on 2 µm, 0.565 % on 4 µm, source 0.55 to
+  0.60 %) do not. The twin bands reach an order parameter of 0.82 on 2 µm and 0.53 on
+  4 µm: with the in-plane gradient value of the deck (84 MPa µm², half-width 3.1 µm)
+  they are not resolved. Each band changes its variant along its length: in the model
+  plane the transformation strains of the two variants are nearly one tensor
+  (normalized product 0.992), and an isotropic gradient energy does not select. The
+  reading "5.6 MPa µm² across the twin plane" of the source's tensor would fit all
+  three; `gradient_normal` holds one tensor per variable, so it needs one variable
+  per variant. Case 1: peak and first crack agree; then the crack runs suddenly at
+  0.68 to 0.72 % and branches into two arms, the source's grows steadily to 0.85 %.
+  With a slope of 1e-6 the run comes 0.15 % strain later. Not examined further.
+- **Trap (`scripts/twin_b7d_check.py`):** the band measure takes one arm with both
+  variants together and gives the twinned area over the length; the earlier measure
+  (one variant, order parameter above 0.5) failed because the bands change variant and
+  are not twinned completely.
+- **Case A6 (`docs/39`), three findings.** (1) The Taylor law with the own density
+  under the root has one hardening rate; `q_forest` gives the two of a crystal that
+  goes from single to conjugate slip. (2) A bar with held end faces on linear
+  hexahedra carries 3 to 44 % more load than the crystal, mesh dependent (the bar has
+  to bend to shear on one system; linear elements lock, further systems act and store
+  on each other). On second-order elements the excess is 1 to 4 % up to 20 %. With
+  tractions of unknown magnitude and a prescribed elongation (Phase 74) the gage
+  section on 16 linear elements follows the material-line model within 1.0 % to 80 %
+  and is the same on three meshes to nine digits (homogeneous deformation). The held
+  bar on second-order elements (one mesh, first-fit numbers) is 10 % above the crystal
+  at 40 % and 16 % at 60 %, has a load maximum of 465 MPa at 75.5 % with twinning
+  (measured plateau 467 MPa), and lies 7 to 12 % above the measured curve before it:
+  the numbers were fitted with free ends only; which loading is nearer to the test is
+  open.
+  (3) The strain axis of the source contains the machine (slope 5 GPa); its true
+  stress, and with it the reported twinning stress of 378 MPa, uses that strain; with
+  the plastic stretch the same measurement gives 357 MPa.
+- **Trap: the rate condition of a reference model.** The first material-line model
+  held the rate of the logarithmic strain; the test and the deck hold the rate of
+  elongation. With exponent 20 the stress differs by (stretch)^(1/20): 1.7 % at 40 %,
+  3 % at 80 %. It showed as a run 3.4 % below the model, was corrected, and the three
+  numbers were refitted (0.00535, 4.22, 20.6 became 0.00561, 4.12, 21.4; runs of the
+  first fit kept as `A6_free_*_fit1`; the held-end runs use the first fit).
+- **Trap: `order` on a `[Variables]` entry does not make second-order elements.** A
+  check run with `order = 2` on 20 × 2 × 2 elements was read as second order and was a
+  coarser linear mesh (bit-identical results for `order = 1` and `2` on the same mesh
+  gave it away). `[Mesh] second_order = true` is the key.
+- **Trap: `cutbacks` in `solver_history.csv` of `cp_quasi_static` is the depth of the
+  stepper at that step, not a count of cut steps of the run.**
+- **Trap: a `pf_fem_transient` run writes frames and `solver_history.csv` at its end
+  only.** A run that is stopped leaves `progress.jsonl` (with `integral.<variable>` per
+  step); the seed tables of `docs/38` §4 were read from those.
+- **Material-line model (`scripts/twin_a6_check.py`, `material_line`)**: a
+  rigid-plastic crystal whose tensile axis is a material line; seconds per curve. Use
+  it to set hardening numbers of single-crystal tension before any finite-element run.
+- **Host copies of the PINNACLE source.** `~/projects/pinnacle_twin70`, `_twin71`,
+  `_twin72` on `rocm-server` hold `src` and `schemas` of the trees of Phases 70, 71 and
+  72/73 (the last one without Phase 74), with wrappers `run_twin70.sh`,
+  `run_twin71.sh`, `run_twin72.sh <folder under results/twin> <deck> [threads]` that
+  write `logs/<deck>.log` and `logs/<deck>.exit` (exit code, seconds). Copy `schemas`
+  with `src`.
+- **Report revisions were made by two sub-agents**, one file each, from the case
+  documents; what they flagged was checked (`docs/32` closed-form value, `docs/33` way
+  back, `docs/37` items 1 and 3).

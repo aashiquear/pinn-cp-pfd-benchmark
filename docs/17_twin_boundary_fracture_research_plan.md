@@ -300,13 +300,13 @@ Tier: PROJECT_GUIDELINES §5. "Class" is the model class of §3.2 the case needs
 | A1 | planar twin boundary at rest: profile, energy, width; anisotropic boundary energy | P | closed form | 2 |
 | A2 | planar twin boundary under constant resolved shear stress: steady velocity = mobility x driving force; threshold stress | P | closed form | 2 |
 | A3 | one twin system at a material point: stress-strain with the twin plateau, fraction against strain, reorientation at saturation, detwinning on reversal | V | closed form for single system; (kalidindi 1998 twinning), (wang 2013 detwinning) | 2, 3 |
-| A4 | twin lamella from a seed in a single crystal under simple shear: lens shape, tip stress, thickening | P | (clayton 2011 twinning), (liu 2018 integrated), (rezaeehajidehi 2022 displacive) | 3 |
+| A4 | twin lamella from a seed in a single crystal: lens shape, tip stress, thickening. Simple shear in (clayton 2011 twinning); uniaxial compression of a periodic cube with a nucleus inserted at a resolved stress of 17 MPa in (liu 2018 integrated) (read in full 2026-12-15; case A4c, `docs/40`) | P | (clayton 2011 twinning), (liu 2018 integrated), (rezaeehajidehi 2022 displacive) | 3 |
 | A5 | Mg single crystal oriented for extension twinning: micro- and macropillar stress-strain, twinning stress | V, P | (prasad 2014 micropillar), (liu 2017 micropillars) | 4 |
 | A6 | CrMnFeCoNi single crystals, 77 K and room temperature, defined orientations; polycrystal twin onset (reported 7.4 % true strain at 77 K, 25 % at room temperature; twinning stress 235 +/- 10 MPa) and CrCoNi (260 +/- 30 MPa) | V | (kawamura 2021 single), (laplanche 2016 critical), (laplanche 2017 superior), (slone 2018 nanoscale) | 4 |
 | A7 | extruded Mg-4Al polycrystal, compression and unloading: stress-strain, twin area fraction against strain, variant statistics, detwinning | V | (yaghoobi 2022 detwinning) | 4 |
 | A8 | AZ31B cyclic compression-tension: twinning and detwinning (calibrated resolved stresses 46.5 and 23 MPa in that work) | V | (zhang 2019 az31b), (louca 2021 annihilation) | 4 |
 | A9 | stress around one twin in its parent grain: reversal of the resolved shear stress beside the twin (AZ31, 0.5 um resolution); stress fields around growing twins in Ti | P | (kumar 2018 partitioning), (mccabe 2021 local), (aydiner 2009 stress) | 4 |
-| A10 | twin nucleation at a grain boundary of a bicrystal and transmission; 3-D twin shapes and order of appearance in one Mg-4Al grain | P | (liu 2018 integrated), (sadowski 2024 computational); (lee 2025 threedimensional) | 3; 4 (morphology) |
+| A10 | transmission of a twin across the grain boundary of a bicrystal in simple shear (in (liu 2018 integrated) the twin starts from a nucleus inserted in the upper grain, not at the boundary; nucleation at grain boundaries by a random threshold is in its polycrystal example only; read in full 2026-12-15); 3-D twin shapes and order of appearance in one Mg-4Al grain | P | (liu 2018 integrated), (sadowski 2024 computational); (lee 2025 threedimensional) | 3; 4 (morphology) |
 | A11 | additively manufactured 316L: orientation-dependent tension with twinning | V | (pham 2017 316l), (wang 2019 orientation) | 4 |
 | A12 | class V against class P on A5: same crystal, same load, stress-strain, twin fraction, wall time | V, P | own comparison | 2 |
 
@@ -780,6 +780,97 @@ items 19 to 25):
       needs a mesh with faces along it), mixed-mode loading, the interface beside the
       twin field, slip or bulk damage, a published simulation with an interface
       ((grilli 2021 boundaries)).
+
+31. The cases that were held for their sources (2026-12-15 and 2026-12-16, PINNACLE
+    5ee59a4, Phases 70 to 74). The papers are in `docs/literature` and the Mg-4Al
+    data set is on the workstation since 2026-12-15.
+    - *Case A7 with the hardening law of the source, and a mesh series* (`docs/37`;
+      Phase 70: `hardening_law = saturation`, `pyramidal_ca2`): −117.4, −118.5, −111.7
+      and −105.9 MPa at −1.86 % on 8³, 12³, 16³ and 24³ elements against −94.0 MPa
+      measured and −97.6 MPa in the source's simulation on 72³. Tier 4, not in agreement;
+      the series has not converged, and every mesh samples other voxels of the
+      microstructure. The root mean square to the source's simulation falls from 21.8 to
+      9.5 MPa. The 72³ mesh of the source was not run.
+    - *Case A4c* (`docs/40`; Phase 71: `gradient_normal`): one twin from a nucleus in a
+      compressed Mg crystal against (liu 2018 integrated). Tier 3: the stress while the
+      twin thickens (3.2 MPa against 1.8 to 4.2 MPa) and the rate of the twin fraction
+      (15.0 against 15.5 per unit strain) agree; the peak (64 to 71 MPa against 46 MPa)
+      does not. The potential of the source is a double obstacle, which PINNACLE does
+      not have.
+    - *Case B7d* (`docs/38`; Phase 71: `damage_split`, `hardening_law = sech2`; Phase 72:
+      `tangent_continuation`, `irreversible`): the notched Mg crystal of (hu 2026
+      microcrack), cases 1 and 5. Tier 3 with two calibrated seeds: the source states
+      neither what starts its twins and its damage nor what bounds its damage. In
+      agreement on the 2 µm mesh: the stress up to the peak in both cases, the first
+      twin of case 5, the sequence twin pair, stress drop, crack between the twins, and
+      the first crack of case 1. Not in agreement: the stress of case 5 after the drop
+      (15 against 4 MPa), its twin fraction (6.9 against 11.1 %), its first crack (0.42
+      against 0.55 to 0.60 %, and it moves with the mesh), its twin bands (not twinned
+      completely, not resolved at 2 µm, a change of variant along each band), and the
+      crack of case 1, which runs suddenly and branches where the source's grows
+      steadily. Next steps that follow: a mesh of 1 µm or a refinement during the run,
+      and a gradient energy with its own twin plane per variant.
+    - *Case A6* (`docs/39`; Phase 73: `q_forest`; Phase 74: `control_side_sets`,
+      `control_displacement`): the CrMnFeCoNi single crystal of (kawamura 2021 single)
+      in tension along [−1 2 3]. Tier 4 with three calibrated hardening numbers: the
+      77 K curve within 8.7 %, the tensile axis at the onset of twinning 0.6° from the
+      reported one, the reported twin system; the resolved shear stress on it is
+      347 MPa against the reported 378 MPa, of which 5 to 6 % is the conversion to true
+      stress in the source. At room temperature the twin resistance is not reached, and
+      no twinning was observed. With held end faces on second-order elements the same
+      numbers give a curve 7 to 12 % above the measurement and a load maximum with
+      twinning at 465 MPa (measured plateau 467 MPa): which loading is nearer to the
+      test is open.
+    - *Two results on method.* A bar of a single crystal with held end faces on linear
+      hexahedra carries 3 to 44 % more load than the crystal and depends on the mesh;
+      second-order elements or tractions with a prescribed elongation remove this
+      (`docs/39` §4). A reference model of a tensile test has to hold the rate of
+      elongation, not the rate of the logarithmic strain: with a rate exponent of 20
+      the difference is 3 % of the stress at a stretch of 1.8 (`docs/39` §3). A comparison of onsets with a phase-field model that states no
+      seed is a calibration of the seed (`docs/38` §4).
+    - *Not run:* case A10 (bicrystal of (liu 2018 integrated): a twin that starts from a
+      nucleus in one grain and meets the boundary), case A13 (stress of twin growth in
+      micropillars), and the cases whose sources are not on the workstation (A5, A8, A9,
+      A11, B3 to B6, B8, B9). The second part of case B10, the plate with a nucleating
+      twin with coarsening, case C1d with coarsening and slip on second-order elements
+      are open as before.
+
+32. A second literature search for further kinds of test (2026-12-15). One deep search of
+    the literature tool, "quantitative tests for the resistance of a twin boundary to
+    motion and for cracking at a twin boundary", read at the level of its report and of
+    the full-text summaries of its reading agent; seven references were added to
+    `bib/references.bib` with that reading level in their notes. Values below are
+    `reported_text` or `digitized` **as relayed by the reading agent**
+    (`data/extracted/mg_twin_growth_stress_micropillars.csv`); none is in a deck.
+
+    | id | case | class | source | tier |
+    |---|---|---|---|---|
+    | A14 | Mg micropillars of one orientation, compressed normal to the c axis: the resolved shear stress at which a twin forms (load drop) and the lower one at which it then grows (plateau). Pure Mg 20.6 ± 0.2 and 13.5 ± 0.15 MPa; Mg-2Zn as quenched 37.5 and 38.5 MPa, peak aged 30 and 50 MPa. Against Al content (pillars of 7 µm, read from a figure): 68 and 30 MPa (Mg), 78 and 39 (Mg-4Al), 140 and 87 (Mg-9Al). A pillar with a twin that is already there: growth near 7 MPa in Mg, raised by about 30 MPa by precipitates in Mg-5Zn | V (`twin_nucleation_tau_c0` above `twin_tau_c0`); P with the threshold of piece T7 | (li 2021 solution), (wang 2020 content), (wang 2019 precipitate); single twinning events under an indenter (guo 2018 nanoindentation); one boundary moved back (maghsoudi 2020 detwinning) | 4 |
+    | A15 | one twin boundary in a Mg pillar under cyclic load in the transmission electron microscope: boundary position and speed against stress | P with piece T7 | (liu 2019 cyclic) | 4 |
+    | B11 | fracture energy of the Mg extension-twin boundary against general grain boundaries, from first principles: work of separation 1.268 J/m² for the twin boundary against 0.960 and 0.901 J/m² for two general boundaries; boundary energy 0.125 J/m² | input of F2 (the ratio that `Gc_interface_value` stands for), not a run | (mahjoub 2020 contrasting) | value of a calculation; no tier |
+
+    What the search says about the plan:
+    - **The resistance of a twin boundary to motion has measured values.** Case A14 is the
+      direct test of what cases A2b and A12b built (a boundary that moves only above a
+      stress): the growth stress of the pillars is the threshold, and the difference
+      between formation and growth is the nucleation barrier of class V. The three
+      sources differ by a factor of two for pure Mg (13.5 against 30 MPa at 5 to 7 µm:
+      pillar size and the definition of the growth stress differ), so a case has to take
+      one source with its pillar size.
+    - **No direct measurement of the fracture toughness of a deformation-twin boundary
+      was found.** Fracture tests of nanotwinned metals are specimen-scale values, and
+      notched microcantilevers on single interfaces exist for lamellar TiAl
+      (burtscher 2020 lamellar), whose interfaces are not deformation twins. For Study B
+      the fracture energy of a twin boundary therefore stays an input from calculation
+      (case B11: the twin boundary is the tougher boundary there, ratio 1.3 to 1.4 to a
+      general boundary), and the tests stay those of §8 (crack path and site, not
+      toughness).
+    - Single twin boundaries of Ni-Mn-Ga with a measured twinning stress below 1 MPa and
+      its dependence on the boundary speed came up as the cleanest measurement of a
+      boundary mobility with a threshold; no reference with a verified identifier was
+      obtained, so none is cited and no case is set.
+    - The solver benchmarks for a crack that meets an interface (case B1) were confirmed
+      as the ones the plan has.
 
 ## 10. Limits of this document
 

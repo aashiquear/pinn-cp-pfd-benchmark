@@ -1,0 +1,483 @@
+# Source: (kawamura 2021 single), Acta Mater. 203 (2021) 116454, read in full from the author's copy on 2026-12-15 by a reading sub-agent; values not yet checked by a second reader.
+# Equiatomic Cr-Mn-Fe-Co-Ni FCC single crystals; compression ([-1 2 3], [-1 2 6], [-3 9 11]) and tension ([-1 2 3]) from 10 K to 1373 K; Miller indices written with a minus sign for the overbar.
+# Digitized rows come from the 300 ppi images embedded in the PDF, read with the axis ticks; the reading uncertainty is in the note. Rows marked derived were computed by the reader, not printed in the paper.
+# Columns: quantity,value,unit,provenance,location,note
+composition_Cr,20.39,at.%,reported_text,"Sec. 3.1, p. 2","wet chemical analysis, average of five measurements"
+composition_Mn,19.81,at.%,reported_text,"Sec. 3.1, p. 2","wet chemical analysis, average of five measurements"
+composition_Fe,19.79,at.%,reported_text,"Sec. 3.1, p. 2","wet chemical analysis, average of five measurements"
+composition_Co,19.95,at.%,reported_text,"Sec. 3.1, p. 2","wet chemical analysis, average of five measurements"
+composition_Ni,20.06,at.%,reported_text,"Sec. 3.1, p. 2","wet chemical analysis, average of five measurements"
+crystal_structure,FCC,-,reported_text,"Sec. 1, p. 1","single-phase solid solution; no secondary phase or clustering in atom probe (Supplementary Fig. S1, not in the author copy)"
+crystal_growth_method,Bridgman,-,reported_text,"Sec. 2, p. 2","re-melted arc-melted rods (10 mm diameter, 80 mm long) in an alumina crucible in Ar"
+crystal_growth_rate,40,mm/h,reported_text,"Sec. 2, p. 2",
+homogenization_anneal_temperature,1473,K,reported_text,"Sec. 2, p. 2",followed by water quenching
+homogenization_anneal_time,96,h,reported_text,"Sec. 2, p. 2",
+orientation_determination,X-ray back-reflection Laue,-,reported_text,"Sec. 2, p. 2",accuracy of the specimen axis not stated
+initial_orientation_accuracy,,deg,unavailable,"Sec. 2, p. 2",misalignment of the cut specimen axis from the nominal Miller indices is not given
+lattice_parameter,,nm,unavailable,whole paper,not given; activation volumes are quoted in units of b^3 without a value of b
+compression_specimen_cross_section_a,2,mm,reported_text,"Sec. 2, p. 2",dimensions 2 x 2 x 5 mm^3
+compression_specimen_cross_section_b,2,mm,reported_text,"Sec. 2, p. 2",
+compression_specimen_height,5,mm,reported_text,"Sec. 2, p. 2",aspect ratio 2.5
+tension_specimen_gauge_cross_section_a,2,mm,reported_text,"Sec. 2, p. 2",gage section dimensions 2 x 2 x 5 mm^3
+tension_specimen_gauge_cross_section_b,2,mm,reported_text,"Sec. 2, p. 2",
+tension_specimen_gauge_length,5,mm,reported_text,"Sec. 2, p. 2",
+tension_specimen_shoulder_and_grip_geometry,,mm,unavailable,"Sec. 2, p. 2; Fig. 10(b), p. 8","only the gage section is given; total length, fillet radius, grip type not stated; EBSD maps in Fig. 10(b) show flat dog-bone shoulders with a 1 mm scale bar"
+elastic_constant_specimen_edge,2.5,mm,reported_text,"Sec. 2, p. 2","approximate 2.5 x 2.5 x 2.5 mm^3, faces parallel to {001}"
+specimen_cutting,spark-machining,-,reported_text,"Sec. 2, p. 2","surfaces mechanically polished with diamond paste, then electro-polished (nitric acid : perchloric acid : methanol = 1:2:9 by volume)"
+compression_axis_1,[-1 2 3],Miller,reported_text,"Sec. 2, p. 2",overbar read from the rendered page; plain-text extraction drops the bars
+compression_axis_2,[-1 2 6],Miller,reported_text,"Sec. 2, p. 2",
+compression_axis_3,[-3 9 11],Miller,reported_text,"Sec. 2, p. 2",
+tension_axis,[-1 2 3],Miller,reported_text,"Sec. 2, p. 2",the only orientation tested in tension
+compression_side_face_[-123]_a,(-3 6 5) as printed,Miller,reported_text,"Fig. 3(b) label, p. 4","as printed the plane is not perpendicular to [-1 2 3]; (-3 6 -5) = [-1 2 3] x (2 1 0) would be (my check), so a bar on the 5 seems to be missing"
+compression_side_face_[-123]_b,(2 1 0),Miller,reported_text,"Fig. 3(b) label, p. 4",
+compression_side_face_[-126]_a,(20 1 3),Miller,reported_text,"Fig. 3(b) label, p. 4",perpendicular to [-1 2 6] (my check)
+compression_side_face_[-126]_b,(3 1 0) as printed,Miller,reported_text,"Fig. 3(b) label, p. 4","as printed not perpendicular to [-1 2 6]; the face perpendicular to both [-1 2 6] and (20 1 3) is (0 3 -1), a {310}-type plane (my check)"
+compression_side_face_[-3_9_11]_a,(-11 33 -30),Miller,reported_text,"Fig. 3(b) label, p. 4",perpendicular to [-3 9 11] and to (3 1 0) (my check)
+compression_side_face_[-3_9_11]_b,(3 1 0),Miller,reported_text,"Fig. 3(b) label, p. 4",
+tension_specimen_side_faces,,Miller,unavailable,Sec. 2; Fig. 10(b),not stated for the tensile specimens; the EBSD observation face of Fig. 10(b) is not indexed
+specimen_end_constraints,,-,unavailable,"Sec. 2, p. 2","grip type, pin/rigid loading, platen lubrication not stated; only: compression platens constrain shear beyond about 60 % strain (Sec. 3.3.1, p. 4)"
+primary_slip_system,(1 1 1)[-1 0 1],Miller,reported_text,"Sec. 3.3.1, p. 4",largest Schmid factor in all three orientations; identified by slip trace analysis and TEM
+schmid_factor_primary_[-123],0.467,-,reported_text,"Sec. 3.3.1, p. 4",
+schmid_factor_primary_[-126],0.488,-,reported_text,"Sec. 3.3.1, p. 4",
+schmid_factor_primary_[-3_9_11],0.46,-,reported_text,"Sec. 3.3.1, p. 4",
+conjugate_slip_system,(-1 -1 1)[0 1 1],Miller,reported_text,"Sec. 3.4, p. 6","starts to operate in stage II at room temperature, extent increasing with strain"
+slip_line_character,"straight, planar, no cross slip",-,reported_text,"Sec. 3.3.1, p. 4",(111) slip lines gradually fill the gage length during stage I
+testing_machine,Instron-type,-,reported_text,"Sec. 2, p. 2",tests in vacuum
+strain_rate_engineering,0.0001,1/s,reported_text,"Sec. 2, p. 2; Sec. 3.4, p. 6",used for yield stress and for the tensile tests to failure
+strain_rate_jump_range_low,1e-06,1/s,reported_text,"Sec. 2, p. 2",rate changed up or down by one or two orders of magnitude; compression only
+strain_rate_jump_range_high,0.005,1/s,reported_text,"Sec. 2, p. 2",
+strain_rate_jump_level_A,0.005,1/s,reported_text,"Fig. 5 legend, p. 5",axial engineering strain rate
+strain_rate_jump_level_B,0.001,1/s,reported_text,"Fig. 5 legend, p. 5",axial engineering strain rate
+strain_rate_jump_level_C,0.0001,1/s,reported_text,"Fig. 5 legend, p. 5",axial engineering strain rate
+strain_rate_jump_level_D,1e-05,1/s,reported_text,"Fig. 5 legend, p. 5",axial engineering strain rate
+strain_rate_jump_level_E,2e-06,1/s,reported_text,"Fig. 5 legend, p. 5",axial engineering strain rate
+temperature_range_low,10,K,reported_text,"Sec. 2, p. 2",
+temperature_range_high,1373,K,reported_text,"Sec. 2, p. 2; abstract",the title says 1273 K; Fig. 6 has a point near 1373 K
+compression_test_temperature_fig5_01,10,K,reported_text,"Fig. 5 curve labels, p. 5",[-1 2 3] compression curve shown
+compression_test_temperature_fig5_02,30,K,reported_text,"Fig. 5 curve labels, p. 5",[-1 2 3] compression curve shown
+compression_test_temperature_fig5_03,77,K,reported_text,"Fig. 5 curve labels, p. 5",[-1 2 3] compression curve shown
+compression_test_temperature_fig5_04,173,K,reported_text,"Fig. 5 curve labels, p. 5",[-1 2 3] compression curve shown
+compression_test_temperature_fig5_05,RT,K,reported_text,"Fig. 5 curve labels, p. 5",[-1 2 3] compression curve shown; RT not given in K
+compression_test_temperature_fig5_06,473,K,reported_text,"Fig. 5 curve labels, p. 5",[-1 2 3] compression curve shown
+compression_test_temperature_fig5_07,673,K,reported_text,"Fig. 5 curve labels, p. 5",[-1 2 3] compression curve shown
+compression_test_temperature_fig5_08,873,K,reported_text,"Fig. 5 curve labels, p. 5",[-1 2 3] compression curve shown
+compression_test_temperature_fig5_09,1073,K,reported_text,"Fig. 5 curve labels, p. 5",[-1 2 3] compression curve shown
+compression_test_temperature_fig5_10,1273,K,reported_text,"Fig. 5 curve labels, p. 5",[-1 2 3] compression curve shown
+compression_test_temperature_fig5_11,1323,K,reported_text,"Fig. 5 curve labels, p. 5",[-1 2 3] compression curve shown
+tension_test_temperature_1,77,K,reported_text,"Sec. 3.4, p. 6",
+tension_test_temperature_2,RT,K,reported_text,"Sec. 3.4, p. 6","room temperature not given in K in the text; Fig. 13(a) axis label uses 298 K, the Fig. 6 marker sits at about 300 K"
+cooling_medium_77K,,-,unavailable,"Sec. 2, p. 2",how 77 K and 10 K were reached inside the vacuum chamber is not stated
+stress_measure_curves,engineering stress F/A0,-,reported_text,"Eq. (2) and text, p. 8","Figs. 3(a), 4, 5, 9(a), 10(a) are engineering stress against engineering strain"
+strain_measure_curves,engineering strain dL/L0,-,reported_text,"Eq. (2) and text, p. 8",
+true_stress_conversion,sigma_t = sigma_n (1 + eps_n),-,reported_text,"Eq. (2), p. 8",Fig. 9(b); assumes uniform deformation at constant volume
+true_strain_conversion,eps_t = ln(1 + eps_n),-,reported_text,"Eq. (2), p. 8",
+strain_measurement_method,,-,unavailable,"Sec. 2, p. 2","not stated (no extensometer, strain gauge or crosshead mentioned)"
+apparent_loading_slope_tension_77K_fig9a,5,GPa,derived,"Fig. 9(a), p. 7",digitized: 250 MPa reached at about 5 % strain; +-1 GPa
+apparent_unloading_slope_tension_77K_fig10a,6.7,GPa,derived,"Fig. 10(a), p. 8",digitized from the four unloading lines A-D (6.6 to 6.9 GPa)
+apparent_loading_slope_compression_fig3a_fig5,20,GPa,derived,"Fig. 3(a), p. 4; Fig. 5, p. 5",order of magnitude 20-25 GPa from the 1 % scale bars
+youngs_modulus_along_[-123]_from_Table1,197.6,GPa,derived,"Table 1, p. 3","computed here from C11, C12, C44 (RT); the apparent slopes are 10 to 60 times lower, so the plotted strain contains machine compliance (crosshead-type strain) - my inference, not a statement of the paper"
+yield_stress_definition,0.2 % offset stress,-,reported_text,"Sec. 3.3.1, p. 4",stated for compression at room temperature
+C11_RT,192.1,GPa,reported_table,"Table 1, p. 3","resonant ultrasound spectroscopy at room temperature, this study"
+C12_RT,117.6,GPa,reported_table,"Table 1, p. 3","resonant ultrasound spectroscopy at room temperature, this study"
+C44_RT,122.3,GPa,reported_table,"Table 1, p. 3","resonant ultrasound spectroscopy at room temperature, this study"
+E_Hill_RT,193.2,GPa,reported_table,"Table 1, p. 3","resonant ultrasound spectroscopy at room temperature, this study"
+G_Hill_RT,76.1,GPa,reported_table,"Table 1, p. 3","resonant ultrasound spectroscopy at room temperature, this study"
+B_RT,142.4,GPa,reported_table,"Table 1, p. 3","resonant ultrasound spectroscopy at room temperature, this study"
+nu_Hill_RT,0.269,-,reported_table,"Table 1, p. 3","resonant ultrasound spectroscopy at room temperature, this study"
+anisotropy_A_RT,3.28,-,reported_table,"Table 1, p. 3","resonant ultrasound spectroscopy at room temperature, this study"
+E111_over_E100_RT,2.78,-,reported_table,"Table 1, p. 3","resonant ultrasound spectroscopy at room temperature, this study"
+cauchy_pressure_C12_minus_C44_RT,-4.8,GPa,reported_table,"Table 1, p. 3","resonant ultrasound spectroscopy at room temperature, this study; Conclusions (p. 11) say -14 GPa, which contradicts the table (117.6 - 122.3 = -4.7)"
+G_over_B_RT,0.53,-,reported_table,"Table 1, p. 3","resonant ultrasound spectroscopy at room temperature, this study"
+C11_RT_tanaka2017,195.9,GPa,reported_table,"Table 1, p. 3","experiment of Tanaka et al. (ref. 31 of the paper), quoted for comparison"
+C12_RT_tanaka2017,117.7,GPa,reported_table,"Table 1, p. 3","experiment of Tanaka et al. (ref. 31 of the paper), quoted for comparison"
+C44_RT_tanaka2017,129.3,GPa,reported_table,"Table 1, p. 3","experiment of Tanaka et al. (ref. 31 of the paper), quoted for comparison"
+elastic_constants_77K,,GPa,unavailable,"Table 1, p. 3",single-crystal constants measured at room temperature only
+stacking_fault_energy,30,mJ/m^2,reported_text,"Sec. 3.3.4, p. 6; Fig. 8(c), p. 7","30 +- 5 mJ/m^2 from partial-dislocation separation (weak-beam TEM), specimen deformed at 77 K"
+stacking_fault_energy_uncertainty,5,mJ/m^2,reported_text,"Sec. 3.3.4, p. 6",
+partial_dislocation_separation_example,5.8,nm,reported_text,"Fig. 8(b) label, p. 7",5.8 +- 1.0 nm for the dislocation shown
+burgers_vector_slip,1/2<110>,-,reported_text,"Sec. 4.2, p. 10",dissociated into two 1/6<112> Shockley partials; magnitude not given
+crss_slip_RT_compression_[-123],42.9,MPa,reported_text,"Sec. 3.3.1, p. 4",0.2 % offset yield stress times Schmid factor 0.467
+crss_slip_RT_compression_[-126],41.7,MPa,reported_text,"Sec. 3.3.1, p. 4",Schmid factor 0.488
+crss_slip_RT_compression_[-3_9_11],44.1,MPa,reported_text,"Sec. 3.3.1, p. 4",Schmid factor 0.460
+crss_slip_RT_compression_mean,43,MPa,reported_text,"Sec. 3.3.1, p. 4",43 +- 1 MPa
+crss_slip_RT_range_low,42,MPa,reported_text,"abstract, p. 1; Conclusions, p. 11",42-45 MPa
+crss_slip_RT_range_high,45,MPa,reported_text,"abstract, p. 1; Conclusions, p. 11",
+crss_slip_RT_tension_[-123],44,MPa,reported_text,"Sec. 3.4, p. 6",44 +- 4 MPa; number of specimens not stated
+crss_slip_RT_tension_[-123]_scatter,4,MPa,reported_text,"Sec. 3.4, p. 6",
+crss_slip_77K_tension_[-123],112,MPa,reported_text,"Sec. 3.4, p. 6",no scatter given
+crss_slip_77K_compression_[-123],110,MPa,reported_text,"Sec. 3.4, p. 6 (refers to Fig. 6)",
+crss_slip_0K_extrapolated,168,MPa,reported_text,"Sec. 3.3.2, p. 5; abstract",extrapolation of the CRSS-temperature curve; the extrapolation function is not given
+crss_table,,MPa,unavailable,"Fig. 6, p. 5",CRSS against temperature is given only as a figure; the points below are digitized
+yield_stress_RT_compression_[-123],91.9,MPa,derived,"Sec. 3.3.1, p. 4",axial 0.2 % offset yield stress back-computed here as CRSS / Schmid factor = 42.9 / 0.467; the paper does not print the axial values
+yield_stress_RT_compression_[-126],85.5,MPa,derived,"Sec. 3.3.1, p. 4",axial 0.2 % offset yield stress back-computed here as CRSS / Schmid factor = 41.7 / 0.488; the paper does not print the axial values
+yield_stress_RT_compression_[-3_9_11],95.9,MPa,derived,"Sec. 3.3.1, p. 4",axial 0.2 % offset yield stress back-computed here as CRSS / Schmid factor = 44.1 / 0.46; the paper does not print the axial values
+yield_stress_RT_tension_[-123],94.2,MPa,derived,"Sec. 3.4, p. 6",axial 0.2 % offset yield stress back-computed here as CRSS / Schmid factor = 44 / 0.467; the paper does not print the axial values
+yield_stress_77K_tension_[-123],239.8,MPa,derived,"Sec. 3.4, p. 6",axial 0.2 % offset yield stress back-computed here as CRSS / Schmid factor = 112 / 0.467; the paper does not print the axial values
+yield_stress_77K_compression_[-123],235.5,MPa,derived,"Sec. 3.4, p. 6",axial 0.2 % offset yield stress back-computed here as CRSS / Schmid factor = 110 / 0.467; the paper does not print the axial values
+tension_compression_asymmetry_RT,none,-,reported_text,"Sec. 3.4, p. 6",44 +- 4 MPa (tension) against 43 +- 1 MPa (compression)
+tension_compression_asymmetry_77K,none significant,-,reported_text,"Sec. 3.4, p. 6",112 MPa (tension) against 110 MPa (compression)
+tension_to_compression_crss_ratio_RT,1.023,-,derived,"Sec. 3.4, p. 6",44 / 43
+tension_to_compression_crss_ratio_77K,1.018,-,derived,"Sec. 3.4, p. 6",112 / 110
+schmid_law,holds,-,reported_text,"Sec. 3.3.1, p. 4; Sec. 4.1, p. 10",CRSS independent of orientation within 43 +- 1 MPa at room temperature
+crss_fig6_[-123]_compression_point_01_temperature,10,K,digitized,"Fig. 6, p. 5",marker centre; reading +-5 K; label 10 K in Fig. 5
+crss_fig6_[-123]_compression_point_01_crss,157.6,MPa,digitized,"Fig. 6, p. 5",marker centre; reading +-1 MPa unless noted; strain rate 1e-4 1/s
+crss_fig6_[-123]_compression_point_02_temperature,30,K,digitized,"Fig. 6, p. 5",marker centre; reading +-5 K; label 30 K in Fig. 5
+crss_fig6_[-123]_compression_point_02_crss,144.6,MPa,digitized,"Fig. 6, p. 5",marker centre; reading +-1 MPa unless noted; strain rate 1e-4 1/s
+crss_fig6_[-123]_compression_point_03_temperature,50,K,digitized,"Fig. 6, p. 5",marker centre; reading +-5 K; temperature read from the axis
+crss_fig6_[-123]_compression_point_03_crss,130.7,MPa,digitized,"Fig. 6, p. 5",marker centre; reading +-1 MPa unless noted; strain rate 1e-4 1/s
+crss_fig6_[-123]_compression_point_04_temperature,77,K,digitized,"Fig. 6, p. 5",marker centre; reading +-5 K; text gives 110 MPa; possibly several overlapping markers
+crss_fig6_[-123]_compression_point_04_crss,109.5,MPa,digitized,"Fig. 6, p. 5",marker centre; reading +-1 MPa unless noted; strain rate 1e-4 1/s
+crss_fig6_[-123]_compression_point_05_temperature,173,K,digitized,"Fig. 6, p. 5",marker centre; reading +-5 K; label 173 K in Fig. 5; marker read at 175 K; upper of two overlapping markers
+crss_fig6_[-123]_compression_point_05_crss,71.8,MPa,digitized,"Fig. 6, p. 5",marker centre; reading +-1 MPa unless noted; strain rate 1e-4 1/s
+crss_fig6_[-123]_compression_point_06_temperature,173,K,digitized,"Fig. 6, p. 5","marker centre; reading +-5 K; lower, partly hidden marker; +-1.5 MPa"
+crss_fig6_[-123]_compression_point_06_crss,69.5,MPa,digitized,"Fig. 6, p. 5",marker centre; reading +-1 MPa unless noted; strain rate 1e-4 1/s
+crss_fig6_[-123]_compression_point_07_temperature,193,K,digitized,"Fig. 6, p. 5",marker centre; reading +-5 K; temperature read from the axis
+crss_fig6_[-123]_compression_point_07_crss,63.3,MPa,digitized,"Fig. 6, p. 5",marker centre; reading +-1 MPa unless noted; strain rate 1e-4 1/s
+crss_fig6_[-123]_compression_point_08_temperature,213,K,digitized,"Fig. 6, p. 5",marker centre; reading +-5 K; temperature read from the axis
+crss_fig6_[-123]_compression_point_08_crss,58.7,MPa,digitized,"Fig. 6, p. 5",marker centre; reading +-1 MPa unless noted; strain rate 1e-4 1/s
+crss_fig6_[-123]_compression_point_09_temperature,233,K,digitized,"Fig. 6, p. 5",marker centre; reading +-5 K; temperature read from the axis
+crss_fig6_[-123]_compression_point_09_crss,53.4,MPa,digitized,"Fig. 6, p. 5",marker centre; reading +-1 MPa unless noted; strain rate 1e-4 1/s
+crss_fig6_[-123]_compression_point_10_temperature,249,K,digitized,"Fig. 6, p. 5",marker centre; reading +-5 K; temperature read from the axis
+crss_fig6_[-123]_compression_point_10_crss,51.0,MPa,digitized,"Fig. 6, p. 5",marker centre; reading +-1 MPa unless noted; strain rate 1e-4 1/s
+crss_fig6_[-123]_compression_point_11_temperature,274,K,digitized,"Fig. 6, p. 5",marker centre; reading +-5 K; temperature read from the axis
+crss_fig6_[-123]_compression_point_11_crss,47.7,MPa,digitized,"Fig. 6, p. 5",marker centre; reading +-1 MPa unless noted; strain rate 1e-4 1/s
+crss_fig6_[-123]_compression_point_12_temperature,300,K,digitized,"Fig. 6, p. 5","marker centre; reading +-5 K; room temperature; upper, partly hidden marker; +-1.5 MPa; text gives 42.9, 41.7, 44.1 MPa for the three orientations"
+crss_fig6_[-123]_compression_point_12_crss,44.3,MPa,digitized,"Fig. 6, p. 5",marker centre; reading +-1 MPa unless noted; strain rate 1e-4 1/s
+crss_fig6_[-123]_compression_point_13_temperature,300,K,digitized,"Fig. 6, p. 5",marker centre; reading +-5 K; room temperature; lower marker
+crss_fig6_[-123]_compression_point_13_crss,42.1,MPa,digitized,"Fig. 6, p. 5",marker centre; reading +-1 MPa unless noted; strain rate 1e-4 1/s
+crss_fig6_[-123]_compression_point_14_temperature,473,K,digitized,"Fig. 6, p. 5",marker centre; reading +-5 K; label 473 K in Fig. 5
+crss_fig6_[-123]_compression_point_14_crss,32.4,MPa,digitized,"Fig. 6, p. 5",marker centre; reading +-1 MPa unless noted; strain rate 1e-4 1/s
+crss_fig6_[-123]_compression_point_15_temperature,673,K,digitized,"Fig. 6, p. 5",marker centre; reading +-5 K; label 673 K in Fig. 5
+crss_fig6_[-123]_compression_point_15_crss,23.4,MPa,digitized,"Fig. 6, p. 5",marker centre; reading +-1 MPa unless noted; strain rate 1e-4 1/s
+crss_fig6_[-123]_compression_point_16_temperature,873,K,digitized,"Fig. 6, p. 5","marker centre; reading +-5 K; label 873 K in Fig. 5; upper, partly hidden marker; +-1.5 MPa"
+crss_fig6_[-123]_compression_point_16_crss,20.3,MPa,digitized,"Fig. 6, p. 5",marker centre; reading +-1 MPa unless noted; strain rate 1e-4 1/s
+crss_fig6_[-123]_compression_point_17_temperature,873,K,digitized,"Fig. 6, p. 5",marker centre; reading +-5 K; lower marker
+crss_fig6_[-123]_compression_point_17_crss,17.2,MPa,digitized,"Fig. 6, p. 5",marker centre; reading +-1 MPa unless noted; strain rate 1e-4 1/s
+crss_fig6_[-123]_compression_point_18_temperature,1073,K,digitized,"Fig. 6, p. 5",marker centre; reading +-5 K; label 1073 K in Fig. 5; possibly two overlapping markers
+crss_fig6_[-123]_compression_point_18_crss,17.9,MPa,digitized,"Fig. 6, p. 5",marker centre; reading +-1 MPa unless noted; strain rate 1e-4 1/s
+crss_fig6_[-123]_compression_point_19_temperature,1273,K,digitized,"Fig. 6, p. 5","marker centre; reading +-5 K; label 1273 K in Fig. 5; upper, partly hidden marker; +-1.5 MPa"
+crss_fig6_[-123]_compression_point_19_crss,23.0,MPa,digitized,"Fig. 6, p. 5",marker centre; reading +-1 MPa unless noted; strain rate 1e-4 1/s
+crss_fig6_[-123]_compression_point_20_temperature,1273,K,digitized,"Fig. 6, p. 5",marker centre; reading +-5 K; lower marker
+crss_fig6_[-123]_compression_point_20_crss,20.9,MPa,digitized,"Fig. 6, p. 5",marker centre; reading +-1 MPa unless noted; strain rate 1e-4 1/s
+crss_fig6_[-123]_compression_point_21_temperature,1323,K,digitized,"Fig. 6, p. 5",marker centre; reading +-5 K; label 1323 K in Fig. 5
+crss_fig6_[-123]_compression_point_21_crss,16.5,MPa,digitized,"Fig. 6, p. 5",marker centre; reading +-1 MPa unless noted; strain rate 1e-4 1/s
+crss_fig6_[-123]_compression_point_22_temperature,1373,K,digitized,"Fig. 6, p. 5",marker centre; reading +-5 K; temperature read from the axis
+crss_fig6_[-123]_compression_point_22_crss,6.6,MPa,digitized,"Fig. 6, p. 5",marker centre; reading +-1 MPa unless noted; strain rate 1e-4 1/s
+activation_volume_10K,5.4,b^3,reported_text,"Sec. 3.3.3, p. 6","V = kT (d ln gamma_dot / d tau)_T, Eq. (1)"
+activation_volume_77K,40.2,b^3,reported_text,"Sec. 3.3.3, p. 6",
+activation_volume_RT,232.7,b^3,reported_text,"Sec. 3.3.3, p. 6",
+rate_sensitivity_77K_[-123]_compression_point_01_shear_strain_rate,9.3e-07,1/s,digitized,"Fig. 7(a), p. 6","log axis; +-5 %; the five abscissae equal the axial rates E, D, C, B, A of Fig. 5 multiplied by 0.467 (not divided), see notes"
+rate_sensitivity_77K_[-123]_compression_point_01_shear_stress,101.9,MPa,digitized,"Fig. 7(a), p. 6",flow shear stress on (111)[-101] in easy glide; +-0.5 MPa
+rate_sensitivity_77K_[-123]_compression_point_02_shear_strain_rate,4.6e-06,1/s,digitized,"Fig. 7(a), p. 6","log axis; +-5 %; the five abscissae equal the axial rates E, D, C, B, A of Fig. 5 multiplied by 0.467 (not divided), see notes"
+rate_sensitivity_77K_[-123]_compression_point_02_shear_stress,103.4,MPa,digitized,"Fig. 7(a), p. 6",flow shear stress on (111)[-101] in easy glide; +-0.5 MPa
+rate_sensitivity_77K_[-123]_compression_point_03_shear_strain_rate,4.6e-05,1/s,digitized,"Fig. 7(a), p. 6","log axis; +-5 %; the five abscissae equal the axial rates E, D, C, B, A of Fig. 5 multiplied by 0.467 (not divided), see notes"
+rate_sensitivity_77K_[-123]_compression_point_03_shear_stress,107.4,MPa,digitized,"Fig. 7(a), p. 6",flow shear stress on (111)[-101] in easy glide; +-0.5 MPa
+rate_sensitivity_77K_[-123]_compression_point_04_shear_strain_rate,0.00047,1/s,digitized,"Fig. 7(a), p. 6","log axis; +-5 %; the five abscissae equal the axial rates E, D, C, B, A of Fig. 5 multiplied by 0.467 (not divided), see notes"
+rate_sensitivity_77K_[-123]_compression_point_04_shear_stress,111.6,MPa,digitized,"Fig. 7(a), p. 6",flow shear stress on (111)[-101] in easy glide; +-0.5 MPa
+rate_sensitivity_77K_[-123]_compression_point_05_shear_strain_rate,0.0023,1/s,digitized,"Fig. 7(a), p. 6","log axis; +-5 %; the five abscissae equal the axial rates E, D, C, B, A of Fig. 5 multiplied by 0.467 (not divided), see notes"
+rate_sensitivity_77K_[-123]_compression_point_05_shear_stress,114.8,MPa,digitized,"Fig. 7(a), p. 6",flow shear stress on (111)[-101] in easy glide; +-0.5 MPa
+rate_sensitivity_RT_[-123]_compression_point_01_shear_strain_rate,9.3e-07,1/s,digitized,"Fig. 7(a), p. 6","log axis; +-5 %; the five abscissae equal the axial rates E, D, C, B, A of Fig. 5 multiplied by 0.467 (not divided), see notes"
+rate_sensitivity_RT_[-123]_compression_point_01_shear_stress,41.6,MPa,digitized,"Fig. 7(a), p. 6",flow shear stress on (111)[-101] in easy glide; +-0.5 MPa
+rate_sensitivity_RT_[-123]_compression_point_02_shear_strain_rate,4.6e-06,1/s,digitized,"Fig. 7(a), p. 6","log axis; +-5 %; the five abscissae equal the axial rates E, D, C, B, A of Fig. 5 multiplied by 0.467 (not divided), see notes"
+rate_sensitivity_RT_[-123]_compression_point_02_shear_stress,42.8,MPa,digitized,"Fig. 7(a), p. 6",flow shear stress on (111)[-101] in easy glide; +-0.5 MPa
+rate_sensitivity_RT_[-123]_compression_point_03_shear_strain_rate,4.6e-05,1/s,digitized,"Fig. 7(a), p. 6","log axis; +-5 %; the five abscissae equal the axial rates E, D, C, B, A of Fig. 5 multiplied by 0.467 (not divided), see notes"
+rate_sensitivity_RT_[-123]_compression_point_03_shear_stress,45.1,MPa,digitized,"Fig. 7(a), p. 6",flow shear stress on (111)[-101] in easy glide; +-0.5 MPa
+rate_sensitivity_RT_[-123]_compression_point_04_shear_strain_rate,0.00047,1/s,digitized,"Fig. 7(a), p. 6","log axis; +-5 %; the five abscissae equal the axial rates E, D, C, B, A of Fig. 5 multiplied by 0.467 (not divided), see notes"
+rate_sensitivity_RT_[-123]_compression_point_04_shear_stress,47.7,MPa,digitized,"Fig. 7(a), p. 6",flow shear stress on (111)[-101] in easy glide; +-0.5 MPa
+rate_sensitivity_RT_[-123]_compression_point_05_shear_strain_rate,0.0023,1/s,digitized,"Fig. 7(a), p. 6","log axis; +-5 %; the five abscissae equal the axial rates E, D, C, B, A of Fig. 5 multiplied by 0.467 (not divided), see notes"
+rate_sensitivity_RT_[-123]_compression_point_05_shear_stress,49.7,MPa,digitized,"Fig. 7(a), p. 6",flow shear stress on (111)[-101] in easy glide; +-0.5 MPa
+rate_sensitivity_exponent_m_77K,0.015,-,derived,"Fig. 7(a), p. 6",d ln(tau) / d ln(rate) between the first and last digitized points: ln(114.8/101.9)/ln(2500); 1/m about 66
+rate_sensitivity_exponent_m_RT,0.023,-,derived,"Fig. 7(a), p. 6",ln(49.7/41.6)/ln(2500); 1/m about 44
+stage_I_extent_RT_tension,10,% plastic strain,reported_text,"Sec. 3.4, p. 6","about 10 %; easy glide, low work-hardening"
+stage_I_extent_77K_tension,10,% plastic strain,reported_text,"Sec. 3.4, p. 6",more than 10 %
+stage_I_extent_RT_compression,10,% strain,reported_text,"Sec. 3.3.1, p. 4-5; Fig. 4",more than 10 % strain
+stage_I_hardening_rate,,MPa,unavailable,"Sec. 3.4, p. 6",only described as low; no number
+stage_II_hardening_rate_RT_tension,G/272,-,reported_text,"Sec. 3.4, p. 6",normalized by the shear modulus G; which G and whether the slope is of resolved shear or of axial stress is not stated
+stage_II_hardening_rate_77K_tension,G/228,-,reported_text,"Sec. 3.4, p. 6",
+stage_II_hardening_rate_RT_tension_if_G_76.1GPa,279.8,MPa,derived,"Sec. 3.4, p. 6; Table 1",76100 / 272
+stage_II_hardening_rate_77K_tension_if_G_76.1GPa,333.8,MPa,derived,"Sec. 3.4, p. 6; Table 1",76100 / 228
+stage_II_slope_engineering_curve_RT_tension,275,MPa per unit engineering strain,digitized,"Fig. 9(a), p. 7","linear fit of the digitized curve between 25-30 % and 70-80 % strain gives 272-279; this matches G/272 with G = 76.1 GPa, which suggests the quoted rate is the slope of the engineering stress-strain curve (my inference)"
+stage_II_slope_engineering_curve_77K_tension,330,MPa per unit engineering strain,digitized,"Fig. 9(a), p. 7",fits between 25 % and 85 % strain give 326-340; compare G/228 = 334 MPa with G = 76.1 GPa
+shear_stress_shear_strain_curves,,-,unavailable,whole paper,no resolved shear stress against shear strain curve is given for the large-strain tests
+ultimate_tensile_strength_RT_engineering,320,MPa,reported_text,"Sec. 3.4, p. 6",around 320 MPa; necking starts there; digitized maximum 315 MPa at 104 % strain
+max_engineering_stress_77K_tension,571,MPa,digitized,"Fig. 9(a), p. 7",at 212 % engineering strain; +-4 MPa
+twinning_RT_tension,not observed,-,reported_text,"Sec. 3.4, p. 6",SEM-EBSD and TEM: no deformation twinning at room temperature at any strain up to failure
+twinning_compression_easy_glide_all_temperatures,not observed,-,reported_text,"Sec. 3.3.2, p. 5",absent in the strain range of easy glide at all temperatures (Supplementary Fig. S2)
+twinning_77K_tension,observed,-,reported_text,"Sec. 3.4, p. 6-8",Lueders-type band that sweeps the gage length
+twin_system_observed,(-1 -1 1)[-1 2 1],Miller,reported_text,"Sec. 3.4, p. 8",conjugate twinning; on the plane of the conjugate slip system; plane-direction orthogonality and Schmid factor 0.425 for a [-5 4 9] axis checked here
+twin_shear_magnitude,,-,unavailable,whole paper,"not stated (the model value 0.707 is the crystallographic FCC twin shear, not a number from the paper)"
+twinning_onset_plastic_strain_77K_[-123]_tension_text,80,% plastic strain,reported_text,"Sec. 3.4, p. 6; Conclusions, p. 11",about 80 %; sudden change of work-hardening rate in stage II
+twinning_onset_plastic_strain_77K_[-123]_tension_abstract,85,% plastic strain,reported_text,"abstract, p. 1",about 85 %; the abstract and the body differ
+twinning_onset_true_stress_77K_[-123]_tension,890,MPa,reported_text,"Sec. 3.4, p. 7-8",true axial stress sigma_n (1 + eps_n) at the onset
+twinning_shear_stress_77K,378,MPa,reported_text,"Sec. 3.4, p. 8; Fig. 9(b); abstract",890 MPa times Schmid factor 0.425 of (-1 -1 1)[-1 2 1] in the rotated axis [-5 4 9]
+twinning_schmid_factor_at_onset,0.425,-,reported_text,"Sec. 3.4, p. 8","lattice rotation is taken into account: the factor is for the measured axis [-5 4 9], not for the initial [-1 2 3]"
+tensile_axis_at_twinning_onset,[-5 4 9],Miller,reported_text,"Sec. 3.4, p. 7; Fig. 10(b)",approximate; EBSD after unloading; error of a few (at most several) degrees
+twinning_stress_method_cross_section,true stress from sigma_n (1 + eps_n),-,reported_text,"Sec. 3.4, p. 8",uniform elongation at constant volume assumed up to the onset; during the Lueders stage the cross-section at the onset is kept (solid line of Fig. 9(b))
+twinning_onset_engineering_strain_77K_fig9a,89,%,digitized,"Fig. 9(a), p. 7",start of the stress plateau; total strain including the compliant elastic part; +-2 %; not marked by the authors in this panel
+twinning_onset_engineering_stress_77K_fig9a,467,MPa,digitized,"Fig. 9(a), p. 7",+-4 MPa
+twinning_onset_true_strain_77K_fig9b,64.5,%,digitized,"Fig. 9(b), p. 7","point where the solid and dashed curves separate and where the dotted line ""Twinning shear stress: 378 MPa"" meets the curve; +-1 %"
+twinning_onset_true_stress_77K_fig9b,886,MPa,digitized,"Fig. 9(b), p. 7",level of the dotted horizontal line; +-7 MPa; text gives 890 MPa
+twinning_onset_true_stress_check_from_fig9a,883.0,MPa,derived,"Fig. 9(a), p. 7",467 MPa x (1 + 0.89)
+twinning_onset_engineering_strain_77K_fig10a,96,%,digitized,"Fig. 10(a), p. 8",start of the plateau of the interrupted test (second specimen); +-2 %
+twinning_onset_engineering_stress_77K_fig10a,454,MPa,digitized,"Fig. 10(a), p. 8",+-4 MPa; 454 x 1.96 = 890 MPa true stress
+twinning_onset_plastic_strain_77K_estimated_fig10a,89,% plastic strain,derived,"Fig. 10(a), p. 8",96 % minus 454 MPa / 6.7 GPa apparent unloading slope; +-3 %
+twinning_onset_plastic_strain_77K_estimated_fig9a,80,% plastic strain,derived,"Fig. 9(a), p. 7",89 % minus 467 MPa / 5 GPa apparent loading slope; +-3 %
+lueders_plateau_end_engineering_strain_77K_fig9a,115,%,digitized,"Fig. 9(a), p. 7","stress stays within 2 MPa of 466 MPa from 89 % to about 115 %; end ill-defined, +-5 %"
+twinning_onset_other_orientations,,-,unavailable,whole paper,only [-1 2 3] was tested in tension to large strain; no twinning onset for [-1 2 6] or [-3 9 11]
+twinning_stress_RT,,MPa,unavailable,"Sec. 3.4, p. 7","no twinning at room temperature; the authors argue the true stress (maximum about 650 MPa, Fig. 9(b)) never reaches 890 MPa"
+twin_volume_fraction_77K,0.58,-,reported_text,"Sec. 3.4, p. 9",average volume fraction of conjugate twins (TEM); the strain at which it was measured is not stated explicitly (Fig. 11: specimen deformed at 77 K to failure / unloaded from point D)
+twin_volume_fraction_evolution,,-,unavailable,whole paper,no twin fraction against strain
+twin_thickness_typical,a few to several tens,nm,reported_text,"Sec. 3.4, p. 9",wide distribution
+twin_thickness_max,200,nm,reported_text,"Sec. 3.4, p. 9",some can be as thick as 200 nm
+twin_matrix_misorientation,60,deg,reported_text,"Fig. 10(c), p. 8",about 60 deg along the line X-Y of map C
+schmid_factor_primary_slip_at_[-549],0.375,-,derived,"Sec. 3.4, p. 8",computed here for (1 1 1)[-1 0 1]
+schmid_factor_conjugate_slip_at_[-549],0.435,-,derived,"Sec. 3.4, p. 8",computed here for (-1 -1 1)[0 1 1]
+resolved_shear_stress_primary_slip_at_twinning_onset,334,MPa,derived,"Sec. 3.4, p. 8",890 x 0.375
+resolved_shear_stress_conjugate_slip_at_twinning_onset,387,MPa,derived,"Sec. 3.4, p. 8",890 x 0.435
+twinning_stress_to_crss_ratio_77K,3.38,-,derived,Sec. 3.4,378 / 112 (initial CRSS of slip at 77 K)
+lattice_rotation_path_77K_tension,"[-1 2 3] toward [-1 0 1] along the great circle, across the [0 0 1]-[-1 1 1] boundary, to about [-5 4 9]",Miller,reported_text,"Fig. 10(b) stereographic projection, p. 8; Sec. 3.4, p. 7",only the start and the orientation at interruption A are marked
+overshoot,yes,-,reported_text,"Sec. 3.4, p. 7; Conclusions, p. 11",the tensile axis overshoots the symmetry boundary and reaches approximately [-5 4 9] before conjugate twinning
+tensile_axis_at_point_A,[-5 4 9],Miller,reported_text,"Fig. 10(b), p. 8","the magenta marker in the projection has the color of point A; A is at 73 % engineering strain (67 % after unloading), before twinning"
+rotation_angle_[-123]_to_[-549],14.6,deg,derived,"Fig. 10(b), p. 8",computed here
+overshoot_angle_[-112]_to_[-549],3.7,deg,derived,"Fig. 10(b), p. 8",[-1 1 2] is where the great circle meets the [0 0 1]-[-1 1 1] boundary; computed here
+single_slip_strain_to_reach_[-112],30.9,% engineering strain,derived,-,"ideal primary single slip from [-1 2 3] (shear 0.612); computed here, not from the paper"
+single_slip_strain_to_reach_[-549],47.6,% engineering strain,derived,-,"ideal primary single slip (shear 0.919); the measured axis is near [-5 4 9] only at about 67 % plastic strain, so the rotation is slower than ideal single slip"
+lattice_rotation_RT_tension,,-,unavailable,whole paper,no axis path for room temperature
+lattice_rotation_intermediate_points,,-,unavailable,"Fig. 10(b), p. 8","no orientation given for interruptions B, C, D or between 0 and A"
+failure_strain_numeric_values,,%,unavailable,Sec. 3.4,"no elongation to failure is printed; only ""much greater at 77 K than at room temperature"""
+failure_engineering_strain_RT_[-123]_tension,120,%,digitized,"Fig. 9(a), p. 7",end of the curve at 222 MPa; +-1.5 %; includes machine compliance
+failure_engineering_strain_77K_[-123]_tension,233,%,digitized,"Fig. 9(a), p. 7",end of the curve at 452 MPa; +-1.5 %
+failure_engineering_strain_77K_interrupted_test,239,%,digitized,"Fig. 10(a), p. 8",end of the dashed continuation after point D; +-2 %
+failure_mode,"necking, dimple fracture",-,reported_text,"Sec. 3.4, p. 9; Fig. 12",at both temperatures
+compression_max_strain_RT_[-123],69,%,digitized,"Fig. 4, p. 4","test stopped, no failure; text: more than 60 % plastic strain"
+interrupt_A_77K_engineering_strain,73.0,%,digitized,"Fig. 10(a), p. 8",circle centre; +-0.6 %
+interrupt_A_77K_engineering_stress,387,MPa,digitized,"Fig. 10(a), p. 8",+-4 MPa
+interrupt_A_77K_strain_after_unloading,67.2,%,digitized,"Fig. 10(a), p. 8",foot of the unloading line; +-0.6 %
+interrupt_B_77K_engineering_strain,102.4,%,digitized,"Fig. 10(a), p. 8",circle centre; +-0.6 %
+interrupt_B_77K_engineering_stress,454,MPa,digitized,"Fig. 10(a), p. 8",+-4 MPa
+interrupt_B_77K_strain_after_unloading,95.6,%,digitized,"Fig. 10(a), p. 8",foot of the unloading line; +-0.6 %
+interrupt_C_77K_engineering_strain,134.9,%,digitized,"Fig. 10(a), p. 8",circle centre; +-0.6 %
+interrupt_C_77K_engineering_stress,466,MPa,digitized,"Fig. 10(a), p. 8",+-4 MPa
+interrupt_C_77K_strain_after_unloading,127.8,%,digitized,"Fig. 10(a), p. 8",foot of the unloading line; +-0.6 %
+interrupt_D_77K_engineering_strain,218.7,%,digitized,"Fig. 10(a), p. 8",circle centre; +-0.6 %
+interrupt_D_77K_engineering_stress,549,MPa,digitized,"Fig. 10(a), p. 8",+-4 MPa
+interrupt_D_77K_strain_after_unloading,210.8,%,digitized,"Fig. 10(a), p. 8",foot of the unloading line; +-0.6 %
+interrupt_A_observation,no twins,-,reported_text,"Sec. 3.4, p. 7",no evidence of deformation twinning up to point A
+interrupt_B_observation,Lueders band front inside the gage length,-,reported_text,"Sec. 3.4, p. 7; Fig. 10(b)",twins on (-1 -1 1)
+curve_77K_[-123]_tension_eng_point_01_strain,5,%,digitized,"Fig. 9(a), p. 7",engineering strain dL/L0 as plotted (contains machine compliance); +-1 % absolute; upper yield point
+curve_77K_[-123]_tension_eng_point_01_stress,247,MPa,digitized,"Fig. 9(a), p. 7","engineering stress F/A0, normal (axial); +-4 MPa; upper yield point"
+curve_77K_[-123]_tension_eng_point_02_strain,8,%,digitized,"Fig. 9(a), p. 7",engineering strain dL/L0 as plotted (contains machine compliance); +-1 % absolute
+curve_77K_[-123]_tension_eng_point_02_stress,244,MPa,digitized,"Fig. 9(a), p. 7","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_77K_[-123]_tension_eng_point_03_strain,20,%,digitized,"Fig. 9(a), p. 7",engineering strain dL/L0 as plotted (contains machine compliance); +-1 % absolute
+curve_77K_[-123]_tension_eng_point_03_stress,258,MPa,digitized,"Fig. 9(a), p. 7","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_77K_[-123]_tension_eng_point_04_strain,35,%,digitized,"Fig. 9(a), p. 7",engineering strain dL/L0 as plotted (contains machine compliance); +-1 % absolute
+curve_77K_[-123]_tension_eng_point_04_stress,293,MPa,digitized,"Fig. 9(a), p. 7","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_77K_[-123]_tension_eng_point_05_strain,50,%,digitized,"Fig. 9(a), p. 7",engineering strain dL/L0 as plotted (contains machine compliance); +-1 % absolute
+curve_77K_[-123]_tension_eng_point_05_stress,340,MPa,digitized,"Fig. 9(a), p. 7","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_77K_[-123]_tension_eng_point_06_strain,65,%,digitized,"Fig. 9(a), p. 7",engineering strain dL/L0 as plotted (contains machine compliance); +-1 % absolute
+curve_77K_[-123]_tension_eng_point_06_stress,390,MPa,digitized,"Fig. 9(a), p. 7","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_77K_[-123]_tension_eng_point_07_strain,80,%,digitized,"Fig. 9(a), p. 7",engineering strain dL/L0 as plotted (contains machine compliance); +-1 % absolute
+curve_77K_[-123]_tension_eng_point_07_stress,443,MPa,digitized,"Fig. 9(a), p. 7","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_77K_[-123]_tension_eng_point_08_strain,89,%,digitized,"Fig. 9(a), p. 7",engineering strain dL/L0 as plotted (contains machine compliance); +-1 % absolute; ONSET OF TWINNING as read here (start of plateau; the authors mark it only in Fig. 9(b))
+curve_77K_[-123]_tension_eng_point_08_stress,467,MPa,digitized,"Fig. 9(a), p. 7","engineering stress F/A0, normal (axial); +-4 MPa; ONSET OF TWINNING as read here (start of plateau; the authors mark it only in Fig. 9(b))"
+curve_77K_[-123]_tension_eng_point_09_strain,105,%,digitized,"Fig. 9(a), p. 7",engineering strain dL/L0 as plotted (contains machine compliance); +-1 % absolute
+curve_77K_[-123]_tension_eng_point_09_stress,465,MPa,digitized,"Fig. 9(a), p. 7","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_77K_[-123]_tension_eng_point_10_strain,130,%,digitized,"Fig. 9(a), p. 7",engineering strain dL/L0 as plotted (contains machine compliance); +-1 % absolute
+curve_77K_[-123]_tension_eng_point_10_stress,474,MPa,digitized,"Fig. 9(a), p. 7","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_77K_[-123]_tension_eng_point_11_strain,155,%,digitized,"Fig. 9(a), p. 7",engineering strain dL/L0 as plotted (contains machine compliance); +-1 % absolute
+curve_77K_[-123]_tension_eng_point_11_stress,498,MPa,digitized,"Fig. 9(a), p. 7","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_77K_[-123]_tension_eng_point_12_strain,180,%,digitized,"Fig. 9(a), p. 7",engineering strain dL/L0 as plotted (contains machine compliance); +-1 % absolute
+curve_77K_[-123]_tension_eng_point_12_stress,531,MPa,digitized,"Fig. 9(a), p. 7","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_77K_[-123]_tension_eng_point_13_strain,200,%,digitized,"Fig. 9(a), p. 7",engineering strain dL/L0 as plotted (contains machine compliance); +-1 % absolute
+curve_77K_[-123]_tension_eng_point_13_stress,559,MPa,digitized,"Fig. 9(a), p. 7","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_77K_[-123]_tension_eng_point_14_strain,212,%,digitized,"Fig. 9(a), p. 7",engineering strain dL/L0 as plotted (contains machine compliance); +-1 % absolute; maximum
+curve_77K_[-123]_tension_eng_point_14_stress,571,MPa,digitized,"Fig. 9(a), p. 7","engineering stress F/A0, normal (axial); +-4 MPa; maximum"
+curve_77K_[-123]_tension_eng_point_15_strain,225,%,digitized,"Fig. 9(a), p. 7",engineering strain dL/L0 as plotted (contains machine compliance); +-1 % absolute
+curve_77K_[-123]_tension_eng_point_15_stress,530,MPa,digitized,"Fig. 9(a), p. 7","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_77K_[-123]_tension_eng_point_16_strain,233,%,digitized,"Fig. 9(a), p. 7",engineering strain dL/L0 as plotted (contains machine compliance); +-1 % absolute; end of curve (failure)
+curve_77K_[-123]_tension_eng_point_16_stress,452,MPa,digitized,"Fig. 9(a), p. 7","engineering stress F/A0, normal (axial); +-4 MPa; end of curve (failure)"
+curve_RT_[-123]_tension_eng_point_01_strain,4,%,digitized,"Fig. 9(a), p. 7",engineering strain dL/L0 as plotted (contains machine compliance); +-1 % absolute; yield plateau
+curve_RT_[-123]_tension_eng_point_01_stress,107,MPa,digitized,"Fig. 9(a), p. 7","engineering stress F/A0, normal (axial); +-4 MPa; yield plateau"
+curve_RT_[-123]_tension_eng_point_02_strain,10,%,digitized,"Fig. 9(a), p. 7",engineering strain dL/L0 as plotted (contains machine compliance); +-1 % absolute
+curve_RT_[-123]_tension_eng_point_02_stress,112,MPa,digitized,"Fig. 9(a), p. 7","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_RT_[-123]_tension_eng_point_03_strain,20,%,digitized,"Fig. 9(a), p. 7",engineering strain dL/L0 as plotted (contains machine compliance); +-1 % absolute
+curve_RT_[-123]_tension_eng_point_03_stress,128,MPa,digitized,"Fig. 9(a), p. 7","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_RT_[-123]_tension_eng_point_04_strain,30,%,digitized,"Fig. 9(a), p. 7",engineering strain dL/L0 as plotted (contains machine compliance); +-1 % absolute
+curve_RT_[-123]_tension_eng_point_04_stress,148,MPa,digitized,"Fig. 9(a), p. 7","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_RT_[-123]_tension_eng_point_05_strain,40,%,digitized,"Fig. 9(a), p. 7",engineering strain dL/L0 as plotted (contains machine compliance); +-1 % absolute
+curve_RT_[-123]_tension_eng_point_05_stress,176,MPa,digitized,"Fig. 9(a), p. 7","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_RT_[-123]_tension_eng_point_06_strain,50,%,digitized,"Fig. 9(a), p. 7",engineering strain dL/L0 as plotted (contains machine compliance); +-1 % absolute
+curve_RT_[-123]_tension_eng_point_06_stress,202,MPa,digitized,"Fig. 9(a), p. 7","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_RT_[-123]_tension_eng_point_07_strain,60,%,digitized,"Fig. 9(a), p. 7",engineering strain dL/L0 as plotted (contains machine compliance); +-1 % absolute
+curve_RT_[-123]_tension_eng_point_07_stress,232,MPa,digitized,"Fig. 9(a), p. 7","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_RT_[-123]_tension_eng_point_08_strain,70,%,digitized,"Fig. 9(a), p. 7",engineering strain dL/L0 as plotted (contains machine compliance); +-1 % absolute
+curve_RT_[-123]_tension_eng_point_08_stress,258,MPa,digitized,"Fig. 9(a), p. 7","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_RT_[-123]_tension_eng_point_09_strain,80,%,digitized,"Fig. 9(a), p. 7",engineering strain dL/L0 as plotted (contains machine compliance); +-1 % absolute
+curve_RT_[-123]_tension_eng_point_09_stress,282,MPa,digitized,"Fig. 9(a), p. 7","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_RT_[-123]_tension_eng_point_10_strain,90,%,digitized,"Fig. 9(a), p. 7",engineering strain dL/L0 as plotted (contains machine compliance); +-1 % absolute
+curve_RT_[-123]_tension_eng_point_10_stress,302,MPa,digitized,"Fig. 9(a), p. 7","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_RT_[-123]_tension_eng_point_11_strain,100,%,digitized,"Fig. 9(a), p. 7",engineering strain dL/L0 as plotted (contains machine compliance); +-1 % absolute
+curve_RT_[-123]_tension_eng_point_11_stress,313,MPa,digitized,"Fig. 9(a), p. 7","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_RT_[-123]_tension_eng_point_12_strain,104,%,digitized,"Fig. 9(a), p. 7",engineering strain dL/L0 as plotted (contains machine compliance); +-1 % absolute; maximum (text: about 320 MPa)
+curve_RT_[-123]_tension_eng_point_12_stress,315,MPa,digitized,"Fig. 9(a), p. 7","engineering stress F/A0, normal (axial); +-4 MPa; maximum (text: about 320 MPa)"
+curve_RT_[-123]_tension_eng_point_13_strain,110,%,digitized,"Fig. 9(a), p. 7",engineering strain dL/L0 as plotted (contains machine compliance); +-1 % absolute
+curve_RT_[-123]_tension_eng_point_13_stress,310,MPa,digitized,"Fig. 9(a), p. 7","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_RT_[-123]_tension_eng_point_14_strain,115,%,digitized,"Fig. 9(a), p. 7",engineering strain dL/L0 as plotted (contains machine compliance); +-1 % absolute
+curve_RT_[-123]_tension_eng_point_14_stress,290,MPa,digitized,"Fig. 9(a), p. 7","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_RT_[-123]_tension_eng_point_15_strain,120,%,digitized,"Fig. 9(a), p. 7",engineering strain dL/L0 as plotted (contains machine compliance); +-1 % absolute; end of curve (failure); no twinning at RT
+curve_RT_[-123]_tension_eng_point_15_stress,222,MPa,digitized,"Fig. 9(a), p. 7","engineering stress F/A0, normal (axial); +-4 MPa; end of curve (failure); no twinning at RT"
+curve_77K_[-123]_tension_true_solid_point_01_strain,4,%,digitized,"Fig. 9(b), p. 7",true strain ln(1+eps_n) as plotted; +-0.5 % absolute
+curve_77K_[-123]_tension_true_solid_point_01_stress,255,MPa,digitized,"Fig. 9(b), p. 7","true stress sigma_n(1+eps_n), normal (axial); +-7 MPa"
+curve_77K_[-123]_tension_true_solid_point_02_strain,10,%,digitized,"Fig. 9(b), p. 7",true strain ln(1+eps_n) as plotted; +-0.5 % absolute
+curve_77K_[-123]_tension_true_solid_point_02_stress,268,MPa,digitized,"Fig. 9(b), p. 7","true stress sigma_n(1+eps_n), normal (axial); +-7 MPa"
+curve_77K_[-123]_tension_true_solid_point_03_strain,20,%,digitized,"Fig. 9(b), p. 7",true strain ln(1+eps_n) as plotted; +-0.5 % absolute
+curve_77K_[-123]_tension_true_solid_point_03_stress,320,MPa,digitized,"Fig. 9(b), p. 7","true stress sigma_n(1+eps_n), normal (axial); +-7 MPa"
+curve_77K_[-123]_tension_true_solid_point_04_strain,30,%,digitized,"Fig. 9(b), p. 7",true strain ln(1+eps_n) as plotted; +-0.5 % absolute
+curve_77K_[-123]_tension_true_solid_point_04_stress,398,MPa,digitized,"Fig. 9(b), p. 7","true stress sigma_n(1+eps_n), normal (axial); +-7 MPa"
+curve_77K_[-123]_tension_true_solid_point_05_strain,40,%,digitized,"Fig. 9(b), p. 7",true strain ln(1+eps_n) as plotted; +-0.5 % absolute
+curve_77K_[-123]_tension_true_solid_point_05_stress,507,MPa,digitized,"Fig. 9(b), p. 7","true stress sigma_n(1+eps_n), normal (axial); +-7 MPa"
+curve_77K_[-123]_tension_true_solid_point_06_strain,50,%,digitized,"Fig. 9(b), p. 7",true strain ln(1+eps_n) as plotted; +-0.5 % absolute
+curve_77K_[-123]_tension_true_solid_point_06_stress,652,MPa,digitized,"Fig. 9(b), p. 7","true stress sigma_n(1+eps_n), normal (axial); +-7 MPa"
+curve_77K_[-123]_tension_true_solid_point_07_strain,60,%,digitized,"Fig. 9(b), p. 7",true strain ln(1+eps_n) as plotted; +-0.5 % absolute
+curve_77K_[-123]_tension_true_solid_point_07_stress,830,MPa,digitized,"Fig. 9(b), p. 7","true stress sigma_n(1+eps_n), normal (axial); +-7 MPa"
+curve_77K_[-123]_tension_true_solid_point_08_strain,64.5,%,digitized,"Fig. 9(b), p. 7","true strain ln(1+eps_n) as plotted; +-0.5 % absolute; ONSET OF TWINNING as marked by the authors (dotted line, 378 MPa twinning shear stress; text 890 MPa)"
+curve_77K_[-123]_tension_true_solid_point_08_stress,886,MPa,digitized,"Fig. 9(b), p. 7","true stress sigma_n(1+eps_n), normal (axial); +-7 MPa; ONSET OF TWINNING as marked by the authors (dotted line, 378 MPa twinning shear stress; text 890 MPa)"
+curve_77K_[-123]_tension_true_solid_point_09_strain,70,%,digitized,"Fig. 9(b), p. 7",true strain ln(1+eps_n) as plotted; +-0.5 % absolute; after the onset the solid line uses the cross-section at the onset
+curve_77K_[-123]_tension_true_solid_point_09_stress,875,MPa,digitized,"Fig. 9(b), p. 7","true stress sigma_n(1+eps_n), normal (axial); +-7 MPa; after the onset the solid line uses the cross-section at the onset"
+curve_77K_[-123]_tension_true_solid_point_10_strain,80,%,digitized,"Fig. 9(b), p. 7",true strain ln(1+eps_n) as plotted; +-0.5 % absolute
+curve_77K_[-123]_tension_true_solid_point_10_stress,890,MPa,digitized,"Fig. 9(b), p. 7","true stress sigma_n(1+eps_n), normal (axial); +-7 MPa"
+curve_77K_[-123]_tension_true_solid_point_11_strain,90,%,digitized,"Fig. 9(b), p. 7",true strain ln(1+eps_n) as plotted; +-0.5 % absolute
+curve_77K_[-123]_tension_true_solid_point_11_stress,928,MPa,digitized,"Fig. 9(b), p. 7","true stress sigma_n(1+eps_n), normal (axial); +-7 MPa"
+curve_77K_[-123]_tension_true_solid_point_12_strain,100,%,digitized,"Fig. 9(b), p. 7",true strain ln(1+eps_n) as plotted; +-0.5 % absolute
+curve_77K_[-123]_tension_true_solid_point_12_stress,994,MPa,digitized,"Fig. 9(b), p. 7","true stress sigma_n(1+eps_n), normal (axial); +-7 MPa"
+curve_77K_[-123]_tension_true_solid_point_13_strain,110,%,digitized,"Fig. 9(b), p. 7",true strain ln(1+eps_n) as plotted; +-0.5 % absolute
+curve_77K_[-123]_tension_true_solid_point_13_stress,1067,MPa,digitized,"Fig. 9(b), p. 7","true stress sigma_n(1+eps_n), normal (axial); +-7 MPa"
+curve_77K_[-123]_tension_true_solid_point_14_strain,112.4,%,digitized,"Fig. 9(b), p. 7",true strain ln(1+eps_n) as plotted; +-0.5 % absolute; end of curve
+curve_77K_[-123]_tension_true_solid_point_14_stress,1075,MPa,digitized,"Fig. 9(b), p. 7","true stress sigma_n(1+eps_n), normal (axial); +-7 MPa; end of curve"
+curve_77K_[-123]_tension_true_dashed_point_01_strain,67,%,digitized,"Fig. 9(b), p. 7",true strain ln(1+eps_n) as plotted; +-0.5 % absolute
+curve_77K_[-123]_tension_true_dashed_point_01_stress,907,MPa,digitized,"Fig. 9(b), p. 7",true stress by Eq. (2) continued through the Lueders stage (dashed line; the authors prefer the solid line); +-10 MPa
+curve_77K_[-123]_tension_true_dashed_point_02_strain,70,%,digitized,"Fig. 9(b), p. 7",true strain ln(1+eps_n) as plotted; +-0.5 % absolute
+curve_77K_[-123]_tension_true_dashed_point_02_stress,935,MPa,digitized,"Fig. 9(b), p. 7",true stress by Eq. (2) continued through the Lueders stage (dashed line; the authors prefer the solid line); +-10 MPa
+curve_77K_[-123]_tension_true_dashed_point_03_strain,75,%,digitized,"Fig. 9(b), p. 7",true strain ln(1+eps_n) as plotted; +-0.5 % absolute
+curve_77K_[-123]_tension_true_dashed_point_03_stress,986,MPa,digitized,"Fig. 9(b), p. 7",true stress by Eq. (2) continued through the Lueders stage (dashed line; the authors prefer the solid line); +-10 MPa
+curve_77K_[-123]_tension_true_dashed_point_04_strain,80,%,digitized,"Fig. 9(b), p. 7",true strain ln(1+eps_n) as plotted; +-0.5 % absolute
+curve_77K_[-123]_tension_true_dashed_point_04_stress,1051,MPa,digitized,"Fig. 9(b), p. 7",true stress by Eq. (2) continued through the Lueders stage (dashed line; the authors prefer the solid line); +-10 MPa
+curve_77K_[-123]_tension_true_dashed_point_05_strain,85,%,digitized,"Fig. 9(b), p. 7",true strain ln(1+eps_n) as plotted; +-0.5 % absolute
+curve_77K_[-123]_tension_true_dashed_point_05_stress,1115,MPa,digitized,"Fig. 9(b), p. 7",true stress by Eq. (2) continued through the Lueders stage (dashed line; the authors prefer the solid line); +-10 MPa
+curve_77K_[-123]_tension_true_dashed_point_06_strain,90,%,digitized,"Fig. 9(b), p. 7",true strain ln(1+eps_n) as plotted; +-0.5 % absolute
+curve_77K_[-123]_tension_true_dashed_point_06_stress,1214,MPa,digitized,"Fig. 9(b), p. 7",true stress by Eq. (2) continued through the Lueders stage (dashed line; the authors prefer the solid line); +-10 MPa
+curve_77K_[-123]_tension_true_dashed_point_07_strain,95,%,digitized,"Fig. 9(b), p. 7",true strain ln(1+eps_n) as plotted; +-0.5 % absolute
+curve_77K_[-123]_tension_true_dashed_point_07_stress,1315,MPa,digitized,"Fig. 9(b), p. 7",true stress by Eq. (2) continued through the Lueders stage (dashed line; the authors prefer the solid line); +-10 MPa
+curve_77K_[-123]_tension_true_dashed_point_08_strain,100,%,digitized,"Fig. 9(b), p. 7",true strain ln(1+eps_n) as plotted; +-0.5 % absolute
+curve_77K_[-123]_tension_true_dashed_point_08_stress,1437,MPa,digitized,"Fig. 9(b), p. 7",true stress by Eq. (2) continued through the Lueders stage (dashed line; the authors prefer the solid line); +-10 MPa
+curve_77K_[-123]_tension_true_dashed_point_09_strain,105,%,digitized,"Fig. 9(b), p. 7",true strain ln(1+eps_n) as plotted; +-0.5 % absolute
+curve_77K_[-123]_tension_true_dashed_point_09_stress,1568,MPa,digitized,"Fig. 9(b), p. 7",true stress by Eq. (2) continued through the Lueders stage (dashed line; the authors prefer the solid line); +-10 MPa
+curve_77K_[-123]_tension_true_dashed_point_10_strain,110,%,digitized,"Fig. 9(b), p. 7",true strain ln(1+eps_n) as plotted; +-0.5 % absolute
+curve_77K_[-123]_tension_true_dashed_point_10_stress,1705,MPa,digitized,"Fig. 9(b), p. 7",true stress by Eq. (2) continued through the Lueders stage (dashed line; the authors prefer the solid line); +-10 MPa
+curve_77K_[-123]_tension_true_dashed_point_11_strain,112.4,%,digitized,"Fig. 9(b), p. 7",true strain ln(1+eps_n) as plotted; +-0.5 % absolute; end of curve
+curve_77K_[-123]_tension_true_dashed_point_11_stress,1764,MPa,digitized,"Fig. 9(b), p. 7",true stress by Eq. (2) continued through the Lueders stage (dashed line; the authors prefer the solid line); +-10 MPa; end of curve
+curve_RT_[-123]_tension_true_point_01_strain,3,%,digitized,"Fig. 9(b), p. 7",true strain ln(1+eps_n) as plotted; +-0.5 % absolute
+curve_RT_[-123]_tension_true_point_01_stress,107,MPa,digitized,"Fig. 9(b), p. 7","true stress sigma_n(1+eps_n), normal (axial); +-7 MPa"
+curve_RT_[-123]_tension_true_point_02_strain,10,%,digitized,"Fig. 9(b), p. 7",true strain ln(1+eps_n) as plotted; +-0.5 % absolute
+curve_RT_[-123]_tension_true_point_02_stress,123,MPa,digitized,"Fig. 9(b), p. 7","true stress sigma_n(1+eps_n), normal (axial); +-7 MPa"
+curve_RT_[-123]_tension_true_point_03_strain,20,%,digitized,"Fig. 9(b), p. 7",true strain ln(1+eps_n) as plotted; +-0.5 % absolute
+curve_RT_[-123]_tension_true_point_03_stress,157,MPa,digitized,"Fig. 9(b), p. 7","true stress sigma_n(1+eps_n), normal (axial); +-7 MPa"
+curve_RT_[-123]_tension_true_point_04_strain,30,%,digitized,"Fig. 9(b), p. 7",true strain ln(1+eps_n) as plotted; +-0.5 % absolute
+curve_RT_[-123]_tension_true_point_04_stress,214,MPa,digitized,"Fig. 9(b), p. 7","true stress sigma_n(1+eps_n), normal (axial); +-7 MPa"
+curve_RT_[-123]_tension_true_point_05_strain,40,%,digitized,"Fig. 9(b), p. 7",true strain ln(1+eps_n) as plotted; +-0.5 % absolute
+curve_RT_[-123]_tension_true_point_05_stress,298,MPa,digitized,"Fig. 9(b), p. 7","true stress sigma_n(1+eps_n), normal (axial); +-7 MPa"
+curve_RT_[-123]_tension_true_point_06_strain,50,%,digitized,"Fig. 9(b), p. 7",true strain ln(1+eps_n) as plotted; +-0.5 % absolute
+curve_RT_[-123]_tension_true_point_06_stress,402,MPa,digitized,"Fig. 9(b), p. 7","true stress sigma_n(1+eps_n), normal (axial); +-7 MPa"
+curve_RT_[-123]_tension_true_point_07_strain,60,%,digitized,"Fig. 9(b), p. 7",true strain ln(1+eps_n) as plotted; +-0.5 % absolute
+curve_RT_[-123]_tension_true_point_07_stress,520,MPa,digitized,"Fig. 9(b), p. 7","true stress sigma_n(1+eps_n), normal (axial); +-7 MPa"
+curve_RT_[-123]_tension_true_point_08_strain,65,%,digitized,"Fig. 9(b), p. 7",true strain ln(1+eps_n) as plotted; +-0.5 % absolute
+curve_RT_[-123]_tension_true_point_08_stress,580,MPa,digitized,"Fig. 9(b), p. 7","true stress sigma_n(1+eps_n), normal (axial); +-7 MPa"
+curve_RT_[-123]_tension_true_point_09_strain,70,%,digitized,"Fig. 9(b), p. 7",true strain ln(1+eps_n) as plotted; +-0.5 % absolute
+curve_RT_[-123]_tension_true_point_09_stress,631,MPa,digitized,"Fig. 9(b), p. 7","true stress sigma_n(1+eps_n), normal (axial); +-7 MPa"
+curve_RT_[-123]_tension_true_point_10_strain,73.5,%,digitized,"Fig. 9(b), p. 7","true strain ln(1+eps_n) as plotted; +-0.5 % absolute; end of curve (the curve stops near the maximum load, before the necking part of Fig. 9(a))"
+curve_RT_[-123]_tension_true_point_10_stress,652,MPa,digitized,"Fig. 9(b), p. 7","true stress sigma_n(1+eps_n), normal (axial); +-7 MPa; end of curve (the curve stops near the maximum load, before the necking part of Fig. 9(a))"
+curve_77K_[-123]_tension_interrupted_eng_point_01_strain,8.6,%,digitized,"Fig. 10(a), p. 8","engineering strain as plotted, cumulative over the interruptions; +-0.6 %; upper yield point"
+curve_77K_[-123]_tension_interrupted_eng_point_01_stress,245,MPa,digitized,"Fig. 10(a), p. 8","engineering stress F/A0, normal (axial); +-4 MPa; upper yield point"
+curve_77K_[-123]_tension_interrupted_eng_point_02_strain,12,%,digitized,"Fig. 10(a), p. 8","engineering strain as plotted, cumulative over the interruptions; +-0.6 %"
+curve_77K_[-123]_tension_interrupted_eng_point_02_stress,242,MPa,digitized,"Fig. 10(a), p. 8","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_77K_[-123]_tension_interrupted_eng_point_03_strain,20,%,digitized,"Fig. 10(a), p. 8","engineering strain as plotted, cumulative over the interruptions; +-0.6 %"
+curve_77K_[-123]_tension_interrupted_eng_point_03_stress,250,MPa,digitized,"Fig. 10(a), p. 8","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_77K_[-123]_tension_interrupted_eng_point_04_strain,30,%,digitized,"Fig. 10(a), p. 8","engineering strain as plotted, cumulative over the interruptions; +-0.6 %"
+curve_77K_[-123]_tension_interrupted_eng_point_04_stress,269,MPa,digitized,"Fig. 10(a), p. 8","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_77K_[-123]_tension_interrupted_eng_point_05_strain,40,%,digitized,"Fig. 10(a), p. 8","engineering strain as plotted, cumulative over the interruptions; +-0.6 %"
+curve_77K_[-123]_tension_interrupted_eng_point_05_stress,296,MPa,digitized,"Fig. 10(a), p. 8","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_77K_[-123]_tension_interrupted_eng_point_06_strain,51,%,digitized,"Fig. 10(a), p. 8","engineering strain as plotted, cumulative over the interruptions; +-0.6 %"
+curve_77K_[-123]_tension_interrupted_eng_point_06_stress,327,MPa,digitized,"Fig. 10(a), p. 8","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_77K_[-123]_tension_interrupted_eng_point_07_strain,61,%,digitized,"Fig. 10(a), p. 8","engineering strain as plotted, cumulative over the interruptions; +-0.6 %"
+curve_77K_[-123]_tension_interrupted_eng_point_07_stress,356,MPa,digitized,"Fig. 10(a), p. 8","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_77K_[-123]_tension_interrupted_eng_point_08_strain,70,%,digitized,"Fig. 10(a), p. 8","engineering strain as plotted, cumulative over the interruptions; +-0.6 %"
+curve_77K_[-123]_tension_interrupted_eng_point_08_stress,381,MPa,digitized,"Fig. 10(a), p. 8","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_77K_[-123]_tension_interrupted_eng_point_09_strain,73,%,digitized,"Fig. 10(a), p. 8","engineering strain as plotted, cumulative over the interruptions; +-0.6 %; interruption A"
+curve_77K_[-123]_tension_interrupted_eng_point_09_stress,387,MPa,digitized,"Fig. 10(a), p. 8","engineering stress F/A0, normal (axial); +-4 MPa; interruption A"
+curve_77K_[-123]_tension_interrupted_eng_point_10_strain,80,%,digitized,"Fig. 10(a), p. 8","engineering strain as plotted, cumulative over the interruptions; +-0.6 %"
+curve_77K_[-123]_tension_interrupted_eng_point_10_stress,409,MPa,digitized,"Fig. 10(a), p. 8","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_77K_[-123]_tension_interrupted_eng_point_11_strain,90,%,digitized,"Fig. 10(a), p. 8","engineering strain as plotted, cumulative over the interruptions; +-0.6 %"
+curve_77K_[-123]_tension_interrupted_eng_point_11_stress,440,MPa,digitized,"Fig. 10(a), p. 8","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_77K_[-123]_tension_interrupted_eng_point_12_strain,96,%,digitized,"Fig. 10(a), p. 8","engineering strain as plotted, cumulative over the interruptions; +-0.6 %; ONSET OF TWINNING as read here (start of plateau)"
+curve_77K_[-123]_tension_interrupted_eng_point_12_stress,454,MPa,digitized,"Fig. 10(a), p. 8","engineering stress F/A0, normal (axial); +-4 MPa; ONSET OF TWINNING as read here (start of plateau)"
+curve_77K_[-123]_tension_interrupted_eng_point_13_strain,102.4,%,digitized,"Fig. 10(a), p. 8","engineering strain as plotted, cumulative over the interruptions; +-0.6 %; interruption B"
+curve_77K_[-123]_tension_interrupted_eng_point_13_stress,454,MPa,digitized,"Fig. 10(a), p. 8","engineering stress F/A0, normal (axial); +-4 MPa; interruption B"
+curve_77K_[-123]_tension_interrupted_eng_point_14_strain,120,%,digitized,"Fig. 10(a), p. 8","engineering strain as plotted, cumulative over the interruptions; +-0.6 %"
+curve_77K_[-123]_tension_interrupted_eng_point_14_stress,457,MPa,digitized,"Fig. 10(a), p. 8","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_77K_[-123]_tension_interrupted_eng_point_15_strain,134.9,%,digitized,"Fig. 10(a), p. 8","engineering strain as plotted, cumulative over the interruptions; +-0.6 %; interruption C"
+curve_77K_[-123]_tension_interrupted_eng_point_15_stress,466,MPa,digitized,"Fig. 10(a), p. 8","engineering stress F/A0, normal (axial); +-4 MPa; interruption C"
+curve_77K_[-123]_tension_interrupted_eng_point_16_strain,151,%,digitized,"Fig. 10(a), p. 8","engineering strain as plotted, cumulative over the interruptions; +-0.6 %"
+curve_77K_[-123]_tension_interrupted_eng_point_16_stress,482,MPa,digitized,"Fig. 10(a), p. 8","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_77K_[-123]_tension_interrupted_eng_point_17_strain,176,%,digitized,"Fig. 10(a), p. 8","engineering strain as plotted, cumulative over the interruptions; +-0.6 %"
+curve_77K_[-123]_tension_interrupted_eng_point_17_stress,507,MPa,digitized,"Fig. 10(a), p. 8","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_77K_[-123]_tension_interrupted_eng_point_18_strain,201,%,digitized,"Fig. 10(a), p. 8","engineering strain as plotted, cumulative over the interruptions; +-0.6 %"
+curve_77K_[-123]_tension_interrupted_eng_point_18_stress,536,MPa,digitized,"Fig. 10(a), p. 8","engineering stress F/A0, normal (axial); +-4 MPa"
+curve_77K_[-123]_tension_interrupted_eng_point_19_strain,218.7,%,digitized,"Fig. 10(a), p. 8","engineering strain as plotted, cumulative over the interruptions; +-0.6 %; interruption D; a dashed continuation runs to about 239 %"
+curve_77K_[-123]_tension_interrupted_eng_point_19_stress,549,MPa,digitized,"Fig. 10(a), p. 8","engineering stress F/A0, normal (axial); +-4 MPa; interruption D; a dashed continuation runs to about 239 %"
+curve_RT_[-123]_compression_eng_point_01_strain,1.2,%,digitized,"Fig. 4, p. 4",compressive engineering strain (magnitude) as plotted; +-0.5 %; yield / start of easy glide
+curve_RT_[-123]_compression_eng_point_01_stress,95,MPa,digitized,"Fig. 4, p. 4","compressive engineering stress (magnitude), normal (axial); +-15 MPa; yield / start of easy glide"
+curve_RT_[-123]_compression_eng_point_02_strain,5.7,%,digitized,"Fig. 4, p. 4",compressive engineering strain (magnitude) as plotted; +-0.5 %
+curve_RT_[-123]_compression_eng_point_02_stress,110,MPa,digitized,"Fig. 4, p. 4","compressive engineering stress (magnitude), normal (axial); +-15 MPa"
+curve_RT_[-123]_compression_eng_point_03_strain,10.2,%,digitized,"Fig. 4, p. 4",compressive engineering strain (magnitude) as plotted; +-0.5 %
+curve_RT_[-123]_compression_eng_point_03_stress,125,MPa,digitized,"Fig. 4, p. 4","compressive engineering stress (magnitude), normal (axial); +-15 MPa"
+curve_RT_[-123]_compression_eng_point_04_strain,15.6,%,digitized,"Fig. 4, p. 4",compressive engineering strain (magnitude) as plotted; +-0.5 %
+curve_RT_[-123]_compression_eng_point_04_stress,175,MPa,digitized,"Fig. 4, p. 4","compressive engineering stress (magnitude), normal (axial); +-15 MPa"
+curve_RT_[-123]_compression_eng_point_05_strain,20.9,%,digitized,"Fig. 4, p. 4",compressive engineering strain (magnitude) as plotted; +-0.5 %
+curve_RT_[-123]_compression_eng_point_05_stress,275,MPa,digitized,"Fig. 4, p. 4","compressive engineering stress (magnitude), normal (axial); +-15 MPa"
+curve_RT_[-123]_compression_eng_point_06_strain,25.4,%,digitized,"Fig. 4, p. 4",compressive engineering strain (magnitude) as plotted; +-0.5 %
+curve_RT_[-123]_compression_eng_point_06_stress,380,MPa,digitized,"Fig. 4, p. 4","compressive engineering stress (magnitude), normal (axial); +-15 MPa"
+curve_RT_[-123]_compression_eng_point_07_strain,30.8,%,digitized,"Fig. 4, p. 4",compressive engineering strain (magnitude) as plotted; +-0.5 %
+curve_RT_[-123]_compression_eng_point_07_stress,545,MPa,digitized,"Fig. 4, p. 4","compressive engineering stress (magnitude), normal (axial); +-15 MPa"
+curve_RT_[-123]_compression_eng_point_08_strain,35.3,%,digitized,"Fig. 4, p. 4",compressive engineering strain (magnitude) as plotted; +-0.5 %
+curve_RT_[-123]_compression_eng_point_08_stress,670,MPa,digitized,"Fig. 4, p. 4","compressive engineering stress (magnitude), normal (axial); +-15 MPa"
+curve_RT_[-123]_compression_eng_point_09_strain,40.6,%,digitized,"Fig. 4, p. 4",compressive engineering strain (magnitude) as plotted; +-0.5 %
+curve_RT_[-123]_compression_eng_point_09_stress,800,MPa,digitized,"Fig. 4, p. 4","compressive engineering stress (magnitude), normal (axial); +-15 MPa"
+curve_RT_[-123]_compression_eng_point_10_strain,45.1,%,digitized,"Fig. 4, p. 4",compressive engineering strain (magnitude) as plotted; +-0.5 %
+curve_RT_[-123]_compression_eng_point_10_stress,910,MPa,digitized,"Fig. 4, p. 4","compressive engineering stress (magnitude), normal (axial); +-15 MPa"
+curve_RT_[-123]_compression_eng_point_11_strain,50.5,%,digitized,"Fig. 4, p. 4",compressive engineering strain (magnitude) as plotted; +-0.5 %
+curve_RT_[-123]_compression_eng_point_11_stress,1125,MPa,digitized,"Fig. 4, p. 4","compressive engineering stress (magnitude), normal (axial); +-15 MPa"
+curve_RT_[-123]_compression_eng_point_12_strain,55,%,digitized,"Fig. 4, p. 4",compressive engineering strain (magnitude) as plotted; +-0.5 %
+curve_RT_[-123]_compression_eng_point_12_stress,1390,MPa,digitized,"Fig. 4, p. 4","compressive engineering stress (magnitude), normal (axial); +-15 MPa"
+curve_RT_[-123]_compression_eng_point_13_strain,60.4,%,digitized,"Fig. 4, p. 4",compressive engineering strain (magnitude) as plotted; +-0.5 %
+curve_RT_[-123]_compression_eng_point_13_stress,1825,MPa,digitized,"Fig. 4, p. 4","compressive engineering stress (magnitude), normal (axial); +-15 MPa"
+curve_RT_[-123]_compression_eng_point_14_strain,64.8,%,digitized,"Fig. 4, p. 4",compressive engineering strain (magnitude) as plotted; +-0.5 %
+curve_RT_[-123]_compression_eng_point_14_stress,2210,MPa,digitized,"Fig. 4, p. 4","compressive engineering stress (magnitude), normal (axial); +-15 MPa"
+curve_RT_[-123]_compression_eng_point_15_strain,69.3,%,digitized,"Fig. 4, p. 4",compressive engineering strain (magnitude) as plotted; +-0.5 %; end of curve; platen constraint affects the curve beyond about 60 %
+curve_RT_[-123]_compression_eng_point_15_stress,2565,MPa,digitized,"Fig. 4, p. 4","compressive engineering stress (magnitude), normal (axial); +-15 MPa; end of curve; platen constraint affects the curve beyond about 60 %"
+curves_compression_RT_three_orientations,,-,unavailable,"Fig. 3(a), p. 4","curves to 2-3 % plastic strain on a relative strain axis (1 % scale bar only); not digitized; flow stress levels about 96, 100 and 110 MPa for [-1 2 3], [-1 2 6], [-3 9 11] read by eye"
+curves_compression_temperatures,,-,unavailable,"Fig. 5, p. 5",small-strain curves with strain-rate jumps on a relative strain axis; not digitized; only CRSS (Fig. 6) taken
+curve_77K_compression_large_strain,,-,unavailable,whole paper,no large-strain compression curve at 77 K
+lit_crss_RT_compression_patriarca2016,70,MPa,reported_text,"Sec. 1, p. 2","value of other authors quoted in the paper for comparison, not measured in this study"
+lit_crss_RT_tension_abuzaid2017_low,53,MPa,reported_text,"Sec. 1, p. 2","value of other authors quoted in the paper for comparison, not measured in this study"
+lit_crss_RT_tension_abuzaid2017_high,60,MPa,reported_text,"Sec. 1, p. 2","value of other authors quoted in the paper for comparison, not measured in this study"
+lit_crss_RT_tension_kireeva_wu_low,80,MPa,reported_text,"Sec. 1, p. 2","value of other authors quoted in the paper for comparison, not measured in this study"
+lit_crss_RT_tension_kireeva_wu_high,82,MPa,reported_text,"Sec. 1, p. 2","value of other authors quoted in the paper for comparison, not measured in this study"
+lit_crss_RT_micropillar_okamoto2016,38,MPa,reported_text,"Sec. 1, p. 2","value of other authors quoted in the paper for comparison, not measured in this study"
+lit_twinning_shear_stress_77K_single_crystal_low,110,MPa,reported_text,"Sec. 1, p. 2","value of other authors quoted in the paper for comparison, not measured in this study"
+lit_twinning_shear_stress_77K_single_crystal_high,175,MPa,reported_text,"Sec. 1, p. 2","value of other authors quoted in the paper for comparison, not measured in this study"
+lit_twinning_shear_stress_polycrystal_laplanche2016,235,MPa,reported_text,"Sec. 1, p. 2; Sec. 3.4, p. 8","value of other authors quoted in the paper for comparison, not measured in this study"
+lit_twinning_shear_stress_[111],153,MPa,reported_text,"Sec. 3.4, p. 8","value of other authors quoted in the paper for comparison, not measured in this study"
+lit_twinning_shear_stress_[001],210,MPa,reported_text,"Sec. 3.4, p. 8","value of other authors quoted in the paper for comparison, not measured in this study"
+lit_twinning_RT_[-123]_kireeva2017_plastic_strain,27,%,reported_text,"Sec. 3.4, p. 6","value of other authors quoted in the paper for comparison, not measured in this study"
+lit_twinning_RT_[-123]_kireeva2017_stress,140,MPa,reported_text,"Sec. 3.4, p. 6","value of other authors quoted in the paper for comparison, not measured in this study"
+lit_twin_volume_fraction_polycrystal_77K_laplanche2016,0.05,-,reported_text,"Sec. 3.4, p. 9","value of other authors quoted in the paper for comparison, not measured in this study"

@@ -304,3 +304,136 @@ on two threads of the workstation. `--only <case> ...` runs a part. Output:
 `figures/twin/B10_cohesive_interface_crack_propagation.png` and `.gif`. The last panel
 of the figure reads `results/twin/B2_propagation_summary.csv` (§14); without it the
 band of case B2 is left out.
+
+## 20. Case A7 with the hardening law of the source, and its mesh series (`docs/37`)
+
+    python3 scripts/twin_a7_check.py --law source                          # 8³ elements: prepare, run, evaluate
+    python3 scripts/twin_a7_check.py --law source --voxels 72 --cells 4    # one eighth, 64 elements
+    python3 scripts/twin_a7_check.py --law source --cells 12 --stages prepare deck   # deck and lattices for the host
+    python3 scripts/twin_a7_check.py --law source --cells 12 --formation-barrier --stages prepare deck
+    python3 scripts/twin_a7_check.py --stages series                       # table and figure of all runs on disk
+
+Needs PINNACLE at 05f09c3 or later (Phase 70: `hardening_law = saturation`,
+`pyramidal_ca2`) and the data set as in §18. The deck is
+`decks/twin/A7_mg4al_source_law.i`; a variant is a copy with other divisions and its own
+orientation file in `results/twin/A7/`. 64 and 512 elements were run on the workstation
+(94 s and 801 s on two threads).
+
+The meshes of 12³, 16³ and 24³ elements were run on the compute host with a copy of the
+PINNACLE source of Phase 70 (`~/projects/pinnacle_twin70`: the folders `src` and `schemas` of the tree that became 05f09c3)
+and the wrapper `run_twin70.sh` in the copy of this repository there:
+
+    rsync -a results/twin/A7/A7_mg4al_source_law_n12.i results/twin/A7/orientations_n12.csv \
+          rocm-server:projects/pinn-cp-pfd-benchmark/results/twin/A7/
+    ssh rocm-server 'cd ~/projects/pinn-cp-pfd-benchmark && nohup setsid ./run_twin70.sh A7_mg4al_source_law_n12.i 8 < /dev/null > /dev/null 2>&1 &'
+    rsync -a --exclude "*.pkl" rocm-server:projects/pinn-cp-pfd-benchmark/results/twin/A7_mg4al_source_law_n12/ \
+          results/twin/A7_mg4al_source_law_n12/
+
+The wrapper writes the log and a file `<deck>.exit` (exit code and seconds) to `logs/` on
+the host; the seconds go by hand into `results/twin/A7/wall.json` under the key
+`n12_source` (`n16_source`, `n24_source`, `n12_barrier_source`), from which the stage
+`series` reads them. Never copy with `--delete`. Wall times on the host: 1,230 s (12³),
+3,141 s (16³), 19,423 s (24³), eight threads. The stage `series` writes
+`results/twin/A7/series_source_law.csv` and `figures/twin/A7_mg4al_source_law_series.png`.
+
+## 21. Case B7d, a notched Mg crystal with a twin pair and a crack (`docs/38`)
+
+    python3 scripts/twin_b7d_check.py --stages deck --case 5 --h 2     # results/twin/B7/B7d_c5_h2_s4_e16_nh.i
+    python3 scripts/twin_b7d_check.py --stages deck --case 1 --h 2
+    python3 scripts/twin_b7d_check.py --stages deck --case 5 --h 4     # the 4 um mesh of the seeds
+    python3 scripts/twin_b7d_check.py --stages deck --case 1 --h 4
+    (cd results/twin/B7 && OMP_NUM_THREADS=8 pinnacle run B7d_c5_h2_s4_e16_nh.i)
+    python3 scripts/twin_b7d_check.py --stages evaluate --names c5_h2_s4_e16_nh c1_h2_s4_e16_nh
+    python3 scripts/twin_b7d_check.py --stages compare  --names c5_h4_s4_e16_nh c5_h2_s4_e16_nh
+
+Needs PINNACLE at 5ee59a4 or later (Phase 72: `tangent_continuation` of
+`pfd_degradation`, `irreversible` of `pfd_driving_force`). The deck
+`decks/twin/B7d_mg_notched_crystal_twin_pair_crack.i` is case 5 on 2 µm; the stage `deck`
+writes a copy for a case (`--case 1|5`), an element size (`--h`), a slope of the
+degradation (`--damage-seed`, default 1e-4), a twin source (`--twin-seed`, default 1e-16)
+and with the history field (`--history`; the deck has none). A run is named
+`c<case>_h<size>_s<-log10 slope>_e<-log10 source>`, with `_nh` for no history field.
+The stage `evaluate` writes `results/twin/B7d_<name>_summary.csv`,
+`figures/twin/B7d_<name>.png` and `.gif`.
+
+The runs of `docs/38` were made on the compute host with a copy of the PINNACLE source
+of the working tree of 2026-12-16 (`~/projects/pinnacle_twin72`: `src` and `schemas`)
+and the wrapper `run_twin72.sh B7 <deck> <threads>` (as §20), and copied back with
+`rsync -a`. Frames and `solver_history.csv` of a `pf_fem_transient` run are written at
+its end; `progress.jsonl` is written during the run (the seed tables of `docs/38` §4 use
+its columns `integral.eta` and `integral.d`). Wall times on eight threads: case 5, 655 s (4 µm) and 5,013 s (2 µm); case 1, 834 s
+(4 µm) and 17,218 s (2 µm).
+
+The runs of 2026-12-15 before the continued degradation (the three seed runs that were
+stopped, the checkpoint run `B7d_diag_base` and its restarts `B7d_diag_a` to `_e`) were
+made with decks that are not kept as files in the repository; their settings are in
+`docs/38` §3 and §4 and in the ledger.
+
+## 22. Case A6, a CrMnFeCoNi single crystal in tension (`docs/39`)
+
+    PYTHONPATH=<pinnacle>/src python3 scripts/twin_a6_check.py --stages fit     # k1, q_lat, q_forest; seconds
+    mkdir -p results/twin/A6
+    sed 's#../../results/twin/A6_crmnfeconi_123_tension_77K#../A6_free_77K#' \
+        decks/twin/A6_crmnfeconi_123_tension_77K.i > results/twin/A6/A6_free_77K.i
+    sed -e 's#../A6_free_77K#../A6_free_RT#' -e 's#tau_c0          = 110.0 #tau_c0          = 42.0  #' \
+        -e 's#= 9500.0#= 12000.0#' -e 's#n_steps            = 190 #n_steps            = 240 #' \
+        -e 's#control_displacement = 4.75#control_displacement = 6.0 #' \
+        results/twin/A6/A6_free_77K.i > results/twin/A6/A6_free_RT.i
+    sed -e 's#../A6_free_77K#../A6_free_77K_fine#' -e "s#divisions = '4 2 2'#divisions = '8 4 4'#" \
+        results/twin/A6/A6_free_77K.i > results/twin/A6/A6_free_77K_fine.i
+    sed -e 's#../A6_free_77K#../A6_free_77K_q2#' -e "s#divisions = '4 2 2'#divisions = '4 2 2'\n  second_order = true#" \
+        results/twin/A6/A6_free_77K.i > results/twin/A6/A6_free_77K_q2.i
+    (cd results/twin/A6 && OMP_NUM_THREADS=4 pinnacle run A6_free_77K.i)       # and the three others
+    PYTHONPATH=<pinnacle>/src python3 scripts/twin_a6_check.py --stages evaluate mesh
+
+Needs PINNACLE at 5ee59a4 or later (Phase 73: `q_forest`; Phase 74:
+`control_side_sets`, `control_displacement`). The room-temperature deck differs in the
+slip resistance (42 MPa) and the elongation (120 %: `t_end = 12000.0` in the function and
+in the executioner, 240 steps, `control_displacement = 6.0`). The stage `fit` writes
+`results/twin/A6/fit.json`; the deck holds its three numbers rounded. The stage
+`evaluate` writes `results/twin/A6_free_<tag>_summary.csv` and
+`figures/twin/A6_crmnfeconi_123_tension.png`; it draws the runs with held end faces
+(`A6_forest_77K`, `A6_forest_RT`, `A6_q2_check`, `A6_held_q2_full`) where their folders
+exist. Wall times on the workstation, three threads a run, the four runs side by side:
+414 s (77 K), 607 s (room temperature), 944 s (second-order elements), 1,441 s
+(8 × 4 × 4 elements).
+
+The runs with held end faces of `docs/39` §4 are copies of an earlier state of the deck
+(bar of 2 × 2 × 20 mm³, Dirichlet conditions on both end faces, `reaction_node_set =
+xmax`; hardening numbers of the first fit, `k1 = 0.00535`, `q_lat = 4.22`, `q_forest =
+20.6`, or no storage with `q_lat = 1.4`), kept in `results/twin/A6/` (`A6_long_k0.i`,
+`A6_fine_k0.i`, `A6_forest_77K.i`, `A6_forest_RT.i`, `A6_q2_check.i`, `A6_held_q2.i`,
+`A6_held_q2_full.i`), not in the repository. They were run on the workstation
+(`A6_long_*`) and on the compute host (wrappers `run_twin70.sh` and `run_twin72.sh`).
+The four runs with free end faces and the numbers of the first fit are kept beside
+them as `A6_free_*_fit1`.
+
+## 23. Case A4c, one twin from a nucleus in a compressed Mg crystal (`docs/40`)
+
+    mkdir -p results/twin/A4c
+    sed 's#../../results/twin/A4c_mg_seeded_twin_compression#../A4c_mg_seeded_twin_compression#' \
+        decks/twin/A4c_mg_seeded_twin_compression.i > results/twin/A4c/A4c_mg_seeded_twin_compression.i
+    sed -e 's#../A4c_mg_seeded_twin_compression#../A4c_mobility_2#' -e 's#= 0.1525#= 0.305#' \
+        results/twin/A4c/A4c_mg_seeded_twin_compression.i > results/twin/A4c/A4c_mobility_2.i
+    (cd results/twin/A4c && OMP_NUM_THREADS=5 pinnacle run A4c_mg_seeded_twin_compression.i)
+    (cd results/twin/A4c && OMP_NUM_THREADS=5 pinnacle run A4c_mobility_2.i)
+    python3 scripts/twin_a4c_check.py          # summary, figure, animation of the runs on disk
+
+Needs PINNACLE at 5332ae7 or later (Phase 71: `gradient_normal`,
+`gradient_coefficient_normal` of `ac_interface`). The second deck is the second reading
+of the source's mobility (three `mobility` keys: 0.1525 becomes 0.305). `pinnacle run`
+resolves `output_dir` against the working directory, hence the copies in
+`results/twin/A4c/`. The runs of `docs/40` were made on the compute host with the copy of
+the PINNACLE source of Phase 71 (`~/projects/pinnacle_twin71`) and the wrapper
+`run_twin71.sh A4c <deck> 5` (as §20), 3,250 s and 3,021 s on five threads, and copied
+back with `rsync -a --exclude "*.pkl"`. The script reads
+`results/twin/A4c_mg_seeded_twin_compression`, `A4c_mobility_2` and, if present,
+`A4c_first_square_plate`, and writes `results/twin/<run>_summary.csv`, `_series.csv`,
+`figures/twin/A4c_mg_seeded_twin_compression.png` and `.gif`.
+
+The first run (gray curve of the figure) was made with an earlier state of the deck that
+is not kept as a file; its configuration is in `summary.json` of the result folder
+`A4c_first_square_plate` (key `config`): `domain = '0 0 40 40'`, `divisions = '50 50'`, the
+nucleus as the initial field `0.5*(1-tanh((r-1.6)/0.8))` around the center, held on the
+node set of the box `18.9 18.9 21.1 21.1`, shortening `0.04*t`, `end_time = 12.0`. Its
+result folder is needed only for item 4 of `docs/40` §3.

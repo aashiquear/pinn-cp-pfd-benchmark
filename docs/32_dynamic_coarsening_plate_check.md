@@ -133,9 +133,9 @@ of the refined run against time. Animation of the refined run with the mesh of t
    the twin thickness): the fine zone follows the boundary, 13 to 16 of 67 starting
    elements are divided at any time against 24 at the end without coarsening, the run
    ends on 207 elements against 271 (603 with every element divided), and the twin
-   thickness is 0.45241 with and without coarsening (closed form 0.45263). A twin that
-   nucleates and crosses a grain during the run is the case in which the rule pays on a
-   plate; that case is not run here (§6).
+   thickness is 0.45241 with and without coarsening (closed form 0.45261; 200 linear
+   elements give 0.45263). A twin that nucleates and crosses a grain during the run is
+   the case in which the rule pays on a plate; that case is not run here (§6).
 4. **The damage hold is needed.** Without `coarsen_hold_field` the elements behind a
    boundary that carries damage would be joined as soon as the order parameter is uniform
    there, and the damage band (length 2 µm in this deck) would be left on elements of

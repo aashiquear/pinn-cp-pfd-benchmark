@@ -168,7 +168,8 @@ in that number and have not been separated; the boundary of this plate is resolv
    with the stress τ_c left in the strip, moves back only below −τ_c, and does not move
    at all for a stress inside the band, where the viscous law moves it by 0.038 of
    the strip height in the same time. In the cycle the stress while the boundary moves is
-   τ_c + τ_v to 0.05 % and the loop has the height 2(τ_c + τ_v). The viscous law alone
+   τ_c + τ_v to 0.05 % in growth and to 0.13 % on the way back, and the loop has the
+   height 2(τ_c + τ_v). The viscous law alone
    gives a loop of 2τ_v at this rate and none in the limit of slow loading: the
    hysteresis of twinning and detwinning needs the rate-independent term.
 2. **`rate_scale` has a best range.** A large value lets the boundary creep below the

@@ -1,6 +1,6 @@
 # Citation key map -- PINNACLE benchmark study
 
-Central bibliography: `references.bib` (442 entries, 429 carrying a DOI; counted 2026-12-12).
+Central bibliography: `references.bib` (453 entries, 440 carrying a DOI; counted 2026-12-15).
 
 **Prose citation form used throughout this project:** `(author year significant_word)`, e.g.
 (rezwan 2025 intragranular). The BibTeX key is the same three fields joined by hyphens, all
@@ -588,3 +588,14 @@ of 2023. `moritomo-2024-twip` is a conference proceeding.
 | `prasad-2014-micropillar` | (prasad 2014 micropillar) | Prasad, K. Eswar et al., *Micropillar and macropillar compression responses of magnesium single crystals oriented for single slip or extension twinning*, Acta Materialia (2014), doi:10.1016/j.actamat.2013.10.073 |
 | `vasilev-2021-oligocrystalline` | (vasilev 2021 oligocrystalline) | Vasilev, E. et al., *Role of microstructural heterogeneities in damage formation and fracture of oligocrystalline Mg under tensile loading*, Materials Science and Engineering: A (2021), doi:10.1016/j.msea.2021.142096 |
 | `shute-2011-detwinning` | (shute 2011 detwinning) | Shute, C. J. et al., *Detwinning, damage and crack initiation during cyclic loading of Cu samples containing aligned nanotwins*, Acta Materialia (2011), doi:10.1016/j.actamat.2011.04.002 |
+| `tuma-2018-rateindependent` | (tuma 2018 rateindependent) | T{\r u}ma, K. et al., *Rate-independent dissipation in phase-field modelling of displacive transformations*, Journal of the Mechanics and Physics of Solids (2018), doi:10.1016/j.jmps.2018.02.007 |
+| `rezaeehajidehi-2021-micromorphic` | (rezaeehajidehi 2021 micromorphic) | Rezaee-Hajidehi, M. et al., *Micromorphic approach to phase-field modeling of multivariant martensitic transformation with rate-independent dissipation effects*, International Journal of Solids and Structures (2021), doi:10.1016/j.ijsolstr.2021.03.014 |
+| `liu-2019-precipitates` | (liu 2019 precipitates) | Liu, Chuan-Lai et al., *On the interaction of precipitates and tensile twins in magnesium alloys*, Acta Materialia (2019), doi:10.1016/j.actamat.2019.07.046 |
+| `amirian-2022-evolution` | (amirian 2022 evolution) | Amirian, B. et al., *Phase-field approach to evolution and interaction of twins in single crystal magnesium*, Computational Mechanics (2022), doi:10.1007/s00466-022-02209-3 |
+| `wang-2019-precipitate` | (wang 2019 precipitate) | Wang, Jiang-Ting et al., *Quantification of precipitate hardening of twin nucleation and growth in Mg and Mg-5Zn using micro-pillar compression*, Acta Materialia (2019), doi:10.1016/j.actamat.2018.10.009 |
+| `li-2021-solution` | (li 2021 solution) | Li, N. et al., *Solid solution and precipitation strengthening effects in basal slip, extension twinning and pyramidal slip in Mg-Zn alloys*, Acta Materialia (2021), doi:10.1016/j.actamat.2021.117374 |
+| `wang-2020-content` | (wang 2020 content) | Wang, Jing-Ya et al., *Effect of Al content on the critical resolved shear stress for twin nucleation and growth in Mg alloys*, Acta Materialia (2020), doi:10.1016/j.actamat.2020.02.006 |
+| `mahjoub-2020-contrasting` | (mahjoub 2020 contrasting) | Mahjoub, R. et al., *The contrasting fracture behaviour of twin boundaries and general boundaries -- A first principles study based on experimental observation*, Materials Science and Engineering: A (2020), doi:10.1016/j.msea.2020.139225 |
+| `burtscher-2020-lamellar` | (burtscher 2020 lamellar) | Burtscher, M. et al., *In situ fracture observations of distinct interface types within a fully lamellar intermetallic TiAl alloy*, Journal of Materials Research (2020), doi:10.1557/s43578-020-00088-z |
+| `maghsoudi-2020-detwinning` | (maghsoudi 2020 detwinning) | Maghsoudi, M. et al., *Detwinning-mediated hardening in Mg: A microcompression study of a single twin boundary*, Materials Science and Engineering: A (2020), doi:10.1016/j.msea.2019.138747 |
+| `guo-2018-nanoindentation` | (guo 2018 nanoindentation) | Guo, Ting-Ting et al., *Analysing single twinning events in Mg-6Zn using nanoindentation*, Journal of Alloys and Compounds (2018), doi:10.1016/j.jallcom.2018.07.033 |

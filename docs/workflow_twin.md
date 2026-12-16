@@ -37,6 +37,45 @@ numbered documents, commands in `docs/reproduce_twin.md`.
    active systems, another exponent or latent hardening onto the twin systems the laws
    differ (`docs/34`, the open point of case A7).
 
+10. A parameter set of a code with saturation hardening (`ds^a = sum_b q h0^b
+    (1 − s^b/s_s^b)^(a^b) |dγ^b|`, one modulus, saturation value and exponent per slip
+    family) is carried over as it is: `hardening_law = saturation`, `saturation_h0`,
+    `saturation_stress`, `saturation_exponent`, `q_lat`, and `saturation_twin_h0` for
+    the hardening of slip by twin shear (PINNACLE Phase 70, 05f09c3). The mapping of
+    item 9 is then not needed (`docs/37`: 18 to 24 MPa of the 42 MPa of excess stress of
+    case A7 came from it).
+11. Read the source's material routine, not only its tables, before the first run: which
+    resistance a twin has while it grows, while it shrinks, and inside the twinned
+    volume, and whether the twinned volume has a lattice of its own. Write what the
+    deck does not have into its header (`decks/twin/A7_mg4al_source_law.i`).
+12. A mesh series on a microstructure from voxels samples other voxels on every mesh.
+    Report the series as a spread unless the meshes are nested (`docs/37` §3).
+13. A series on the compute host: write the deck with the stage `deck` on the
+    workstation, copy the deck and its orientation file to the host
+    (`results/twin/A7/`), start it there with the wrapper of the PINNACLE copy the
+    series belongs to (`run_twin70.sh <deck> [threads]`), copy the result folder back
+    without `--delete`, and evaluate on the workstation (`docs/reproduce_twin.md` §20).
+14. A single crystal in tension (case A6): load the bar by tractions on its two end
+    faces whose magnitude is an unknown, with the elongation prescribed
+    (`[Executioner] control_side_sets = 'xmin xmax'`, `control_displacement`; `[BCs]` two
+    `neumann` conditions with `traction = '1 0 0'` and `'-1 0 0'`; PINNACLE Phase 74), and
+    hold three single nodes against rigid-body motion (`[Mesh] node_set_boxes`). The
+    engineering stress is the column `control_traction`. With Dirichlet conditions on the
+    end faces the bar has to bend to shear on one system; on linear elements further slip
+    systems act, the load is too high and depends on the mesh. A bar with held faces
+    needs second-order elements and a length of about ten side lengths, and then carries
+    the constraint of the grips (1 to 4 % up to 20 % strain in `docs/39` §4).
+15. Two hardening rates of a single crystal (single slip, then conjugate slip):
+    `q_forest` of `dislocation_density_cp` (PINNACLE Phase 73). Set `k1`, `q_lat` and
+    `q_forest` with the material-line model of `scripts/twin_a6_check.py` (stage `fit`)
+    before the first finite-element run; `q_lat` is identified by the overshoot of the
+    axis, not by the curve (`docs/39` §3).
+16. `order` on a `[Variables]` entry does not make second-order elements. `[Mesh]
+    second_order = true` does (§6f).
+17. A measured curve whose loading slope is far below the elastic modulus contains the
+    machine: compare at the plastic strain, and check which strain the source used for
+    its true stress (`docs/39` §2).
+
 Limits to state in every report: the lattice of the twinned volume is not reoriented; the
 0-D network route (`cp_constitutive`) refuses a material with twin systems.
 
@@ -350,7 +389,43 @@ with it. Not for a feature that crosses the body (`docs/22` §7).
    fine mesh of the body: the one-way sub-model of §7 without a patch mesh. The Al 2219
    verification uses it this way (`docs/workflow_global_local_plate.md`).
 
-## 8. Checks before a campaign
+## 8. A published phase-field model as a deck (cases B7d and A4c, PINNACLE Phase 71)
+
+1. Read the full text and write down, before any deck, what the model does not state:
+   the start value or noise of every order parameter (a twin order parameter with
+   `f'(0) = 0` and a damage with the cubic degradation both rest at zero for any load),
+   the size, value and duration of an inserted nucleus, the residual stiffness, which of
+   two printed forms of an equation was programmed. Every such item becomes a value of
+   provenance `assumed` or `calibrated` in the deck header and a limit of the comparison.
+2. Potentials. A double-obstacle potential is not in PINNACLE; a double well with the
+   same boundary energy, boundary width and boundary speed per driving force is
+   (`docs/40` §2 for the three equations). Two twin variants that exclude each other:
+   `multiphase_free_energy` with the variants as phases and `gamma` for their cross term.
+3. Boundary energy that differs along and across the twin plane: `ac_interface` with
+   `gradient_normal` (the twin-plane normal in the sample frame) and
+   `gradient_coefficient_normal`.
+4. Damage. Name the degradation of the source on the mechanics kernel
+   (`degradation = <pfd_degradation material>`); since Phase 71 the damage row uses its
+   slope. A split of the driving energy: `damage_split = volumetric_deviatoric`. With the
+   cubic form give the damage a start, `s` of the material; it is the amplitude the
+   source does not state. Scan it on a coarse mesh before the fine run.
+   With the cubic form also set `tangent_continuation = true` on the `pfd_degradation`
+   material (PINNACLE Phase 72): beside a crack the damage of the block solve leaves
+   0 ≤ d ≤ 1, and the cubic formula turns into a negative stiffness there; the Newton
+   iteration then stalls at the step at which the crack starts to run (`docs/38` §3).
+   A model that states no history field: `irreversible = false` on the
+   `pfd_driving_force` material. With the history field the crack widens to a wedge
+   behind its tip; compare the damaged area and the crack length of both (`docs/38` §3).
+5. Slip with `h0 sech²` hardening: `crystal_slip`, `hardening_law = sech2`.
+6. A twin order parameter that rests at zero: a constant source on it (`[Kernels] type =
+   body_source`, `value` a small rate). The onset moves with the logarithm of the rate (0.011 % strain per
+   decade in case B7d): set it on the strain of the first twin of the source, on the
+   coarse mesh (`docs/38` §4).
+7. Compare what does not depend on the unstated amplitudes first (elastic slope with
+   the notch, order of the events, band angle and width, stress after the twin has
+   crossed, rate of the twin fraction), then the onsets, with the amplitudes named.
+
+## 9. Checks before a campaign
 
 One case first (CLAUDE.md, rule 5): run it, compare it with its closed form or reference,
 add its ledger row, and ask the author before the campaign.

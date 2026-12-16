@@ -1,0 +1,538 @@
+# Source: (hu 2026 microcrack), J. Mech. Phys. Solids 217 (2026) 106823, read in full from the author's copy on 2026-12-15 by a reading sub-agent; values not yet checked by a second reader.
+# Mg alloy; 2-D small-strain crystal plasticity + twin phase field (two variants) + fracture phase field; finite elements (COMSOL weak form). Model results only; no measured curves.
+# Digitized rows were read from the embedded 300 ppi figure bitmaps at the plotted markers (one every 0.05 % strain); the reading uncertainty is in the note. Fields contain no commas (lists use semicolons).
+# Columns: quantity,value,unit,provenance,location,note
+# --- Material and model parameters ---
+C11,63.5,GPa,reported_table,Table 1(a) p.13,elastic isotropy assumed (C11~C33; C12~C13; C44~(C11-C12)/2); same stiffness for matrix and twin
+C12,25.9,GPa,reported_table,Table 1(a) p.13,
+shear_modulus_mu,18.8,GPa,derived,text under Eq. (25) p.7,mu=(C11-C12)/2
+bulk_modulus_K_n2,44.7,GPa,derived,text under Eq. (25) p.7,K=[C11+(n-1)C12]/n with n=2; the paper calls n the dimension of the problem and does not give its value
+bulk_modulus_K_n3,38.43,GPa,derived,text under Eq. (25) p.7,the same formula with n=3; listed because n is not stated
+twin_shear_gamma_ct,0.129,-,reported_table,Table 1(a) p.13,twinning eigen-shear of the {10-12} extension twin
+c_over_a,,-,unavailable,-,not given; 0.129 equals (3-(c/a)^2)/(sqrt(3)*c/a) for c/a=1.624 (own check)
+kinematics,small strain; eps=eps_e+eps_ps+eps_pt,-,reported_text,Eqs. (1)-(2) p.4,additive split: elastic + slip + twin
+plane_strain_or_plane_stress,,-,unavailable,Sec. 3.1 p.12,only "2D formulation" in the yz plane is stated; out-of-plane condition not stated
+slip_rate_law,gdot=gdot0*|tau/g|^m*sign(tau),-,reported_text,Eq. (57) p.10,tau=sigma:S; the same law for slip in the matrix and in twins
+slip_reference_rate_gdot0,1,1/s,reported_table,Table 1(b) p.13,
+slip_rate_exponent_m,20,-,reported_table,Table 1(b) p.13,exponent on |tau/g|
+latent_hardening_q,0.5,-,reported_table,Table 1(b) p.13,H_ij=q*h+(1-q)*h*delta_ij Eq. (59)
+basal_g0,10,MPa,reported_table,Table 1(b) p.13,initial slip resistance
+basal_gs,50,MPa,reported_table,Table 1(b) p.13,saturated slip resistance
+basal_h0,40,MPa,reported_table,Table 1(b) p.13,initial hardening modulus
+prismatic_g0,40,MPa,reported_table,Table 1(b) p.13,
+prismatic_gs,90,MPa,reported_table,Table 1(b) p.13,
+prismatic_h0,1500,MPa,reported_table,Table 1(b) p.13,
+pyramidal_g0,80,MPa,reported_table,Table 1(b) p.13,pyramidal type (<a> or <c+a>; first or second order) not stated
+pyramidal_gs,180,MPa,reported_table,Table 1(b) p.13,
+pyramidal_h0,2400,MPa,reported_table,Table 1(b) p.13,
+hardening_law,gdot_i=sum_j H_ij*|gammadot_j|; h=h0*sech^2|h0*gbar/(gs-g0)|,-,reported_text,Eqs. (58)-(62) p.10,gbar = accumulated shear over all slip systems (matrix and twins weighted with the twin fractions)
+slip_systems_in_2D,,-,unavailable,Sec. 3.1 p.12; Table 1(b),number (N_s) and plane/direction of the in-plane slip systems are not listed; the paper refers to Hu et al. 2025 (Int. J. Plast. 104312) and 2026 (Mech. Mater. 215 105596)
+slip_in_twins,S_twin=T*S*T^T with T=2n(x)n-I,-,reported_text,Eqs. (3)-(6) p.4,slip systems inside a twin are the matrix systems reflected about the twin plane; rule of mixture with the twin fraction
+slip_resistance_in_twins_initial,,MPa,unavailable,Eq. (32) p.7,separate resistances g_s-t are defined; their initial values are not stated
+twin_mode,{10-12}<01-11> extension twin (indices as printed),-,reported_text,Sec. 2.1 p.4,contraction and secondary twins neglected
+twin_variants_in_2D,2,-,reported_text,Sec. 3.1 p.12,the pair (0 -1 1 2)[0 1 -1 1] and (0 1 -1 2)[0 -1 1 1]; plane normal and shear direction in the yz plane; plotted as eta1-eta2
+twin_order_parameters,one eta per variant; 0 matrix; 1 twin,-,reported_text,Eq. (7) p.4,
+twin_fraction_function,f=3*eta^2-2*eta^3,-,reported_text,Eq. (8) p.5,
+twin_strain,eps_t=f(eta)*gamma_ct*S_t,-,reported_text,Eqs. (9)-(10) p.5,S_t = symmetric Schmid tensor of the twin system
+twin_free_energy,W_t*eta^2*(1-eta)^2+Lambda:(grad eta (x) grad eta)+W_a*eta_b^2*eta_b'^2,-,reported_text,Eq. (33) p.8,double well + anisotropic gradient term + penalty against coexisting variants (sum over variant pairs)
+twin_mobility_M_tw,0.56,1/(MPa s),reported_table,Table 1(c) p.13,eta_dot=M_tw*chi_tw Eq. (55); one mobility for twinning and detwinning
+twin_gradient_coefficient_Lambda33,5.6,uJ/m,reported_table,Table 1(c) p.13,called interface energy coefficient; 1 uJ/m = 1 MPa um^2
+twin_barrier_W_t,8.85,MJ/m3,reported_table,Table 1(c) p.13,= 8.85 MPa
+twin_gradient_anisotropy_k,15,-,reported_table,Table 1(c) p.13,Lambda11=Lambda22=k*Lambda33 (text under Eq. (34))
+twin_penalty_W_a,90,MJ/m3,reported_table,Table 1(c) p.13,= 90 MPa
+twin_gradient_coefficient_Lambda11_Lambda22,84,uJ/m,derived,Eq. (34) and text p.8,k*Lambda33; axes 1/2/3 = shear direction m / plane normal n / m x n; taken literally the in-plane (m;n) coefficient is isotropic and Lambda33 is out of plane; see notes (ambiguous)
+twin_driving_force,chi=2*div(Lambda*grad eta)+sigma:gamma_ct*f'(eta)*S_t-2*W_t*(eta-3eta^2+2eta^3)-2*W_a*eta*sum(eta_other^2),MPa,reported_text,Eq. (47) p.9,sigma is the degraded stress zeta(phi)*C:eps_e; no elastic-constant term because matrix and twin stiffness are equal
+twin_interface_energy,,J/m2,unavailable,-,not stated as a number; only Lambda33; k and W_t are given
+twin_interface_width,,um,unavailable,-,not stated; the text says the grain size is "not sufficiently larger than the twin size"
+twin_nucleation_treatment,,-,unavailable,Sec. 3.1 p.12,neither a seed nor noise nor a Langevin term is mentioned; single crystals: twins start at the notch tip; polycrystals: "naturally" at grain boundaries; f'(0)=0 makes eta=0 stationary so a perturbation is required (own remark)
+twin_initial_condition,,-,unavailable,-,initial eta fields not stated
+twin_resolved_stress_for_growth_of_small_eta,22.9,MPa,derived,from Eq. (47),own linearization at eta->0: tau>W_t/(3*gamma_ct); not a value of the paper
+damage_order_parameter,phi: 0 intact; 1 failed,-,reported_text,Eq. (11) p.5,
+degradation_function,zeta=lambda+(1-lambda)*[1-(3phi^2-2phi^3)],-,reported_text,Eq. (12) p.5,cubic; zeta'(0)=0
+residual_stiffness_lambda,,-,unavailable,Eq. (12) p.5,"a small positive parameter"; value not given
+crack_density_function,Gamma=phi^2/(2*l_c)+(l_c/2)*|grad phi|^2,1/um,reported_text,Eq. (36) p.8,AT2 form; l_c is the crack characteristic width
+damage_mobility_M_cr,1.6,1/(MPa s),reported_table,Table 1(d) p.13,phi_dot=M_cr*chi_cr Eq. (56); viscosity = 1/M_cr = 0.625 MPa s
+damage_length_l_c,5,um,reported_table,Table 1(d) p.13,crack characteristic width
+fracture_energy_grain_interior_Gc_GI,0.05,J/m2,reported_table,Table 1(d) p.13,= 0.05 MPa um; chosen "relatively small"
+gb_critical_misorientation_theta_m,25,deg,reported_table,Table 1(d) p.13,
+gb_toughness_attenuation_length_l,2,um,reported_table,Table 1(d) p.13,exponential decay length of the reduction away from a grain boundary
+gb_minimum_toughness_coefficient_kappa_m,0.25,-,reported_table,Table 1(d) p.13,
+damage_driving_force,chi=2*Gc*l_c*lap(phi)-(Gc/(2*l_c))*phi-zeta'(phi)*psi_plus,MPa,reported_text,Eq. (48) p.9,as printed (the symbol in front of the bracket is printed xi'); prefactors do not follow from Eq. (36) which would give Gc*l_c*lap(phi)-(Gc/l_c)*phi; see notes
+damage_driving_energy_psi_plus,0.5*K*<tr eps_e>_+^2+mu*dev(eps_e):dev(eps_e),MPa,reported_text,Eqs. (27) and (48) pp.7 and 9,volumetric-deviatoric split (Amor 2009); dev printed with 1/3 trace
+tension_compression_split,hybrid (Ambati 2015),-,reported_text,Eq. (31) p.7; Eq. (40) p.9,stress fully degraded: sigma=zeta(phi)*C:eps_e; split only in the damage driving force
+plastic_work_in_damage_driving_force,none,-,reported_text,Sec. 2.3 p.8; Sec. 5 p.28,only elastic energy drives damage; slip acts through the stress field
+twin_energy_in_damage_driving_force,none,-,reported_text,Eq. (48) p.9,twin interface/barrier energy is not degraded by phi and does not enter chi_cr
+damage_irreversibility,,-,unavailable,-,no history variable or constraint phi_dot>=0 is mentioned
+damage_initial_condition,,-,unavailable,-,not stated; the single-crystal notch is a geometric cut (white in Figs. 6-11) not a phi=1 region; no noise mentioned although zeta'(0)=0
+gb_fracture_energy_rule,Gc_GB=kappa*Gc_GI,-,reported_text,Eq. (64) p.11,
+gb_kappa_of_misorientation,kappa=1-(1-kappa_m)*(dth/th_m)*(1-ln(dth/th_m)) for dth<th_m; kappa_m otherwise,-,reported_text,Eq. (65) p.11,dth = grain-boundary misorientation angle; its definition from the two 2-D angles is not stated
+gb_fracture_energy_profile,Gc(x)=Gc_GI*[1-(1-kappa)*exp(-|x|/l)],-,reported_text,Eqs. (66)-(67) p.11,|x| = distance to the grain boundary; computed from w-l^2*lap(w)-1=0 with w=kappa on boundaries and zero normal gradient on the outer boundary (Eq. (68))
+gb_fracture_energy_minimum_high_angle,0.0125,J/m2,derived,Table 1(d); Eq. (64),kappa_m*Gc_GI; Fig. 3c reads 0.0126 at the boundary
+gb_fracture_energy_minimum_fig3c_HAGB,0.0126,J/m2,digitized,Fig. 3c p.14,+-0.0005; profile reads 0.033 at 1.6 um and 0.043 at 3.3 um from the boundary; consistent with Eq. (67)
+gb_fracture_energy_minimum_fig3c_LAGB,0.0378,J/m2,digitized,Fig. 3c p.14,+-0.0007; a low-angle boundary of the basal-textured polycrystal; Eq. (65) gives this value for a misorientation of about 2.5 deg (own check)
+twin_boundary_fracture_energy_reduction,none,-,reported_text,Sec. 2.6 pp.11-12; Sec. 4.2.3 p.27,the reduction is defined for grain boundaries only; twin boundaries are diffuse and carry the grain-interior value
+gb_resistance_to_slip_or_twin,none,-,reported_text,Sec. 2.6 p.12,grain boundaries enter only through the change of orientation and the reduced Gc; no boundary-motion or slip-transfer law
+# --- Numerical set-up common to all examples ---
+solver,COMSOL Multiphysics weak-form PDE module (finite elements),-,reported_text,Sec. 3.3 p.14,monolithic; direct solver MUMPS; implicit backward difference formula in time
+element_type,quadratic triangles; full integration,-,reported_text,Sec. 3.3 pp.14-15,
+mesh_size_range,1 to 3,um,reported_text,Sec. 3.3 p.15,
+mesh_size_single_crystal_crack_region,1,um,reported_text,Sec. 3.3 p.15,
+mesh_size_polycrystal_at_grain_boundaries,2,um,reported_text,Sec. 3.3 p.15,at and near grain boundaries
+number_of_elements,,-,unavailable,-,
+time_step,,s,unavailable,-,not given (BDF in COMSOL; step control not described)
+loading_mode,displacement-controlled tension along y,-,reported_text,Sec. 3.1 p.13; Fig. 2,monotonic
+strain_rate,0.001,1/s,reported_text,Sec. 3.1 p.13,
+final_total_strain,1,%,reported_text,Sec. 3.1 p.13,gauge of the "total strain" (whole 300 or 350 um length or the central region) not stated
+loading_duration,10,s,derived,Sec. 3.1 p.13,1 % at 1e-3 1/s
+stress_strain_definition,area averages of the stress and strain components in the loading direction,-,reported_text,Sec. 3.3 p.15,region of the average (with or without the elastic buffers) not stated
+equivalent_plastic_strain_definition,EPS=sqrt(2/3)*||eps_ps+eps_pt||; EPS-S=sqrt(2/3)*||eps_ps||,-,reported_text,Sec. 3.3 p.15,
+crack_length_definition,d=integral over A of [phi^2/(2*l_c)+(l_c/2)*|grad phi|^2] dA,um,reported_text,Eq. (69) p.15,evaluated on regions with phi>0.9 only
+crack_threshold_phi,0.9,-,reported_text,Sec. 3.3 p.15,regions with phi>0.9 are called microcracks and blanked in the twin and EPS-S plots
+boundary_conditions_phase_fields,,-,unavailable,-,boundary conditions for eta and phi not stated
+elastic_buffer_material,,-,unavailable,Sec. 3.1 p.12; Fig. 2,called "buffer elastic domains"; elastic constants and whether damage/twin fields are solved there are not stated
+orientation_convention,x'[2-1-10] along global x (out of plane); theta = rotation of y'[01-10] and z'[0001] about x from global y and z,deg,reported_text,Sec. 3.1 p.12; Fig. 2a; Appendix A p.28,-180<theta<180; Z-X-Z Euler angles (0;theta;0) for theta>0 and (180;-theta;180) for theta<0
+orientation_rotation_matrix,R=[[cos th; sin th];[-sin th; cos th]] with v_global=R*v_crystal,-,reported_text,Eqs. (A1)-(A2) p.29,as printed; Fig. A1b shows y' rotated counter-clockwise from y by theta which corresponds to the transpose; see notes
+# --- Example 1: notched single crystals; Cases 1-5 (theta = 0; 22.5; 45; 67.5; 90 deg); Figs. 2a and 4-11 ---
+sx_crystal_width_y,200,um,reported_text,Fig. 2a p.12 (dimension label),central single-crystal region
+sx_buffer_width_y_each,50,um,reported_text,Fig. 2a p.12 (dimension label),elastic domain on the left and on the right
+sx_total_width_y,300,um,derived,Fig. 2a p.12,50+200+50
+sx_height_z,200,um,digitized,Fig. 2a p.12,not dimensioned; drawn height equals the 200 um width within 1 % (377 px against 375 px); field plots of Figs. 6-11 are square
+sx_notch_length,100,um,reported_text,Fig. 2a p.12 (dimension label),from the top edge downward along -z
+sx_notch_width,4,um,reported_text,Fig. 2a p.12 (dimension label),
+sx_notch_position_y,100,um,digitized,Fig. 2a p.12,mid-width of the crystal (reads 100 to 102 um from its left edge; +-3 um)
+sx_notch_tip,rounded; labelled "R4" and "Circle",um,reported_text,Fig. 2a p.12 (inset),drawn as a semicircle closing the 4 um slot (radius 2 um); the label R4 contradicts this; see notes
+sx_notch_type,geometric cut-out,-,digitized,Figs. 6b-11b pp.17-21,the slot is white (no material) in all field plots; crack length starts at 0 so the notch is not counted
+sx_bc_left,u_y=0 on the left edge (rollers); lowest left point also fixed in z,-,reported_text,Fig. 2a p.12 (symbols),read from the support symbols
+sx_bc_right,u_y=u(t) on the right edge,-,reported_text,Fig. 2a p.12 (symbols),z-displacement on the right edge not stated; top and bottom edges drawn free
+sx_orientations,0; 22.5; 45; 67.5; 90,deg,reported_text,Sec. 3.1 p.12; Sec. 4.1.1 p.16,Cases 1 to 5; theta=0: tension along [01-10] with c-axis along z (the notch direction); theta=90: tension along the c-axis
+sx_n_grains,1,-,reported_text,Sec. 3.1 p.12,uniform Gc (no grain boundary)
+sx_case1_theta0_stress_at_strain_0.10,31.4,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa; marker hidden under the theta=90 marker (same elastic line)
+sx_case1_theta0_stress_at_strain_0.20,58.3,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case1_theta0_stress_at_strain_0.30,70.3,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case1_theta0_stress_at_strain_0.35,71.4,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa; maximum
+sx_case1_theta0_stress_at_strain_0.40,69.5,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case1_theta0_stress_at_strain_0.50,62.6,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case1_theta0_stress_at_strain_0.60,52.8,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case1_theta0_stress_at_strain_0.70,39.9,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case1_theta0_stress_at_strain_0.75,32.0,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case1_theta0_stress_at_strain_0.80,23,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa; marker partly hidden; +-2 MPa
+sx_case1_theta0_stress_at_strain_0.85,5.3,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa; last point; complete failure
+sx_case2_theta22.5_stress_at_strain_0.10,26.5,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa; marker hidden; read from the line; +-1 MPa
+sx_case2_theta22.5_stress_at_strain_0.20,31.7,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa; partly hidden; +-1 MPa
+sx_case2_theta22.5_stress_at_strain_0.25,32.9,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case2_theta22.5_stress_at_strain_0.30,34.3,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case2_theta22.5_stress_at_strain_0.40,34.8,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case2_theta22.5_stress_at_strain_0.45,35.5,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa; maximum
+sx_case2_theta22.5_stress_at_strain_0.50,35.1,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case2_theta22.5_stress_at_strain_0.60,34.0,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case2_theta22.5_stress_at_strain_0.70,30.8,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case2_theta22.5_stress_at_strain_0.80,27.6,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case2_theta22.5_stress_at_strain_0.90,24.7,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case2_theta22.5_stress_at_strain_1.00,22.3,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case3_theta45_stress_at_strain_0.10,18.7,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case3_theta45_stress_at_strain_0.20,20.4,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case3_theta45_stress_at_strain_0.30,21.1,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case3_theta45_stress_at_strain_0.40,22.6,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa; partly hidden; +-0.7 MPa
+sx_case3_theta45_stress_at_strain_0.50,22.8,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa; maximum
+sx_case3_theta45_stress_at_strain_0.60,20.5,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa; partly hidden; +-1 MPa
+sx_case3_theta45_stress_at_strain_0.70,17.9,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case3_theta45_stress_at_strain_0.80,16.2,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case3_theta45_stress_at_strain_0.90,14.8,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case3_theta45_stress_at_strain_1.00,13.8,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case4_theta67.5_stress_at_strain_0.10,25.7,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case4_theta67.5_stress_at_strain_0.20,30.9,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case4_theta67.5_stress_at_strain_0.25,31.6,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa; first maximum
+sx_case4_theta67.5_stress_at_strain_0.30,28.1,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case4_theta67.5_stress_at_strain_0.40,21.6,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case4_theta67.5_stress_at_strain_0.50,20.8,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case4_theta67.5_stress_at_strain_0.60,21.5,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case4_theta67.5_stress_at_strain_0.70,22.6,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case4_theta67.5_stress_at_strain_0.75,22.6,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa; second (local) maximum 0.70-0.75 %
+sx_case4_theta67.5_stress_at_strain_0.80,21.9,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case4_theta67.5_stress_at_strain_0.90,19.6,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case4_theta67.5_stress_at_strain_1.00,18.5,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case5_theta90_stress_at_strain_0.05,16.0,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case5_theta90_stress_at_strain_0.10,31.4,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case5_theta90_stress_at_strain_0.15,45.9,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case5_theta90_stress_at_strain_0.20,59.7,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case5_theta90_stress_at_strain_0.25,69.8,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa; maximum
+sx_case5_theta90_stress_at_strain_0.30,52.1,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa; steep drop; +-1 MPa
+sx_case5_theta90_stress_at_strain_0.35,26.9,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa; steep drop; +-1 MPa
+sx_case5_theta90_stress_at_strain_0.40,4.1,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case5_theta90_stress_at_strain_0.50,3.7,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case5_theta90_stress_at_strain_0.60,3.65,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case5_theta90_stress_at_strain_0.80,3.35,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_case5_theta90_stress_at_strain_1.00,3.05,MPa,digitized,Fig. 4a p.15,marker reading +-0.5 MPa
+sx_apparent_elastic_slope,32,GPa,derived,Fig. 4a p.15,own estimate from the first marker of Case 5 (16.0 MPa at 0.05 %); lower than the material modulus because of the notch and the averaging
+sx_case1_strain_at_loss_of_load_capacity,0.85,%,reported_text,Sec. 4.1.1 p.16,"approximately 0.85 %"; crack reaches the lower boundary
+sx_case1_theta0_twin_fraction_0_to_0.85,0,%,digitized,Fig. 4c p.15,zero within the reading accuracy over the whole curve (ends at 0.85 %)
+sx_case2_theta22.5_twin_fraction_at_strain_1.00,0.2,%,digitized,Fig. 4c p.15,curve almost hidden under the theta=45 curve; about 0.1 % visible between 0.65 and 0.90 %; +-0.1 %
+sx_case3_theta45_twin_fraction_at_strain_0.30,0.0,%,digitized,Fig. 4c p.15,marker reading +-0.06 % (absolute)
+sx_case3_theta45_twin_fraction_at_strain_0.40,0.1,%,digitized,Fig. 4c p.15,marker reading +-0.06 % (absolute)
+sx_case3_theta45_twin_fraction_at_strain_0.50,0.18,%,digitized,Fig. 4c p.15,marker reading +-0.06 % (absolute)
+sx_case3_theta45_twin_fraction_at_strain_0.60,0.22,%,digitized,Fig. 4c p.15,marker reading +-0.06 % (absolute)
+sx_case3_theta45_twin_fraction_at_strain_0.80,0.25,%,digitized,Fig. 4c p.15,marker reading +-0.06 % (absolute)
+sx_case3_theta45_twin_fraction_at_strain_1.00,0.2,%,digitized,Fig. 4c p.15,marker reading +-0.06 % (absolute)
+sx_case4_theta67.5_twin_fraction_at_strain_0.25,0.0,%,digitized,Fig. 4c p.15,marker reading +-0.06 % (absolute)
+sx_case4_theta67.5_twin_fraction_at_strain_0.30,0.19,%,digitized,Fig. 4c p.15,marker reading +-0.06 % (absolute)
+sx_case4_theta67.5_twin_fraction_at_strain_0.40,0.83,%,digitized,Fig. 4c p.15,marker reading +-0.06 % (absolute)
+sx_case4_theta67.5_twin_fraction_at_strain_0.50,1.43,%,digitized,Fig. 4c p.15,marker reading +-0.06 % (absolute)
+sx_case4_theta67.5_twin_fraction_at_strain_0.60,1.98,%,digitized,Fig. 4c p.15,marker reading +-0.06 % (absolute)
+sx_case4_theta67.5_twin_fraction_at_strain_0.70,2.53,%,digitized,Fig. 4c p.15,marker reading +-0.06 % (absolute)
+sx_case4_theta67.5_twin_fraction_at_strain_0.80,3.16,%,digitized,Fig. 4c p.15,marker reading +-0.06 % (absolute)
+sx_case4_theta67.5_twin_fraction_at_strain_0.90,3.92,%,digitized,Fig. 4c p.15,marker reading +-0.06 % (absolute)
+sx_case4_theta67.5_twin_fraction_at_strain_1.00,4.55,%,digitized,Fig. 4c p.15,marker reading +-0.06 % (absolute)
+sx_case5_theta90_twin_fraction_at_strain_0.25,0.03,%,digitized,Fig. 4c p.15,marker reading +-0.06 % (absolute)
+sx_case5_theta90_twin_fraction_at_strain_0.30,0.82,%,digitized,Fig. 4c p.15,marker reading +-0.06 % (absolute)
+sx_case5_theta90_twin_fraction_at_strain_0.35,2.22,%,digitized,Fig. 4c p.15,marker reading +-0.06 % (absolute)
+sx_case5_theta90_twin_fraction_at_strain_0.40,3.79,%,digitized,Fig. 4c p.15,marker reading +-0.06 % (absolute)
+sx_case5_theta90_twin_fraction_at_strain_0.50,5.1,%,digitized,Fig. 4c p.15,marker reading +-0.06 % (absolute)
+sx_case5_theta90_twin_fraction_at_strain_0.60,6.38,%,digitized,Fig. 4c p.15,marker reading +-0.06 % (absolute)
+sx_case5_theta90_twin_fraction_at_strain_0.70,7.62,%,digitized,Fig. 4c p.15,marker reading +-0.06 % (absolute)
+sx_case5_theta90_twin_fraction_at_strain_0.80,8.79,%,digitized,Fig. 4c p.15,marker reading +-0.06 % (absolute)
+sx_case5_theta90_twin_fraction_at_strain_0.90,9.97,%,digitized,Fig. 4c p.15,marker reading +-0.06 % (absolute)
+sx_case5_theta90_twin_fraction_at_strain_1.00,11.12,%,digitized,Fig. 4c p.15,marker reading +-0.06 % (absolute)
+sx_twin_fraction_reference_area,,-,unavailable,Fig. 4c p.15,not stated; own check on Fig. 11c (image thresholds give about 12 % of the central 200x200 um region at 1 %) suggests the central crystal region
+sx_case1_theta0_crack_length_at_strain_0.30,0,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case1_theta0_crack_length_at_strain_0.35,2.3,um,digitized,Fig. 4d p.15,marker reading +-1 um; first non-zero marker
+sx_case1_theta0_crack_length_at_strain_0.40,5.5,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case1_theta0_crack_length_at_strain_0.45,10.5,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case1_theta0_crack_length_at_strain_0.50,16.6,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case1_theta0_crack_length_at_strain_0.55,23.6,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case1_theta0_crack_length_at_strain_0.60,32.0,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case1_theta0_crack_length_at_strain_0.65,39.9,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case1_theta0_crack_length_at_strain_0.70,52.0,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case1_theta0_crack_length_at_strain_0.75,62.7,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case1_theta0_crack_length_at_strain_0.80,75.9,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case1_theta0_crack_length_at_strain_0.85,93.0,um,digitized,Fig. 4d p.15,marker reading +-1 um; last point
+sx_case2_theta22.5_crack_length_at_strain_0.45,0,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case2_theta22.5_crack_length_at_strain_0.50,2.4,um,digitized,Fig. 4d p.15,marker reading +-1 um; first non-zero marker
+sx_case2_theta22.5_crack_length_at_strain_0.55,4.2,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case2_theta22.5_crack_length_at_strain_0.60,7.0,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case2_theta22.5_crack_length_at_strain_0.65,11.9,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case2_theta22.5_crack_length_at_strain_0.70,16.9,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case2_theta22.5_crack_length_at_strain_0.75,23.1,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case2_theta22.5_crack_length_at_strain_0.80,29.9,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case2_theta22.5_crack_length_at_strain_0.85,36.4,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case2_theta22.5_crack_length_at_strain_0.90,44.7,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case2_theta22.5_crack_length_at_strain_0.95,50.2,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case2_theta22.5_crack_length_at_strain_1.00,62,um,digitized,Fig. 4d p.15,marker reading +-1 um; marker cut by the frame; +-1.5 um
+sx_case3_theta45_crack_length_at_strain_0.50,0,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case3_theta45_crack_length_at_strain_0.55,2.4,um,digitized,Fig. 4d p.15,marker reading +-1 um; first non-zero marker
+sx_case3_theta45_crack_length_at_strain_0.60,3.7,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case3_theta45_crack_length_at_strain_0.65,6.9,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case3_theta45_crack_length_at_strain_0.70,9.9,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case3_theta45_crack_length_at_strain_0.75,13.9,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case3_theta45_crack_length_at_strain_0.80,16.7,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case3_theta45_crack_length_at_strain_0.85,20.4,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case3_theta45_crack_length_at_strain_0.90,24.9,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case3_theta45_crack_length_at_strain_0.95,27.4,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case3_theta45_crack_length_at_strain_1.00,34.5,um,digitized,Fig. 4d p.15,marker reading +-1 um; marker cut by the frame; +-1.5 um
+sx_case4_theta67.5_crack_length_at_strain_0.80,0,um,digitized,Fig. 4d p.15,marker reading +-1 um; zero up to here
+sx_case4_theta67.5_crack_length_at_strain_0.85,1.1,um,digitized,Fig. 4d p.15,marker reading +-1 um; first non-zero marker
+sx_case4_theta67.5_crack_length_at_strain_0.90,3.4,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case4_theta67.5_crack_length_at_strain_0.95,4.2,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case4_theta67.5_crack_length_at_strain_1.00,5.7,um,digitized,Fig. 4d p.15,marker reading +-1 um; marker cut by the frame
+sx_case5_theta90_crack_length_at_strain_0.55,0,um,digitized,Fig. 4d p.15,marker reading +-1 um; zero up to here
+sx_case5_theta90_crack_length_at_strain_0.60,0.8,um,digitized,Fig. 4d p.15,marker reading +-1 um; first non-zero marker
+sx_case5_theta90_crack_length_at_strain_0.65,1.7,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case5_theta90_crack_length_at_strain_0.70,3.1,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case5_theta90_crack_length_at_strain_0.75,4.1,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case5_theta90_crack_length_at_strain_0.80,5.4,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case5_theta90_crack_length_at_strain_0.85,6.8,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case5_theta90_crack_length_at_strain_0.90,7.5,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case5_theta90_crack_length_at_strain_0.95,8.7,um,digitized,Fig. 4d p.15,marker reading +-1 um
+sx_case5_theta90_crack_length_at_strain_1.00,11.0,um,digitized,Fig. 4d p.15,marker reading +-1 um; marker cut by the frame
+sx_case1_theta0_accumulated_shear_basal,0.49,%,digitized,Fig. 4b p.15,bar height +-0.02 %; 0 = no bar resolved (below 0.01 %); presumably at the end of loading (0.85 % for Case 1; 1 % otherwise); not stated
+sx_case1_theta0_accumulated_shear_prismatic,0.64,%,digitized,Fig. 4b p.15,bar height +-0.02 %; 0 = no bar resolved (below 0.01 %); presumably at the end of loading (0.85 % for Case 1; 1 % otherwise); not stated
+sx_case1_theta0_accumulated_shear_pyramidal,0,%,digitized,Fig. 4b p.15,bar height +-0.02 %; 0 = no bar resolved (below 0.01 %); presumably at the end of loading (0.85 % for Case 1; 1 % otherwise); not stated
+sx_case1_theta0_accumulated_shear_twinning,0,%,digitized,Fig. 4b p.15,bar height +-0.02 %; 0 = no bar resolved (below 0.01 %); presumably at the end of loading (0.85 % for Case 1; 1 % otherwise); not stated
+sx_case2_theta22.5_accumulated_shear_basal,2.08,%,digitized,Fig. 4b p.15,bar height +-0.02 %; 0 = no bar resolved (below 0.01 %); presumably at the end of loading (0.85 % for Case 1; 1 % otherwise); not stated
+sx_case2_theta22.5_accumulated_shear_prismatic,0.01,%,digitized,Fig. 4b p.15,bar height +-0.02 %; 0 = no bar resolved (below 0.01 %); presumably at the end of loading (0.85 % for Case 1; 1 % otherwise); not stated
+sx_case2_theta22.5_accumulated_shear_pyramidal,0,%,digitized,Fig. 4b p.15,bar height +-0.02 %; 0 = no bar resolved (below 0.01 %); presumably at the end of loading (0.85 % for Case 1; 1 % otherwise); not stated
+sx_case2_theta22.5_accumulated_shear_twinning,0.05,%,digitized,Fig. 4b p.15,bar height +-0.02 %; 0 = no bar resolved (below 0.01 %); presumably at the end of loading (0.85 % for Case 1; 1 % otherwise); not stated
+sx_case3_theta45_accumulated_shear_basal,1.54,%,digitized,Fig. 4b p.15,bar height +-0.02 %; 0 = no bar resolved (below 0.01 %); presumably at the end of loading (0.85 % for Case 1; 1 % otherwise); not stated
+sx_case3_theta45_accumulated_shear_prismatic,0.01,%,digitized,Fig. 4b p.15,bar height +-0.02 %; 0 = no bar resolved (below 0.01 %); presumably at the end of loading (0.85 % for Case 1; 1 % otherwise); not stated
+sx_case3_theta45_accumulated_shear_pyramidal,0,%,digitized,Fig. 4b p.15,bar height +-0.02 %; 0 = no bar resolved (below 0.01 %); presumably at the end of loading (0.85 % for Case 1; 1 % otherwise); not stated
+sx_case3_theta45_accumulated_shear_twinning,0.05,%,digitized,Fig. 4b p.15,bar height +-0.02 %; 0 = no bar resolved (below 0.01 %); presumably at the end of loading (0.85 % for Case 1; 1 % otherwise); not stated
+sx_case4_theta67.5_accumulated_shear_basal,1.85,%,digitized,Fig. 4b p.15,bar height +-0.02 %; 0 = no bar resolved (below 0.01 %); presumably at the end of loading (0.85 % for Case 1; 1 % otherwise); not stated
+sx_case4_theta67.5_accumulated_shear_prismatic,0,%,digitized,Fig. 4b p.15,bar height +-0.02 %; 0 = no bar resolved (below 0.01 %); presumably at the end of loading (0.85 % for Case 1; 1 % otherwise); not stated
+sx_case4_theta67.5_accumulated_shear_pyramidal,0,%,digitized,Fig. 4b p.15,bar height +-0.02 %; 0 = no bar resolved (below 0.01 %); presumably at the end of loading (0.85 % for Case 1; 1 % otherwise); not stated
+sx_case4_theta67.5_accumulated_shear_twinning,0.61,%,digitized,Fig. 4b p.15,bar height +-0.02 %; 0 = no bar resolved (below 0.01 %); presumably at the end of loading (0.85 % for Case 1; 1 % otherwise); not stated
+sx_case5_theta90_accumulated_shear_basal,0.66,%,digitized,Fig. 4b p.15,bar height +-0.02 %; 0 = no bar resolved (below 0.01 %); presumably at the end of loading (0.85 % for Case 1; 1 % otherwise); not stated
+sx_case5_theta90_accumulated_shear_prismatic,0,%,digitized,Fig. 4b p.15,bar height +-0.02 %; 0 = no bar resolved (below 0.01 %); presumably at the end of loading (0.85 % for Case 1; 1 % otherwise); not stated
+sx_case5_theta90_accumulated_shear_pyramidal,0.1,%,digitized,Fig. 4b p.15,bar height +-0.02 %; 0 = no bar resolved (below 0.01 %); presumably at the end of loading (0.85 % for Case 1; 1 % otherwise); not stated
+sx_case5_theta90_accumulated_shear_twinning,1.47,%,digitized,Fig. 4b p.15,bar height +-0.02 %; 0 = no bar resolved (below 0.01 %); presumably at the end of loading (0.85 % for Case 1; 1 % otherwise); not stated
+sx_theta0_crack_length_at_strain_0.85_fig5,100.4,um,digitized,Fig. 5 p.16,+-1 um; Fig. 4d gives 93 um at 0.85 % for the same case
+sx_theta0_total_EPS_at_strain_0.85,0.34,%,digitized,Fig. 5 p.16,+-0.01 %; presumably the area average (not stated)
+sx_theta22.5_crack_length_at_strain_0.85_fig5,37.5,um,digitized,Fig. 5 p.16,+-1 um
+sx_theta22.5_crack_length_at_strain_1.00_fig5,61.8,um,digitized,Fig. 5 p.16,+-1 um
+sx_theta22.5_total_EPS_at_strain_0.85,0.92,%,digitized,Fig. 5 p.16,+-0.01 %; presumably the area average (not stated)
+sx_theta22.5_total_EPS_at_strain_1.00,1.02,%,digitized,Fig. 5 p.16,+-0.01 %
+sx_theta45_crack_length_at_strain_0.85_fig5,21.6,um,digitized,Fig. 5 p.16,+-1 um
+sx_theta45_crack_length_at_strain_1.00_fig5,34.5,um,digitized,Fig. 5 p.16,+-1 um
+sx_theta45_total_EPS_at_strain_0.85,0.68,%,digitized,Fig. 5 p.16,+-0.01 %; presumably the area average (not stated)
+sx_theta45_total_EPS_at_strain_1.00,0.76,%,digitized,Fig. 5 p.16,+-0.01 %
+sx_theta67.5_crack_length_at_strain_0.85_fig5,2.0,um,digitized,Fig. 5 p.16,+-1 um
+sx_theta67.5_crack_length_at_strain_1.00_fig5,5.9,um,digitized,Fig. 5 p.16,+-1 um
+sx_theta67.5_total_EPS_at_strain_0.85,0.92,%,digitized,Fig. 5 p.16,+-0.01 %; presumably the area average (not stated)
+sx_theta67.5_total_EPS_at_strain_1.00,1.08,%,digitized,Fig. 5 p.16,+-0.01 %
+sx_theta90_crack_length_at_strain_0.85_fig5,7.1,um,digitized,Fig. 5 p.16,+-1 um
+sx_theta90_crack_length_at_strain_1.00_fig5,11.3,um,digitized,Fig. 5 p.16,+-1 um
+sx_theta90_total_EPS_at_strain_0.85,0.78,%,digitized,Fig. 5 p.16,+-0.01 %; presumably the area average (not stated)
+sx_theta90_total_EPS_at_strain_1.00,0.91,%,digitized,Fig. 5 p.16,+-0.01 %
+sx_case1_theta0_peak_stress,71.4,MPa,digitized,Fig. 4a p.15,largest marker value; +-0.5 MPa; markers every 0.05 % so the true maximum may lie between markers
+sx_case1_theta0_strain_at_peak_stress,0.35,%,digitized,Fig. 4a p.15,marker position; resolution 0.05 %
+sx_case1_theta0_strain_at_first_crack_growth,0.35,%,digitized,Fig. 4d p.15,first marker with a non-zero crack length (phi>0.9 criterion); resolution 0.05 %
+sx_case2_theta22.5_peak_stress,35.5,MPa,digitized,Fig. 4a p.15,largest marker value; +-0.5 MPa; markers every 0.05 % so the true maximum may lie between markers
+sx_case2_theta22.5_strain_at_peak_stress,0.45,%,digitized,Fig. 4a p.15,marker position; resolution 0.05 %
+sx_case2_theta22.5_strain_at_first_crack_growth,0.5,%,digitized,Fig. 4d p.15,first marker with a non-zero crack length (phi>0.9 criterion); resolution 0.05 %
+sx_case3_theta45_peak_stress,22.8,MPa,digitized,Fig. 4a p.15,largest marker value; +-0.5 MPa; markers every 0.05 % so the true maximum may lie between markers
+sx_case3_theta45_strain_at_peak_stress,0.5,%,digitized,Fig. 4a p.15,marker position; resolution 0.05 %
+sx_case3_theta45_strain_at_first_crack_growth,0.55,%,digitized,Fig. 4d p.15,first marker with a non-zero crack length (phi>0.9 criterion); resolution 0.05 %
+sx_case3_theta45_strain_at_first_twin_fraction,0.4,%,digitized,Fig. 4c p.15,first marker with a non-zero twin fraction; resolution 0.05 %
+sx_case4_theta67.5_peak_stress,31.6,MPa,digitized,Fig. 4a p.15,largest marker value; +-0.5 MPa; markers every 0.05 % so the true maximum may lie between markers
+sx_case4_theta67.5_strain_at_peak_stress,0.25,%,digitized,Fig. 4a p.15,marker position; resolution 0.05 %
+sx_case4_theta67.5_strain_at_first_crack_growth,0.85,%,digitized,Fig. 4d p.15,first marker with a non-zero crack length (phi>0.9 criterion); resolution 0.05 %
+sx_case4_theta67.5_strain_at_first_twin_fraction,0.3,%,digitized,Fig. 4c p.15,first marker with a non-zero twin fraction; resolution 0.05 %
+sx_case5_theta90_peak_stress,69.8,MPa,digitized,Fig. 4a p.15,largest marker value; +-0.5 MPa; markers every 0.05 % so the true maximum may lie between markers
+sx_case5_theta90_strain_at_peak_stress,0.25,%,digitized,Fig. 4a p.15,marker position; resolution 0.05 %
+sx_case5_theta90_strain_at_first_crack_growth,0.6,%,digitized,Fig. 4d p.15,first marker with a non-zero crack length (phi>0.9 criterion); resolution 0.05 %
+sx_case5_theta90_strain_at_first_twin_fraction,0.3,%,digitized,Fig. 4c p.15,first marker with a non-zero twin fraction; resolution 0.05 %
+sx_case1_theta0_point_A_strain,0.2,%,digitized,Fig. 6a p.17,position of the dot on the small stress-strain panel; +-0.01 % and +-0.5 MPa; stress 58.5 MPa; yield; notch stationary
+sx_case1_theta0_point_B_strain,0.33,%,digitized,Fig. 6a p.17,position of the dot on the small stress-strain panel; +-0.01 % and +-0.5 MPa; stress 71.6 MPa; crack starts along the notch direction
+sx_case1_theta0_point_C_strain,0.5,%,digitized,Fig. 6a p.17,position of the dot on the small stress-strain panel; +-0.01 % and +-0.5 MPa; stress 62.6 MPa; crack extending
+sx_case1_theta0_point_D_strain,0.85,%,digitized,Fig. 6a p.17,position of the dot on the small stress-strain panel; +-0.01 % and +-0.5 MPa; stress 5.1 MPa; crack reaches the boundary
+sx_case2_theta22.5_point_A_strain,0.33,%,digitized,Fig. 8a p.18,position of the dot on the small stress-strain panel; +-0.01 % and +-0.5 MPa; stress 34.3 MPa; twin nucleates at the notch tip; no crack
+sx_case2_theta22.5_point_B_strain,0.46,%,digitized,Fig. 8a p.18,position of the dot on the small stress-strain panel; +-0.01 % and +-0.5 MPa; stress 35.6 MPa; crack starts off-center at the tip
+sx_case2_theta22.5_point_C_strain,0.7,%,digitized,Fig. 8a p.18,position of the dot on the small stress-strain panel; +-0.01 % and +-0.5 MPa; stress 30.9 MPa; crack path deviates
+sx_case2_theta22.5_point_D_strain,1.0,%,digitized,Fig. 8a p.18,position of the dot on the small stress-strain panel; +-0.01 % and +-0.5 MPa; stress 22.3 MPa; end; no complete failure
+sx_case3_theta45_point_A_strain,0.28,%,digitized,Fig. 9a p.19,position of the dot on the small stress-strain panel; +-0.01 % and +-0.5 MPa; stress 21.3 MPa; small stress drop from twinning; no crack
+sx_case3_theta45_point_B_strain,0.52,%,digitized,Fig. 9a p.19,position of the dot on the small stress-strain panel; +-0.01 % and +-0.5 MPa; stress 22.9 MPa; crack starts at the center of the tip
+sx_case3_theta45_point_C_strain,0.75,%,digitized,Fig. 9a p.19,position of the dot on the small stress-strain panel; +-0.01 % and +-0.5 MPa; stress 16.9 MPa; crack nearly along the notch direction
+sx_case3_theta45_point_D_strain,1.0,%,digitized,Fig. 9a p.19,position of the dot on the small stress-strain panel; +-0.01 % and +-0.5 MPa; stress 13.8 MPa; end; not penetrated
+sx_case4_theta67.5_point_A_strain,0.31,%,digitized,Fig. 10a p.20,position of the dot on the small stress-strain panel; +-0.01 % and +-0.5 MPa; stress 27.9 MPa; twin at the notch tip; first stress drop; no crack
+sx_case4_theta67.5_point_B_strain,0.75,%,digitized,Fig. 10a p.20,position of the dot on the small stress-strain panel; +-0.01 % and +-0.5 MPa; stress 22.6 MPa; second twin variant at the lower left corner; no crack yet
+sx_case4_theta67.5_point_C_strain,0.84,%,digitized,Fig. 10a p.20,position of the dot on the small stress-strain panel; +-0.01 % and +-0.5 MPa; stress 21.2 MPa; crack evident; deviates to the side of smaller plastic strain
+sx_case4_theta67.5_point_D_strain,1.0,%,digitized,Fig. 10a p.20,position of the dot on the small stress-strain panel; +-0.01 % and +-0.5 MPa; stress 18.5 MPa; curved crack
+sx_case5_theta90_point_A_strain,0.27,%,digitized,Fig. 11a p.21,position of the dot on the small stress-strain panel; +-0.01 % and +-0.5 MPa; stress 65.7 MPa; symmetric twin pair nucleates at the notch tip; sharp stress drop; no crack
+sx_case5_theta90_point_B_strain,0.59,%,digitized,Fig. 11a p.21,position of the dot on the small stress-strain panel; +-0.01 % and +-0.5 MPa; stress 3.8 MPa; crack starts along the twin-twin boundary (notch direction)
+sx_case5_theta90_point_C_strain,0.8,%,digitized,Fig. 11a p.21,position of the dot on the small stress-strain panel; +-0.01 % and +-0.5 MPa; stress 3.3 MPa; crack widens to both sides
+sx_case5_theta90_point_D_strain,1.0,%,digitized,Fig. 11a p.21,position of the dot on the small stress-strain panel; +-0.01 % and +-0.5 MPa; stress 3.1 MPa; shield-shaped crack
+sx_case5_twin_band_inclination_to_notch_line,42,deg,digitized,Fig. 11c panel D p.21,+-3 deg; two bands from the notch tip toward the two lower corners; trace of {10-12} is 43.15 deg from the basal plane for c/a=1.624
+sx_case5_twin_band_width_at_strain_1.00,16,um,digitized,Fig. 11c panel D p.21,perpendicular width of each band (dark core; horizontal width about 22 um); +-2 um
+sx_case1_theta0_EPS_S_color_scale_maximum,3,%,reported_text,Figs. 6c; 8c; 9c; 10d; 11d (color bar),upper limit of the plotted slip equivalent plastic strain; the fields saturate at this value
+sx_case2_theta22.5_EPS_S_color_scale_maximum,10,%,reported_text,Figs. 6c; 8c; 9c; 10d; 11d (color bar),upper limit of the plotted slip equivalent plastic strain; the fields saturate at this value
+sx_case3_theta45_EPS_S_color_scale_maximum,6,%,reported_text,Figs. 6c; 8c; 9c; 10d; 11d (color bar),upper limit of the plotted slip equivalent plastic strain; the fields saturate at this value
+sx_case4_theta67.5_EPS_S_color_scale_maximum,6,%,reported_text,Figs. 6c; 8c; 9c; 10d; 11d (color bar),upper limit of the plotted slip equivalent plastic strain; the fields saturate at this value
+sx_case5_theta90_EPS_S_color_scale_maximum,2,%,reported_text,Figs. 6c; 8c; 9c; 10d; 11d (color bar),upper limit of the plotted slip equivalent plastic strain; the fields saturate at this value
+sx_case1_stress_color_scales_point_C,sigma_yy -10 to 300; sigma_zz -100 to 100,MPa,reported_text,Fig. 7c-d p.18 (color bars),crack-tip stress contours; qualitative comparison with S-XRD of Xie et al. 2022
+# --- Example 2: polycrystals without pre-crack (texture-free and basal-textured); Figs. 2b-c; 3; 12-15 ---
+px_polycrystal_width_y,250,um,reported_text,Fig. 2b-c p.12 (dimension label),
+px_buffer_width_y_each,50,um,reported_text,Fig. 2b-c p.12 (dimension label),elastic domains left and right
+px_total_width_y,350,um,derived,Fig. 2b-c p.12,50+250+50
+px_height_z,250,um,digitized,Fig. 2b-c p.12; Fig. 3a-b p.14,not dimensioned; drawn height equals the 250 um width within 1 %; Gc maps are square
+px_n_grains,22,-,reported_text,Sec. 3.1 p.13,the same tessellation in both systems (Figs. 2b-c; 3)
+px_average_grain_size,60,um,reported_text,Sec. 3.1 p.13,"approximately"; 250^2/22 gives an equivalent diameter of 60.1 um
+px_texture_free_orientation_range,0 to 90,deg,reported_text,Sec. 3.1 p.13,random
+px_basal_textured_orientation_range,80 to 100,deg,reported_text,Sec. 3.1 p.13,plus one grain with a deviating orientation
+px_precrack,none,-,reported_text,Sec. 3.1 p.12,
+px_bc,as in the single crystals: u_y=0 left (rollers; one point fixed in z); u_y=u(t) right,-,reported_text,Fig. 2b-c p.12 (symbols),
+px_grain_geometry,,-,unavailable,Fig. 2b-c p.12,no vertex list or seed points; only the picture; centroids below are digitized
+px_misorientation_values,,deg,unavailable,-,only three are quoted (20; 50; 70 deg for the boundaries of G4-G6 in Fig. 14c)
+px_grain01_centroid_y,36.6,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain01_centroid_z,228.7,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain01_theta_texture_free,69.2,deg,digitized,Fig. 2b p.12,color-bar reading +-2.5 deg; the 22 readings fall on ten levels about 1 deg below multiples of 10 deg (nominal values probably 0;10;...;90)
+px_grain01_theta_basal_textured,95.3,deg,digitized,Fig. 2c p.12,color-bar reading +-2.5 deg; readings fall on levels about 2.5 deg apart (nominal values probably 80;82.5;...;100)
+px_grain02_centroid_y,157.4,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain02_centroid_z,226.4,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain02_theta_texture_free,9.9,deg,digitized,Fig. 2b p.12,color-bar reading +-2.5 deg; the 22 readings fall on ten levels about 1 deg below multiples of 10 deg (nominal values probably 0;10;...;90)
+px_grain02_theta_basal_textured,88.3,deg,digitized,Fig. 2c p.12,color-bar reading +-2.5 deg; readings fall on levels about 2.5 deg apart (nominal values probably 80;82.5;...;100)
+px_grain03_centroid_y,217.9,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain03_centroid_z,226.4,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain03_theta_texture_free,19.4,deg,digitized,Fig. 2b p.12,color-bar reading +-2.5 deg; the 22 readings fall on ten levels about 1 deg below multiples of 10 deg (nominal values probably 0;10;...;90)
+px_grain03_theta_basal_textured,78.5,deg,digitized,Fig. 2c p.12,color-bar reading +-2.5 deg; readings fall on levels about 2.5 deg apart (nominal values probably 80;82.5;...;100)
+px_grain04_centroid_y,98.5,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain04_centroid_z,219.8,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain04_theta_texture_free,78.5,deg,digitized,Fig. 2b p.12,color-bar reading +-2.5 deg; the 22 readings fall on ten levels about 1 deg below multiples of 10 deg (nominal values probably 0;10;...;90)
+px_grain04_theta_basal_textured,83.6,deg,digitized,Fig. 2c p.12,color-bar reading +-2.5 deg; readings fall on levels about 2.5 deg apart (nominal values probably 80;82.5;...;100)
+px_grain05_centroid_y,18.4,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain05_centroid_z,174.0,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain05_theta_texture_free,19.4,deg,digitized,Fig. 2b p.12,color-bar reading +-2.5 deg; the 22 readings fall on ten levels about 1 deg below multiples of 10 deg (nominal values probably 0;10;...;90)
+px_grain05_theta_basal_textured,85.7,deg,digitized,Fig. 2c p.12,color-bar reading +-2.5 deg; readings fall on levels about 2.5 deg apart (nominal values probably 80;82.5;...;100)
+px_grain06_centroid_y,64.5,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain06_centroid_z,174.3,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain06_theta_texture_free,0.5,deg,digitized,Fig. 2b p.12,color-bar reading +-2.5 deg; the 22 readings fall on ten levels about 1 deg below multiples of 10 deg (nominal values probably 0;10;...;90)
+px_grain06_theta_basal_textured,91.1,deg,digitized,Fig. 2c p.12,color-bar reading +-2.5 deg; readings fall on levels about 2.5 deg apart (nominal values probably 80;82.5;...;100)
+px_grain07_centroid_y,130.7,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain07_centroid_z,174.7,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain07_theta_texture_free,88.3,deg,digitized,Fig. 2b p.12,color-bar reading +-2.5 deg; the 22 readings fall on ten levels about 1 deg below multiples of 10 deg (nominal values probably 0;10;...;90)
+px_grain07_theta_basal_textured,81.1,deg,digitized,Fig. 2c p.12,color-bar reading +-2.5 deg; readings fall on levels about 2.5 deg apart (nominal values probably 80;82.5;...;100)
+px_grain08_centroid_y,182.7,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain08_centroid_z,168.6,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain08_theta_texture_free,38.4,deg,digitized,Fig. 2b p.12,color-bar reading +-2.5 deg; the 22 readings fall on ten levels about 1 deg below multiples of 10 deg (nominal values probably 0;10;...;90)
+px_grain08_theta_basal_textured,97.8,deg,digitized,Fig. 2c p.12,color-bar reading +-2.5 deg; readings fall on levels about 2.5 deg apart (nominal values probably 80;82.5;...;100)
+px_grain09_centroid_y,230.1,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain09_centroid_z,173.1,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain09_theta_texture_free,78.5,deg,digitized,Fig. 2b p.12,color-bar reading +-2.5 deg; the 22 readings fall on ten levels about 1 deg below multiples of 10 deg (nominal values probably 0;10;...;90)
+px_grain09_theta_basal_textured,91.1,deg,digitized,Fig. 2c p.12,color-bar reading +-2.5 deg; readings fall on levels about 2.5 deg apart (nominal values probably 80;82.5;...;100)
+px_grain10_centroid_y,35.4,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain10_centroid_z,117.5,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain10_theta_texture_free,58.7,deg,digitized,Fig. 2b p.12,color-bar reading +-2.5 deg; the 22 readings fall on ten levels about 1 deg below multiples of 10 deg (nominal values probably 0;10;...;90)
+px_grain10_theta_basal_textured,95.3,deg,digitized,Fig. 2c p.12,color-bar reading +-2.5 deg; readings fall on levels about 2.5 deg apart (nominal values probably 80;82.5;...;100)
+px_grain11_centroid_y,98.3,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain11_centroid_z,130.2,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain11_theta_texture_free,9.9,deg,digitized,Fig. 2b p.12,color-bar reading +-2.5 deg; the 22 readings fall on ten levels about 1 deg below multiples of 10 deg (nominal values probably 0;10;...;90)
+px_grain11_theta_basal_textured,93.4,deg,digitized,Fig. 2c p.12,color-bar reading +-2.5 deg; readings fall on levels about 2.5 deg apart (nominal values probably 80;82.5;...;100)
+px_grain12_centroid_y,152.4,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain12_centroid_z,118.7,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain12_theta_texture_free,69.2,deg,digitized,Fig. 2b p.12,color-bar reading +-2.5 deg; the 22 readings fall on ten levels about 1 deg below multiples of 10 deg (nominal values probably 0;10;...;90)
+px_grain12_theta_basal_textured,44.1,deg,digitized,Fig. 2c p.12,color-bar reading +-2.5 deg; readings fall on levels about 2.5 deg apart (nominal values probably 80;82.5;...;100); the deviating grain
+px_grain13_centroid_y,217.8,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain13_centroid_z,116.8,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain13_theta_texture_free,49.0,deg,digitized,Fig. 2b p.12,color-bar reading +-2.5 deg; the 22 readings fall on ten levels about 1 deg below multiples of 10 deg (nominal values probably 0;10;...;90)
+px_grain13_theta_basal_textured,85.7,deg,digitized,Fig. 2c p.12,color-bar reading +-2.5 deg; readings fall on levels about 2.5 deg apart (nominal values probably 80;82.5;...;100)
+px_grain14_centroid_y,20.5,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain14_centroid_z,66.9,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain14_theta_texture_free,49.0,deg,digitized,Fig. 2b p.12,color-bar reading +-2.5 deg; the 22 readings fall on ten levels about 1 deg below multiples of 10 deg (nominal values probably 0;10;...;90)
+px_grain14_theta_basal_textured,91.1,deg,digitized,Fig. 2c p.12,color-bar reading +-2.5 deg; readings fall on levels about 2.5 deg apart (nominal values probably 80;82.5;...;100)
+px_grain15_centroid_y,73.6,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain15_centroid_z,71.6,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain15_theta_texture_free,88.3,deg,digitized,Fig. 2b p.12,color-bar reading +-2.5 deg; the 22 readings fall on ten levels about 1 deg below multiples of 10 deg (nominal values probably 0;10;...;90)
+px_grain15_theta_basal_textured,81.1,deg,digitized,Fig. 2c p.12,color-bar reading +-2.5 deg; readings fall on levels about 2.5 deg apart (nominal values probably 80;82.5;...;100)
+px_grain16_centroid_y,125.5,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain16_centroid_z,76.1,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain16_theta_texture_free,19.4,deg,digitized,Fig. 2b p.12,color-bar reading +-2.5 deg; the 22 readings fall on ten levels about 1 deg below multiples of 10 deg (nominal values probably 0;10;...;90)
+px_grain16_theta_basal_textured,88.3,deg,digitized,Fig. 2c p.12,color-bar reading +-2.5 deg; readings fall on levels about 2.5 deg apart (nominal values probably 80;82.5;...;100)
+px_grain17_centroid_y,183.7,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain17_centroid_z,77.9,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain17_theta_texture_free,0.5,deg,digitized,Fig. 2b p.12,color-bar reading +-2.5 deg; the 22 readings fall on ten levels about 1 deg below multiples of 10 deg (nominal values probably 0;10;...;90)
+px_grain17_theta_basal_textured,83.6,deg,digitized,Fig. 2c p.12,color-bar reading +-2.5 deg; readings fall on levels about 2.5 deg apart (nominal values probably 80;82.5;...;100)
+px_grain18_centroid_y,235.9,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain18_centroid_z,68.4,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain18_theta_texture_free,88.3,deg,digitized,Fig. 2b p.12,color-bar reading +-2.5 deg; the 22 readings fall on ten levels about 1 deg below multiples of 10 deg (nominal values probably 0;10;...;90)
+px_grain18_theta_basal_textured,93.4,deg,digitized,Fig. 2c p.12,color-bar reading +-2.5 deg; readings fall on levels about 2.5 deg apart (nominal values probably 80;82.5;...;100)
+px_grain19_centroid_y,35.9,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain19_centroid_z,22.1,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain19_theta_texture_free,38.4,deg,digitized,Fig. 2b p.12,color-bar reading +-2.5 deg; the 22 readings fall on ten levels about 1 deg below multiples of 10 deg (nominal values probably 0;10;...;90)
+px_grain19_theta_basal_textured,97.8,deg,digitized,Fig. 2c p.12,color-bar reading +-2.5 deg; readings fall on levels about 2.5 deg apart (nominal values probably 80;82.5;...;100)
+px_grain20_centroid_y,100.6,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain20_centroid_z,23.3,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain20_theta_texture_free,0.5,deg,digitized,Fig. 2b p.12,color-bar reading +-2.5 deg; the 22 readings fall on ten levels about 1 deg below multiples of 10 deg (nominal values probably 0;10;...;90)
+px_grain20_theta_basal_textured,85.7,deg,digitized,Fig. 2c p.12,color-bar reading +-2.5 deg; readings fall on levels about 2.5 deg apart (nominal values probably 80;82.5;...;100)
+px_grain21_centroid_y,158.9,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain21_centroid_z,27.9,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain21_theta_texture_free,69.2,deg,digitized,Fig. 2b p.12,color-bar reading +-2.5 deg; the 22 readings fall on ten levels about 1 deg below multiples of 10 deg (nominal values probably 0;10;...;90)
+px_grain21_theta_basal_textured,78.5,deg,digitized,Fig. 2c p.12,color-bar reading +-2.5 deg; readings fall on levels about 2.5 deg apart (nominal values probably 80;82.5;...;100)
+px_grain22_centroid_y,216.6,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain22_centroid_z,31.4,um,digitized,Fig. 2b-c p.12,centroid +-1.5 um (origin at the lower left corner of the polycrystal region; y horizontal = loading; z vertical); angles +-2.5 deg from the color bar
+px_grain22_theta_texture_free,29.6,deg,digitized,Fig. 2b p.12,color-bar reading +-2.5 deg; the 22 readings fall on ten levels about 1 deg below multiples of 10 deg (nominal values probably 0;10;...;90)
+px_grain22_theta_basal_textured,95.3,deg,digitized,Fig. 2c p.12,color-bar reading +-2.5 deg; readings fall on levels about 2.5 deg apart (nominal values probably 80;82.5;...;100)
+px_texture_free_stress_at_strain_0.10,45.8,MPa,digitized,Fig. 12a p.22,marker reading +-0.7 MPa
+px_texture_free_stress_at_strain_0.20,69.9,MPa,digitized,Fig. 12a p.22,marker reading +-0.7 MPa
+px_texture_free_stress_at_strain_0.25,78.5,MPa,digitized,Fig. 12a p.22,marker reading +-0.7 MPa; maximum
+px_texture_free_stress_at_strain_0.30,70.1,MPa,digitized,Fig. 12a p.22,marker reading +-0.7 MPa
+px_texture_free_stress_at_strain_0.35,52.0,MPa,digitized,Fig. 12a p.22,marker reading +-0.7 MPa
+px_texture_free_stress_at_strain_0.40,46.4,MPa,digitized,Fig. 12a p.22,marker reading +-0.7 MPa
+px_texture_free_stress_at_strain_0.50,42.6,MPa,digitized,Fig. 12a p.22,marker reading +-0.7 MPa
+px_texture_free_stress_at_strain_0.60,41.2,MPa,digitized,Fig. 12a p.22,marker reading +-0.7 MPa
+px_texture_free_stress_at_strain_0.70,39.2,MPa,digitized,Fig. 12a p.22,marker reading +-0.7 MPa
+px_texture_free_stress_at_strain_0.80,36.8,MPa,digitized,Fig. 12a p.22,marker reading +-0.7 MPa
+px_texture_free_stress_at_strain_0.90,31.1,MPa,digitized,Fig. 12a p.22,marker reading +-0.7 MPa
+px_texture_free_stress_at_strain_1.00,26.6,MPa,digitized,Fig. 12a p.22,marker reading +-0.7 MPa
+px_basal_textured_stress_at_strain_0.05,26.4,MPa,digitized,Fig. 12a p.22,marker reading +-0.7 MPa
+px_basal_textured_stress_at_strain_0.10,51.7,MPa,digitized,Fig. 12a p.22,marker reading +-0.7 MPa
+px_basal_textured_stress_at_strain_0.20,98.0,MPa,digitized,Fig. 12a p.22,marker reading +-0.7 MPa
+px_basal_textured_stress_at_strain_0.25,114.7,MPa,digitized,Fig. 12a p.22,marker reading +-0.7 MPa; last marker before the drop
+px_basal_textured_stress_at_strain_0.30,56.1,MPa,digitized,Fig. 12a p.22,marker reading +-0.7 MPa; steep drop; +-2 MPa
+px_basal_textured_stress_at_strain_0.35,33.9,MPa,digitized,Fig. 12a p.22,marker reading +-0.7 MPa
+px_basal_textured_stress_at_strain_0.40,26.0,MPa,digitized,Fig. 12a p.22,marker reading +-0.7 MPa
+px_basal_textured_stress_at_strain_0.50,21.9,MPa,digitized,Fig. 12a p.22,marker reading +-0.7 MPa
+px_basal_textured_stress_at_strain_0.60,21.0,MPa,digitized,Fig. 12a p.22,marker reading +-0.7 MPa
+px_basal_textured_stress_at_strain_0.80,18.6,MPa,digitized,Fig. 12a p.22,marker reading +-0.7 MPa
+px_basal_textured_stress_at_strain_0.90,18.0,MPa,digitized,Fig. 12a p.22,marker reading +-0.7 MPa
+px_basal_textured_stress_at_strain_1.00,15.4,MPa,digitized,Fig. 12a p.22,marker reading +-0.7 MPa
+px_texture_free_twin_fraction_at_strain_0.25,0.0,%,digitized,Fig. 12c p.22,marker reading +-0.1 % (absolute); baseline offset of 0.06 % removed
+px_texture_free_twin_fraction_at_strain_0.30,0.5,%,digitized,Fig. 12c p.22,marker reading +-0.1 % (absolute); baseline offset of 0.06 % removed
+px_texture_free_twin_fraction_at_strain_0.40,2.4,%,digitized,Fig. 12c p.22,marker reading +-0.1 % (absolute); baseline offset of 0.06 % removed
+px_texture_free_twin_fraction_at_strain_0.50,3.8,%,digitized,Fig. 12c p.22,marker reading +-0.1 % (absolute); baseline offset of 0.06 % removed
+px_texture_free_twin_fraction_at_strain_0.60,5.2,%,digitized,Fig. 12c p.22,marker reading +-0.1 % (absolute); baseline offset of 0.06 % removed
+px_texture_free_twin_fraction_at_strain_0.70,6.3,%,digitized,Fig. 12c p.22,marker reading +-0.1 % (absolute); baseline offset of 0.06 % removed
+px_texture_free_twin_fraction_at_strain_0.80,7.4,%,digitized,Fig. 12c p.22,marker reading +-0.1 % (absolute); baseline offset of 0.06 % removed
+px_texture_free_twin_fraction_at_strain_0.90,8.4,%,digitized,Fig. 12c p.22,marker reading +-0.1 % (absolute); baseline offset of 0.06 % removed
+px_texture_free_twin_fraction_at_strain_1.00,9.1,%,digitized,Fig. 12c p.22,marker reading +-0.1 % (absolute); baseline offset of 0.06 % removed
+px_basal_textured_twin_fraction_at_strain_0.25,0.0,%,digitized,Fig. 12c p.22,marker reading +-0.1 % (absolute); baseline offset of 0.06 % removed
+px_basal_textured_twin_fraction_at_strain_0.30,2.6,%,digitized,Fig. 12c p.22,marker reading +-0.1 % (absolute); baseline offset of 0.06 % removed
+px_basal_textured_twin_fraction_at_strain_0.35,4.4,%,digitized,Fig. 12c p.22,marker reading +-0.1 % (absolute); baseline offset of 0.06 % removed
+px_basal_textured_twin_fraction_at_strain_0.40,5.6,%,digitized,Fig. 12c p.22,marker reading +-0.1 % (absolute); baseline offset of 0.06 % removed
+px_basal_textured_twin_fraction_at_strain_0.50,7.6,%,digitized,Fig. 12c p.22,marker reading +-0.1 % (absolute); baseline offset of 0.06 % removed
+px_basal_textured_twin_fraction_at_strain_0.60,9.5,%,digitized,Fig. 12c p.22,marker reading +-0.1 % (absolute); baseline offset of 0.06 % removed
+px_basal_textured_twin_fraction_at_strain_0.70,11.3,%,digitized,Fig. 12c p.22,marker reading +-0.1 % (absolute); baseline offset of 0.06 % removed
+px_basal_textured_twin_fraction_at_strain_0.80,13.1,%,digitized,Fig. 12c p.22,marker reading +-0.1 % (absolute); baseline offset of 0.06 % removed
+px_basal_textured_twin_fraction_at_strain_0.90,14.8,%,digitized,Fig. 12c p.22,marker reading +-0.1 % (absolute); baseline offset of 0.06 % removed
+px_basal_textured_twin_fraction_at_strain_1.00,16.4,%,digitized,Fig. 12c p.22,marker reading +-0.1 % (absolute); baseline offset of 0.06 % removed
+px_texture_free_crack_length_at_strain_0.45,0,um,digitized,Fig. 12d p.22,marker reading +-2 um; baseline offset of 0.75 um removed; zero up to here (hidden under the other curve)
+px_texture_free_crack_length_at_strain_0.50,4.8,um,digitized,Fig. 12d p.22,marker reading +-2 um; baseline offset of 0.75 um removed; first non-zero marker
+px_texture_free_crack_length_at_strain_0.55,4.4,um,digitized,Fig. 12d p.22,marker reading +-2 um; baseline offset of 0.75 um removed
+px_texture_free_crack_length_at_strain_0.60,10.2,um,digitized,Fig. 12d p.22,marker reading +-2 um; baseline offset of 0.75 um removed
+px_texture_free_crack_length_at_strain_0.65,16.8,um,digitized,Fig. 12d p.22,marker reading +-2 um; baseline offset of 0.75 um removed
+px_texture_free_crack_length_at_strain_0.70,35,um,digitized,Fig. 12d p.22,marker reading +-2 um; baseline offset of 0.75 um removed; marker hidden under the other curve; +-3 um
+px_texture_free_crack_length_at_strain_0.75,49.9,um,digitized,Fig. 12d p.22,marker reading +-2 um; baseline offset of 0.75 um removed
+px_texture_free_crack_length_at_strain_0.80,61,um,digitized,Fig. 12d p.22,marker reading +-2 um; baseline offset of 0.75 um removed; marker hidden; +-3 um
+px_texture_free_crack_length_at_strain_0.85,85.2,um,digitized,Fig. 12d p.22,marker reading +-2 um; baseline offset of 0.75 um removed
+px_texture_free_crack_length_at_strain_0.90,115.8,um,digitized,Fig. 12d p.22,marker reading +-2 um; baseline offset of 0.75 um removed
+px_texture_free_crack_length_at_strain_0.95,149.4,um,digitized,Fig. 12d p.22,marker reading +-2 um; baseline offset of 0.75 um removed
+px_texture_free_crack_length_at_strain_1.00,204,um,digitized,Fig. 12d p.22,marker reading +-2 um; baseline offset of 0.75 um removed; marker cut by the frame; +-3 um
+px_basal_textured_crack_length_at_strain_0.50,0,um,digitized,Fig. 12d p.22,marker reading +-2 um; baseline offset of 0.75 um removed; zero up to here
+px_basal_textured_crack_length_at_strain_0.55,15.1,um,digitized,Fig. 12d p.22,marker reading +-2 um; baseline offset of 0.75 um removed; first non-zero marker
+px_basal_textured_crack_length_at_strain_0.60,23.2,um,digitized,Fig. 12d p.22,marker reading +-2 um; baseline offset of 0.75 um removed
+px_basal_textured_crack_length_at_strain_0.65,34.5,um,digitized,Fig. 12d p.22,marker reading +-2 um; baseline offset of 0.75 um removed
+px_basal_textured_crack_length_at_strain_0.70,34.5,um,digitized,Fig. 12d p.22,marker reading +-2 um; baseline offset of 0.75 um removed; plateau
+px_basal_textured_crack_length_at_strain_0.75,37.8,um,digitized,Fig. 12d p.22,marker reading +-2 um; baseline offset of 0.75 um removed
+px_basal_textured_crack_length_at_strain_0.80,63.2,um,digitized,Fig. 12d p.22,marker reading +-2 um; baseline offset of 0.75 um removed
+px_basal_textured_crack_length_at_strain_0.85,73.4,um,digitized,Fig. 12d p.22,marker reading +-2 um; baseline offset of 0.75 um removed
+px_basal_textured_crack_length_at_strain_0.90,84.4,um,digitized,Fig. 12d p.22,marker reading +-2 um; baseline offset of 0.75 um removed
+px_basal_textured_crack_length_at_strain_0.95,117.2,um,digitized,Fig. 12d p.22,marker reading +-2 um; baseline offset of 0.75 um removed
+px_basal_textured_crack_length_at_strain_1.00,132.5,um,digitized,Fig. 12d p.22,marker reading +-2 um; baseline offset of 0.75 um removed; marker cut by the frame; +-3 um
+px_texture_free_peak_stress,78.5,MPa,digitized,Fig. 12a p.22,+-1 MPa
+px_texture_free_strain_at_peak_stress,0.25,%,digitized,Fig. 12a p.22,resolution 0.05 % (texture-free: marker; basal-textured: top of the line)
+px_texture_free_strain_at_first_crack,0.5,%,digitized,Fig. 12d p.22,first marker with a non-zero crack length; resolution 0.05 %; the text says both start at nearly the same time
+px_texture_free_strain_at_first_twin_fraction,0.3,%,digitized,Fig. 12c p.22,first marker with a non-zero twin fraction; resolution 0.05 %
+px_basal_textured_peak_stress,116,MPa,digitized,Fig. 12a p.22,+-1 MPa
+px_basal_textured_strain_at_peak_stress,0.26,%,digitized,Fig. 12a p.22,resolution 0.05 % (texture-free: marker; basal-textured: top of the line)
+px_basal_textured_strain_at_first_crack,0.55,%,digitized,Fig. 12d p.22,first marker with a non-zero crack length; resolution 0.05 %; the text says both start at nearly the same time
+px_basal_textured_strain_at_first_twin_fraction,0.3,%,digitized,Fig. 12c p.22,first marker with a non-zero twin fraction; resolution 0.05 %
+px_texture_free_basal_accumulated_shear,2.96,%,digitized,Fig. 12b p.22,bar height +-0.02 %; presumably at 1 % strain (not stated)
+px_texture_free_prismatic_accumulated_shear,0.03,%,digitized,Fig. 12b p.22,bar height +-0.02 %; presumably at 1 % strain (not stated)
+px_texture_free_pyramidal_accumulated_shear,0.03,%,digitized,Fig. 12b p.22,bar height +-0.02 %; presumably at 1 % strain (not stated)
+px_texture_free_twinning_accumulated_shear,1.6,%,digitized,Fig. 12b p.22,bar height +-0.02 %; presumably at 1 % strain (not stated)
+px_basal_textured_basal_accumulated_shear,1.77,%,digitized,Fig. 12b p.22,bar height +-0.02 %; presumably at 1 % strain (not stated)
+px_basal_textured_prismatic_accumulated_shear,0.02,%,digitized,Fig. 12b p.22,bar height +-0.02 %; presumably at 1 % strain (not stated)
+px_basal_textured_pyramidal_accumulated_shear,0.04,%,digitized,Fig. 12b p.22,bar height +-0.02 %; presumably at 1 % strain (not stated)
+px_basal_textured_twinning_accumulated_shear,2.78,%,digitized,Fig. 12b p.22,bar height +-0.02 %; presumably at 1 % strain (not stated)
+px_field_snapshot_strains,0.3; 0.6; 0.8; 1.0,%,reported_text,Sec. 4.2.2 p.23; Figs. 13 and 15,panels A-D
+px_texture_free_first_cracks,none at 0.3 %; at specific grain boundaries at 0.6 %,-,reported_text,Sec. 4.2.2 p.23; Fig. 13a,initial cracks at junctions of twin bands with grain boundaries
+px_basal_textured_first_cracks,none at 0.3 %; evident at 0.6 % at grain boundaries and junctions,-,reported_text,Sec. 4.2.2 p.26; Fig. 15a,more cracks and larger total length than texture-free at 0.6 %
+px_fig14a_local_snapshot_strains,0.30; 0.55; 0.65; 1.00,%,reported_text,Fig. 14a p.24 (labels),grains G1-G3 of the texture-free system
+px_fig14a_crack_on_G1G2_and_G2G3_boundaries_strain,0.65,%,reported_text,Sec. 4.2.2 p.25,crack runs along both boundaries from the twin-boundary junction; later along a twin boundary in G3 and a slip band in G2
+px_fig14c_local_snapshot_strains,0.50; 0.8; 0.90; 1.00,%,reported_text,Fig. 14c p.24 (labels),grains G4-G6 of the texture-free system
+px_fig14c_crack_initiation_lower_left_boundary_G5_strain,0.8,%,reported_text,Sec. 4.2.2 p.26,
+px_fig14c_crack_on_G5G6_boundary_strain,0.9,%,reported_text,Sec. 4.2.2 p.26,boundary of 20 deg misorientation; no crack on the boundaries quoted with 50 and 70 deg (the text names "G5-G6" twice)
+px_EPS_S_color_scale_maximum,3,%,reported_text,Figs. 13c and 15c (color bar),5 % in Fig. 14; equivalent stress scale 20 to 300 MPa in Fig. 14
+# --- Example 3 (Appendix B): three-point bending of a notched single crystal; Figs. A2-A3; qualitative comparison with Kaushik et al. 2014 ---
+tpb_length,300,um,reported_text,Fig. A2 p.29 (dimension labels 150+150),
+tpb_height,100,um,reported_text,Fig. A2 p.29 (dimension label),
+tpb_notch_length,50,um,reported_text,Fig. A2 p.29 (dimension label),from the middle of the bottom edge upward
+tpb_notch_width,4,um,reported_text,Fig. A2 p.29 (inset),
+tpb_notch_tip,semi-ellipse 8x4,um,reported_text,Fig. A2 p.29 (inset),which of 8 and 4 is the full axis along the notch is not stated
+tpb_supports,two bottom corners,-,reported_text,Fig. A2 p.29 (symbols),pin symbols at both lower corners
+tpb_load,displacement at the middle of the top edge,-,reported_text,Appendix B p.29; Fig. A2 p.29,point or distributed application not stated
+tpb_displacement_rate,0.15,um/s,reported_text,Appendix B p.29,
+tpb_duration,15,s,reported_text,Appendix B p.29,
+tpb_final_displacement,2.25,um,derived,Appendix B p.29,0.15 um/s x 15 s
+tpb_orientation,loading and notch direction along [01-10]; perpendicular to [0001],-,reported_text,Appendix B p.29; Fig. A2 p.29,c-axis along the beam axis (theta = 90 deg in the convention of Fig. 2a if the beam axis is y)
+tpb_snapshot_times,10; 12.5; 15,s,reported_text,Fig. A3 p.30 (labels),twin pair at the notch tip at 10 s (no crack); crack between the two variants at 12.5 s; wider crack toward the larger twin at 15 s
+tpb_quantitative_curves,,-,unavailable,Appendix B,no load-displacement curve or numbers; qualitative only
+# --- Not in the paper copy ---
+supplementary_material,,-,unavailable,Secs. 3.2-3.3 pp.14-15,parameter-sensitivity (mobilities and others) and mesh-sensitivity analyses are in the Supplementary Material which is not part of the copy read
+experimental_stress_strain_data,,-,unavailable,-,the paper compares with experiments only qualitatively (Figs. 7; 14; A3); no measured curve

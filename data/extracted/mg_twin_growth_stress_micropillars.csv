@@ -1,0 +1,43 @@
+# Sources: (wang 2020 content) J.-Y. Wang, J. Molina-Aldareguia, J. Llorca, Acta Mater. 2020, doi:10.1016/j.actamat.2020.02.006; (li 2021 solution) N. Li et al., Acta Mater. 2021, doi:10.1016/j.actamat.2021.117374; (mahjoub 2020 contrasting) R. Mahjoub et al., Mater. Sci. Eng. A 781 (2020) 139225, doi:10.1016/j.msea.2020.139225.
+# Reading level: full texts read on 2026-12-15 by the reading sub-agent of the literature tool; the values below are its report and have not been checked against the PDFs by eye. The keys are in bib/references.bib since 2026-12-15 (metadata from the index of the literature tool, not checked against Crossref).
+# Columns: source,quantity,value,unit,provenance,location,note
+wang2020,pillar cross-section,3x3 / 5x5 / 7x7,um,reported_text,Experimental procedures p. 4,square; aspect ratio 2:1 to 3:1; taper below 1 degree; FIB
+wang2020,pillar height (5x5 example),13.1,um,reported_text,Fig. 1a,one pillar
+wang2020,compression axis,[01-10],,reported_text,Section 3.1,twin Schmid factor 0.48 to 0.49 on two variants; basal Schmid factor 0
+wang2020,strain rate,1e-3,1/s,reported_text,Experimental procedures,displacement control; flat punch 15 um; Sneddon correction
+wang2020,twin nucleation CRSS pure Mg (7 um),68,MPa,digitized,Fig. 9,read by the sub-agent; error bars not read
+wang2020,twin growth CRSS pure Mg (7 um),30,MPa,digitized,Fig. 9,read by the sub-agent
+wang2020,twin nucleation CRSS Mg-4Al (7 um),78,MPa,digitized,Fig. 9,
+wang2020,twin growth CRSS Mg-4Al (7 um),39,MPa,digitized,Fig. 9,
+wang2020,twin nucleation CRSS Mg-9Al (7 um),140,MPa,digitized,Fig. 9,
+wang2020,twin growth CRSS Mg-9Al (7 um),87,MPa,digitized,Fig. 9,
+wang2020,increase by Al of nucleation and growth CRSS,10 at 4 at.% / 60 to 70 at 9 at.%,MPa,reported_text,Section 4.2 p. 17,
+wang2020,definition of growth CRSS,resolved shear stress on the twin plane at the beginning of the plateau after the load drop,,reported_text,Section 4.1,
+wang2020,pure Mg curve,load drop near 1 % strain; plateau to about 5.5 %; then strong hardening,,reported_text,Section 3.1 Fig. 2,pillar fully twinned by about 6 %; two variants nucleate at the top
+wang2020,Mg-9Al curve,load drop near 1 %; burst to 3 %; hardening above 5 %,,reported_text,Section 3.2 Fig. 4,fully twinned by 10 %
+li2021,pillar cross-section,7,um,reported_text,Section 2.2,square; aspect ratio 2:1 to 3:1
+li2021,compression axis of the twinning pillars,[10-10],,reported_text,Section 3.3,Euler angles pure Mg (143.6 81.3 26.8) twin Schmid factor 0.44; Mg-2Zn (166.9 97.0 21.3) 0.48 (Table 1)
+li2021,strain rate of the twinning pillars,,,unavailable,,not stated
+li2021,twin nucleation CRSS pure Mg,20.6,MPa,reported_text,Section 3.3 p. 14,+/- 0.2
+li2021,twin growth CRSS pure Mg,13.5,MPa,reported_text,Section 3.3 p. 14,+/- 0.15
+li2021,twin nucleation CRSS Mg-2Zn as quenched,37.5,MPa,reported_text,Section 3.3,+/- 1.8
+li2021,twin growth CRSS Mg-2Zn as quenched,38.5,MPa,reported_text,Section 3.3,+/- 2
+li2021,twin nucleation CRSS Mg-2Zn peak aged,30,MPa,reported_text,Section 3.3,no scatter given; several twins; no strain burst
+li2021,twin growth CRSS Mg-2Zn peak aged,50,MPa,reported_text,Section 3.3,no scatter given
+li2021,basal slip CRSS pure Mg / as quenched / peak aged,7 / 14 / 52,MPa,reported_text,Section 3.2,approximate as stated
+li2021,pyramidal slip CRSS pure Mg / as quenched / peak aged,120 / 200 / 240,MPa,reported_text,Section 3.4,
+li2021,plateau strain range,4 to 6,%,reported_text,Section 3.3,burst at about 1 % (pure Mg) 2.0 % (as quenched) 1.2 % (peak aged)
+li2021,peak-aged precipitates,rods beta1' length 95 +/- 36 nm diameter 11 +/- 3 nm volume fraction about 1.8 % spacing in the basal plane 9.9 +/- 4.5 nm,,reported_text,Section 3.1,
+mahjoub2020,boundary energy {10-12} twin pure Mg,0.125,J/m2,reported_table,Table 1,DFT (VASP PAW PBE)
+mahjoub2020,work of separation {10-12} twin pure Mg,1.268,J/m2,reported_table,Table 2,
+mahjoub2020,boundary energy general boundary G3/G5 pure Mg,0.450,J/m2,reported_table,Table 1,
+mahjoub2020,work of separation G3/G5 pure Mg,0.960,J/m2,reported_table,Table 2,
+mahjoub2020,boundary energy general boundary G5/G6 pure Mg,0.374,J/m2,reported_table,Table 1,
+mahjoub2020,work of separation G5/G6 pure Mg,0.901,J/m2,reported_table,Table 2,
+mahjoub2020,surface energy of the {10-12} plane,0.697,J/m2,reported_table,Table 1,
+mahjoub2020,work of separation twin with Y (sites L1 / L2),1.564 / 1.654,J/m2,reported_table,Table 2,G3/G5 1.698 / 1.473; G5/G6 1.007 / 1.533
+mahjoub2020,work of separation twin with Zn (sites L1 / L2),1.414 / 1.231,J/m2,reported_table,Table 2,G3/G5 0.949 / 0.461; G5/G6 1.043 / 0.800
+mahjoub2020,work of separation twin with Ca (sites L1 / L2),1.180 / 1.354,J/m2,reported_table,Table 2,G3/G5 1.289 / 1.171; G5/G6 0.621 / 1.189
+mahjoub2020,ratio twin over general boundary pure Mg,1.32 and 1.41,,derived,from Table 2,the twin boundary is harder to separate than the two general boundaries
+mahjoub2020,cohesive strength or traction-separation law,,,unavailable,,not computed in the source
+mahjoub2020,stress or strain at cracking in the in-situ tests,,,unavailable,,observations only: pure Mg cracks along general boundaries; Mg-0.3Y prefers the twin boundary

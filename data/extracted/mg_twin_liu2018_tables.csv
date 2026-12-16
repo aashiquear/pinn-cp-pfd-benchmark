@@ -1,0 +1,339 @@
+# Source: (liu 2018 integrated), Int. J. Plast. 106 (2018) 203-227, read in full from the author's copy on 2026-12-15 by a reading sub-agent; values not yet checked by a second reader.
+# Reading level: full text (25 pages); equations and tables checked on pages rendered at 150 dpi; curves read from the embedded figure images (300 dpi) or the page rendered at 300 dpi with the axis ticks located in pixels.
+# Mg; dislocation-density crystal plasticity with a twin phase field (one {-1012} variant); DAMASK with a finite-element solver; examples: 3-D single crystal in uniaxial compression (periodic); 2-D bicrystal in simple shear (clamped left edge); 2-D polycrystal in simple shear (periodic).
+# Pages are journal pages. Provenance: reported_table, reported_text, digitized, derived, unavailable. Fields contain no commas (semicolons are used inside a field).
+# Columns: quantity,value,unit,provenance,location,note
+material,Mg (pure magnesium parameters; hcp),-,reported_text,Section 4 p. 211; Table 1 p. 212,parameters said to be based on Beyerlein et al. 2011 and Bertin et al. 2014
+c_over_a,1.623,-,reported_text,Section 4.1 p. 211,
+twin_system,{-1012} tensile twin; one variant only; twinning direction of type <10-11>,-,reported_text,Section 2.4 p. 207; Section 4.1 p. 214,the active variant is not named by indices; Fig. 1 shows it by a sketch; lateral direction is [11-20]
+twin_shear_gamma_ct,0.129,-,reported_text,Section 2.4 p. 207,characteristic shear of the {-1012} tensile twin
+twin_lattice_reorientation,86,deg,reported_text,Section 4.1 p. 211,rotation about the a axis
+twin_interpolation_h_tw,3 phi^2 - 2 phi^3,-,reported_text,Section 2.4 p. 207,twin volume fraction of a material point; h(0)=0; h(1)=1; h'(0)=h'(1)=0
+twin_shear_rate,gamma_dot_tw = gamma_ct h'(phi) phi_dot,-,reported_text,Section 2.4 p. 207,enters L_p on the twin system (Eq. 11)
+plastic_velocity_gradient,L_p = (1-h) sum_a gdot_s^a m_s^a (x) n_s^a + h sum_a gdot_s-tw^a m_s-tw^a (x) n_s-tw^a + gdot_tw m_tw (x) n_tw,-,reported_text,Eq. 11 p. 207,slip of the parent weighted by (1-h); slip of the twinned (reoriented) lattice weighted by h; after Kalidindi 1998
+interface_energy_form,psi_PF = kappa . (grad phi (x) grad phi) + Delta_f (1 - phi) phi + I_[0;1](phi),J/m^3,reported_text,Eq. 8 p. 206,double-obstacle form with an indicator function that keeps 0 <= phi <= 1; maximum of the homogeneous part Delta_f/4 at phi = 0.5; no factor 1/2 on the gradient term
+dissipation_potential,chi_PF = (1/2) M (delta_phi psi)^2,-,reported_text,Eq. 9 p. 207,
+kinetic_law,phi_dot / M = Div(kappa grad phi) + Delta_f (2 phi - 1) - delta_phi psi_CP - mu,-,reported_text,Eq. 10 p. 207,mu is the subdifferential of the indicator function; as printed the gradient term has no factor 2 although Eq. 8 has no factor 1/2 (inconsistent by a factor 2)
+mechanical_driving_force,delta_phi psi_CP = - h'(phi) gamma_ct S . (m_tw (x) n_tw),J/m^3,reported_text,Eq. 25b p. 208,S is the second Piola-Kirchhoff stress; small elastic strain and slow slip assumed; no threshold on the driving force
+mechanical_energy,psi_CP = (1/2) S . E_e; E_e = (1/2)(F_e^T F_e - I); S = C E_e,-,reported_text,Eqs. 22-24 p. 208,
+elastic_stiffness_interpolation,none: the stiffness of the twinned region is taken equal to that of the parent,-,reported_text,Section 2.4 p. 208,justified by a Young's modulus ratio of 1.12 for Mg; the stiffness is not rotated with the twin
+C11,5.93e10,Pa,reported_table,Table 1 p. 212,
+C33,6.15e10,Pa,reported_table,Table 1 p. 212,
+C44,1.64e10,Pa,reported_table,Table 1 p. 212,
+C12,2.57e10,Pa,reported_table,Table 1 p. 212,
+C13,2.14e10,Pa,reported_table,Table 1 p. 212,
+shear_modulus_G,not given,Pa,unavailable,Eqs. 15 and 19 p. 207-208,G enters the passing stress and the dipole distance; the paper does not say how it is taken from the stiffness
+slip_families,basal <a> {0001}<11-20>; prismatic <a> {10-10}<11-20>; pyramidal <c+a> {-1-122}<-1-123>,-,reported_text,Section 2.4 p. 207,the same families are used in the twinned region with the reoriented lattice
+slip_systems_per_family,not given,-,unavailable,Section 2.4 p. 207,3 basal; 3 prismatic and 6 second-order pyramidal would be the usual count
+slip_kinetics,gdot = rho_m b v; v = v0 exp[-(Qa/(kB T)) (1 - (|tau_eff|/tau_P)^p)^q] sign(tau),-,reported_text,Eqs. 12-13 p. 207,thermally activated glide; no power-law rate exponent
+effective_stress,tau_eff = |tau| - tau_pass for |tau| > tau_pass; else 0,-,reported_text,Eq. 14 p. 207,
+passing_stress,tau_pass^a = G b (sum_a' zeta_aa' (rho_m^a' + rho_d^a'))^(1/2),Pa,reported_text,Eq. 15 p. 207,
+mobile_density_evolution,rho_m_dot = |gdot|/(b Lambda) - (2 d_hat/b) rho_m |gdot| - (2 d_check/b) rho_m |gdot|,1/(m^2 s),reported_text,Eq. 16 p. 208,
+mean_free_path,1/Lambda = 1/d_g + sqrt(rho_f)/c,1/m,reported_text,Eq. 17 p. 208,twin boundaries are not obstacles to slip in this model
+forest_density,rho_f^a = sum_a' (rho_m^a' + rho_d^a') |n^a . m^a'|,1/m^2,reported_text,Eq. 18 p. 208,
+dipole_distance_max,d_hat = 3 G b / (16 pi |tau|),m,reported_text,Eq. 19 p. 208,
+dipole_distance_min,d_check = C_anni b,m,reported_text,Eq. 20 p. 208,
+dipole_density_evolution,rho_d_dot = (2 d_hat/b) rho_m |gdot| - (2 d_check/b) rho_d |gdot|,1/(m^2 s),reported_text,Eq. 21 p. 208,no thermally activated dipole annihilation
+b_basal,3.20e-10,m,reported_table,Table 1 p. 212,Burgers vector
+b_prismatic,3.20e-10,m,reported_table,Table 1 p. 212,
+b_pyramidal,6.11e-10,m,reported_table,Table 1 p. 212,
+v0_basal,1.0e-5,m/s,reported_table,Table 1 p. 212,reference glide velocity; the same for the three families
+v0_prismatic,1.0e-5,m/s,reported_table,Table 1 p. 212,
+v0_pyramidal,1.0e-5,m/s,reported_table,Table 1 p. 212,
+Qa_basal,7.0e-20,J,reported_table,Table 1 p. 212,activation energy; the same for the three families
+Qa_prismatic,7.0e-20,J,reported_table,Table 1 p. 212,
+Qa_pyramidal,7.0e-20,J,reported_table,Table 1 p. 212,
+tau_P_basal,1.5e7,Pa,reported_table,Table 1 p. 212,Peierls stress of the thermally activated law; not a critical resolved shear stress of a power law
+tau_P_prismatic,7.3e7,Pa,reported_table,Table 1 p. 212,
+tau_P_pyramidal,1.15e8,Pa,reported_table,Table 1 p. 212,
+d_g,2.0e-5,m,reported_table,Table 1 p. 212,average grain size in the mean free path; the same for the three families
+C_anni,11.0,-,reported_table,Table 1 p. 212,the same for the three families
+p_exponent,1.0,-,reported_table,Table 1 p. 212,the same for the three families
+q_exponent,1.0,-,reported_table,Table 1 p. 212,the same for the three families
+c_hardening,12.0,-,reported_table,Table 1 p. 212,the same for the three families
+interaction_basal_basal,0.8,-,reported_table,Table 2 p. 212,row basal; column basal
+interaction_basal_prismatic,0.8,-,reported_table,Table 2 p. 212,row basal; column prismatic
+interaction_basal_pyramidal,0.8,-,reported_table,Table 2 p. 212,row basal; column pyramidal
+interaction_prismatic_basal,0.8,-,reported_table,Table 2 p. 212,row prismatic; column basal
+interaction_prismatic_prismatic,1.2,-,reported_table,Table 2 p. 212,row prismatic; column prismatic
+interaction_prismatic_pyramidal,1.8,-,reported_table,Table 2 p. 212,row prismatic; column pyramidal
+interaction_pyramidal_basal,1.8,-,reported_table,Table 2 p. 212,third row is printed with the label Prismatic a second time; read as pyramidal; the matrix is then not symmetric (0.8 against 1.8)
+interaction_pyramidal_prismatic,1.8,-,reported_table,Table 2 p. 212,third row (label misprinted)
+interaction_pyramidal_pyramidal,1.8,-,reported_table,Table 2 p. 212,third row (label misprinted)
+temperature,not given (room temperature),K,unavailable,Section 2.4 p. 208,needed in Eq. 13; Qa/(kB T) = 16.9 if T = 300 K (derived)
+initial_dislocation_density,not given,1/m^2,unavailable,Section 2.4; Table 1,neither the mobile nor the dipole density at the start is stated; see basal_density_far_field_fig7e for a reading of the untwinned parent
+Delta_f,1.77e7,J/m^3,reported_table,Table 1 p. 212,energy barrier of the single crystal and polycrystal examples
+Delta_f_bicrystal,1.0e7,J/m^3,reported_text,Section 4.2 p. 217,printed as 10 MPa; lowered to ease twinning of the top grain; other parameters as Tables 1 and 2
+kappa11_over_Delta_f_l0_squared,20.0,-,reported_table,Table 1 p. 212,twin tip (along the twinning direction); kappa is given in the crystal (twin-system) orientation
+kappa22_over_Delta_f_l0_squared,20.0,-,reported_table,Table 1 p. 212,lateral twin interface
+kappa33_over_Delta_f_l0_squared,1.0,-,reported_table,Table 1 p. 212,coherent twin boundary (normal to the twin plane)
+l0,1.0e-6,m,reported_table,Table 1 p. 212,length parameter; equal to the element size of the examples
+M_over_Delta_f_as_printed,5.0,1/s,reported_table,Table 1 p. 212,header printed as M/Delta_f (s^-1); dimensionally only M times Delta_f has the unit 1/s
+kappa11,3.54e-4,J/m,derived,Table 1 p. 212,20.0 x 1.77e7 J/m^3 x (1.0e-6 m)^2; equal to kappa22; valid for Delta_f = 1.77e7
+kappa33,1.77e-5,J/m,derived,Table 1 p. 212,1.0 x 1.77e7 J/m^3 x (1.0e-6 m)^2; valid for Delta_f = 1.77e7
+mobility_M,2.82e-7,m^3/(J s),derived,Table 1 p. 212,5.0 / 1.77e7 under the reading M Delta_f = 5 1/s; the literal reading M = 5 Delta_f is not consistent in units; not stated whether M or kappa change when Delta_f is set to 1.0e7 for the bicrystal
+interface_width_coherent_boundary,3.14,um,derived,Eq. 8 p. 206; Table 1,pi sqrt(kappa33/Delta_f) = pi l0 for the profile phi = sin^2 of Eq. 8 as printed; 2.22 um if Eq. 10 as printed (half the gradient coefficient) is what is solved; reader's derivation; not in the paper
+interface_width_twin_tip,14.0,um,derived,Eq. 8 p. 206; Table 1,pi sqrt(20) l0; 9.9 um with Eq. 10 as printed; reader's derivation
+interface_energy_coherent_boundary,13.9,J/m^2,derived,Eq. 8 p. 206; Table 1,(pi/4) sqrt(kappa33 Delta_f) = (pi/4) Delta_f l0 for Eq. 8 as printed; 9.8 J/m^2 with Eq. 10 as printed; the paper gives no interface energy in J/m^2; far above the physical 0.1 J/m^2 scale because l0 is 1 um
+interface_energy_twin_tip,62.2,J/m^2,derived,Eq. 8 p. 206; Table 1,sqrt(20) times the coherent value; reader's derivation
+nucleation_rule_stochastic,P(tau_nu < tau) = 1 - exp(-(tau/tau_0)^zeta); each grain-boundary material point gets a random threshold tau_nu at the start; twin triggered when the resolved shear stress on the twin system exceeds tau_nu,-,reported_text,Eqs. 26-28 p. 209,used in the polycrystal example only; the single crystal and the bicrystal use an inserted nucleus
+nucleation_sampling_as_printed,tau_nu = (tau_0 - ln(1 - Y))^(1/zeta); Y uniform on [0;1],-,reported_text,Eq. 29 p. 209,as printed the expression is not consistent in units; the inverse of Eq. 28 is tau_nu = tau_0 (-ln(1 - Y))^(1/zeta)
+tau_0,7.0e7,Pa,reported_table,Table 1 p. 212,characteristic stress of twin nucleation
+zeta,3.0,-,reported_table,Table 1 p. 212,exponent of the nucleation law
+nucleation_trigger,a large external driving force is given to the material point,-,reported_text,Section 2.5 p. 209,magnitude and duration not given; the value of phi set in a nucleus is not given
+nucleation_trigger_magnitude,not given,J/m^3,unavailable,Section 2.5 p. 209,
+nucleation_threshold_seeded_examples,17,MPa,reported_text,Section 4.1 p. 211,resolved shear stress on the twin system at which the nucleus is inserted (single crystal; the bicrystal uses the same method)
+twin_nucleation_stress_literature,23.5 +/- 5.0,MPa,reported_text,Section 1 p. 204; Section 4.1 p. 211,AZ31 polycrystal measurement of Lynch et al. 2014 quoted as the basis of the 17 MPa
+material_point_volume,1,um^3,reported_text,Section 2.5 p. 209,volume of a material point in the examples; stable nucleus needs 17 atomic layers (3.32 nm)
+solver_type,finite elements (DAMASK constitutive routines with an in-house parallel FE code on PETSc); not the spectral (FFT) solver,-,reported_text,Section 3 p. 209,
+element_type,regular hexahedral elements (single crystal; polycrystal); Lagrange elements (bicrystal),-,reported_text,Sections 4.1-4.3 p. 211; 217; 222,polynomial order and integration rule not given
+element_order,not given,-,unavailable,Section 3 p. 210,
+coupling_scheme,staggered: mechanics solved with the previous phi; then phi; repeated until both changes fall below tolerances,-,reported_text,Algorithm 1 p. 210,on average two staggered iterations per increment in each example
+staggered_tolerances,not given,-,unavailable,Algorithm 1 p. 210,tol_phi and tol_chi are named but have no values
+time_integration_phi,backward Euler,-,reported_text,Eq. 35 p. 210,
+mechanical_solver,inexact Newton with critical-point secant line search; flexible GMRES with smoothed-aggregation algebraic multigrid,-,reported_text,Section 3 p. 210-211,
+phase_field_solver,reduced-space Newton (active set) for the variational inequality; direct factorization on the inactive set,-,reported_text,Section 3 p. 211; Eqs. 37a-b,keeps 0 <= phi <= 1
+phase_field_boundary_condition,no-flux (Neumann) or constant-rate (Dirichlet),-,reported_text,Section 2.2 p. 206; Section 3 p. 209,which one is used in the bicrystal is not stated; periodic in the periodic examples
+sx_domain_size,50 x 50 x 50,um,reported_text,Section 4.1 p. 211,single crystal; three-dimensional
+sx_mesh,50 x 50 x 50,elements,reported_text,Section 4.1 p. 211,regular hexahedral elements
+sx_element_size,1.0,um,derived,Section 4.1 p. 211,50 um / 50 elements
+sx_boundary_conditions,periodic,-,reported_text,Section 4.1 p. 211,
+sx_loading,uniaxial compression along x,-,reported_text,Section 4.1 p. 211; Fig. 1 p. 212; Fig. 2 caption p. 213,the condition on the lateral faces (mean stress free or held) is not stated
+sx_lateral_condition,not given,-,unavailable,Section 4.1 p. 211,
+sx_strain_rate,0.001,1/s,reported_text,Section 4.1 p. 211,
+sx_final_strain,11,%,reported_text,Section 4.1 p. 211,the curve of Fig. 2a ends at a true strain of 0.1045 = ln(1.11)
+sx_time_steps,110000,-,reported_text,Section 4.1 p. 211,
+sx_time_step,0.001,s,derived,Section 4.1 p. 211,110 s / 110000 steps; strain increment 1.0e-6 per step
+sx_orientation_bunge_euler,0 90 30,deg,reported_text,Section 4.1 p. 211,Bunge-Euler notation; c axis perpendicular to the loading direction (along y in Fig. 1); twin direction and twin-plane normal in the x-y plane; lateral [11-20] along z
+sx_schmid_factor_twin,0.5,-,reported_text,Section 4.1 p. 211,nominal
+sx_schmid_factor_basal,0.0,-,reported_text,Section 4.1 p. 211,nominal
+sx_seed,cube of 2 x 2 x 2 elements at the center of the volume,-,reported_text,Section 4.1 p. 211,inserted when the resolved shear stress on the twin system reaches 17 MPa; not present from the start
+sx_seed_size,2 x 2 x 2,um,derived,Section 4.1 p. 211,2 elements of 1 um
+sx_seed_phi_value,not given,-,unavailable,Section 4.1 p. 211,
+sx_2d_check,100 x 100 elements; two-dimensional,-,reported_text,Section 4.1 p. 214; Fig. 5 p. 215,right halves of the panels of Fig. 5; no significant difference; domain size of the 2-D run not restated
+sx_stress_at_nucleation,34,MPa,reported_text,Section 4.1 p. 211,applied axial stress when the embryo nucleates (17 MPa / 0.5)
+sx_peak_stress,46,MPa,reported_text,Section 4.1 p. 211,applied stress keeps rising after nucleation up to this peak
+sx_strain_at_stress_drop,0.1,%,reported_text,Section 4.1 p. 211,abrupt drop when the twin has propagated
+sx_plateau_end_strain,6.5,%,reported_text,Section 4.1 p. 211,plateau = thickening; strong hardening at about 6.5 % = twin exhaustion; parent fully consumed at 6.5 %
+sx_thickening_onset_strain,0.5,%,reported_text,Section 4.1 p. 213,after this strain the plate grows in thickness and phi reaches 1.0 at its center; before it the thickness is almost unchanged and phi << 0.5
+sx_twin_aspect_ratio,1.11,-,reported_text,Section 4.1 p. 214,diameter along the [10-11] twinning direction over diameter along the [11-20] lateral direction; over the entire propagation stage
+sx_slip_activity,basal <a> dislocations profuse in the twin during growth; prismatic and pyramidal shear rates negligible during twinning; pyramidal <c+a> after full twinning,-,reported_text,Section 4.1 p. 214,
+sx_strain_hardening_on_plateau,none,-,reported_text,Section 4.1 p. 212,attributed to the missing interaction of twin boundaries with slip
+sx_fig2a_main_point_01,0.0000; 0,true strain; MPa,digitized,Fig. 2a p. 213,main curve; reading uncertainty +/- 0.0005 strain and +/- 3 MPa (line 4 px thick; 1 px = 1.0 MPa and 1.8e-4 strain); compression plotted positive
+sx_fig2a_main_point_02,0.0010; 46,true strain; MPa,digitized,Fig. 2a p. 213,peak; see the inset points for the early part
+sx_fig2a_main_point_03,0.0036; 3.6,true strain; MPa,digitized,Fig. 2a p. 213,start of the plateau
+sx_fig2a_main_point_04,0.0128; 2.6,true strain; MPa,digitized,Fig. 2a p. 213,plateau (oscillating between about 1 and 5 MPa on the main axis)
+sx_fig2a_main_point_05,0.0308; 2.0,true strain; MPa,digitized,Fig. 2a p. 213,plateau
+sx_fig2a_main_point_06,0.0488; 2.6,true strain; MPa,digitized,Fig. 2a p. 213,plateau
+sx_fig2a_main_point_07,0.0578; 1.0,true strain; MPa,digitized,Fig. 2a p. 213,end of the plateau
+sx_fig2a_main_point_08,0.0593; -13,true strain; MPa,digitized,Fig. 2a p. 213,stress turns negative before the hardening branch
+sx_fig2a_main_point_09,0.0600; -36,true strain; MPa,digitized,Fig. 2a p. 213,minimum; +/- 4 MPa; not mentioned in the text
+sx_fig2a_main_point_10,0.0611; 21,true strain; MPa,digitized,Fig. 2a p. 213,steep rise; slope between points 10 and 14 about 57 GPa
+sx_fig2a_main_point_11,0.0625; 105,true strain; MPa,digitized,Fig. 2a p. 213,+/- 8 MPa on the steep branch
+sx_fig2a_main_point_12,0.0640; 188,true strain; MPa,digitized,Fig. 2a p. 213,+/- 8 MPa on the steep branch
+sx_fig2a_main_point_13,0.0654; 270,true strain; MPa,digitized,Fig. 2a p. 213,+/- 8 MPa on the steep branch
+sx_fig2a_main_point_14,0.0661; 308,true strain; MPa,digitized,Fig. 2a p. 213,+/- 8 MPa on the steep branch
+sx_fig2a_main_point_15,0.0672; 324,true strain; MPa,digitized,Fig. 2a p. 213,knee: start of the hardening branch after twin exhaustion
+sx_fig2a_main_point_16,0.0759; 350,true strain; MPa,digitized,Fig. 2a p. 213,
+sx_fig2a_main_point_17,0.0840; 383,true strain; MPa,digitized,Fig. 2a p. 213,
+sx_fig2a_main_point_18,0.0921; 419,true strain; MPa,digitized,Fig. 2a p. 213,
+sx_fig2a_main_point_19,0.1002; 454,true strain; MPa,digitized,Fig. 2a p. 213,
+sx_fig2a_main_point_20,0.1045; 472,true strain; MPa,digitized,Fig. 2a p. 213,end of the curve
+sx_fig2a_inset_point_01,0.00000; 0,true strain; MPa,digitized,Fig. 2a inset p. 213,inset; reading uncertainty +/- 0.0001 strain and +/- 0.7 MPa (1 px = 0.31 MPa and 9.0e-5 strain)
+sx_fig2a_inset_point_02,0.00040; 20.5,true strain; MPa,digitized,Fig. 2a inset p. 213,elastic rise; slope about 44 GPa to the peak
+sx_fig2a_inset_point_03,0.00076; 35.5,true strain; MPa,digitized,Fig. 2a inset p. 213,elastic rise; no visible kink at the 34 MPa of nucleation
+sx_fig2a_inset_point_04,0.00103; 45.5,true strain; MPa,digitized,Fig. 2a inset p. 213,peak; +/- 1 MPa
+sx_fig2a_inset_point_05,0.00148; 18.5,true strain; MPa,digitized,Fig. 2a inset p. 213,end of the abrupt drop
+sx_fig2a_inset_point_06,0.00202; 12.9,true strain; MPa,digitized,Fig. 2a inset p. 213,slower decay
+sx_fig2a_inset_point_07,0.00256; 9.6,true strain; MPa,digitized,Fig. 2a inset p. 213,
+sx_fig2a_inset_point_08,0.00300; 6.5,true strain; MPa,digitized,Fig. 2a inset p. 213,
+sx_fig2a_inset_point_09,0.00330; 3.2,true strain; MPa,digitized,Fig. 2a inset p. 213,plateau reached
+sx_fig2a_inset_point_10,0.00420; 2.0,true strain; MPa,digitized,Fig. 2a inset p. 213,first trough of the plateau
+sx_fig2a_inset_point_11,0.00489; 4.3,true strain; MPa,digitized,Fig. 2a inset p. 213,first crest of the plateau
+sx_fig2a_plateau_trough,1.8,MPa,digitized,Fig. 2a inset p. 213,+/- 0.5 MPa; troughs of the periodic oscillation between strain 0.004 and 0.020
+sx_fig2a_plateau_crest,4.2,MPa,digitized,Fig. 2a inset p. 213,+/- 0.5 MPa; crests of the periodic oscillation
+sx_fig2a_plateau_period,0.00126,true strain,digitized,Fig. 2a inset p. 213,+/- 0.00003; 13 crests between 0.00489 and 0.01996; about 51 periods would fill the 0.0645 of full twinning (reader's remark: close to the number of element layers)
+sx_full_twin_strain_expected,0.0645,-,derived,Section 2.4; Section 4.1,gamma_ct x Schmid factor = 0.129 x 0.5; agrees with the 6.5 % of the text; in Fig. 2a the plateau ends at 0.058 and the hardening branch starts at 0.067
+sx_fig2b,not digitized,-,unavailable,Fig. 2b p. 213,experimental micropillar curve of Prasad et al. 2014 reproduced for a qualitative comparison only; nucleation stress 60 MPa and Schmid factor 0.38 in that experiment (reported_text p. 211-212)
+sx_snapshot_strains,0.08; 0.1; 0.12; 0.5; 2.0; 4.0,%,reported_text,Figs. 3-6 captions p. 213-215,fields shown at these strains; Fig. 3 shows all points with phi > 0.001
+sx_tip_distance_0p08,7,um,digitized,Fig. 4a p. 214,distance between the two stress maxima ahead of the tips along the diagonal of the central section; +/- 2 um; read from the image colors
+sx_tip_distance_0p10,16,um,digitized,Fig. 4b p. 214,as above; +/- 2 um
+sx_tip_distance_0p12,45,um,digitized,Fig. 4c p. 214,as above; +/- 3 um; the periodic diagonal is 70.7 um so the tips approach their periodic images
+sx_tip_velocity,about 70,um/s,derived,Figs. 4b-c p. 214,(45 - 16) um / 2 tips / 0.2 s between 0.10 % and 0.12 % strain at 0.001 1/s; rough; no velocity is reported in the paper
+sx_twin_fraction_curve,not given,-,unavailable,Section 4.1,no twin volume fraction against strain or time is plotted; no thickness or length against time
+sx_twin_area_fraction_0p5,0.07,-,digitized,Fig. 5d p. 215,area fraction of the section with raised basal dislocation density (proxy of the twin); +/- 0.02; expected 0.078 from strain / 0.0645
+sx_twin_area_fraction_2p0,0.30,-,digitized,Fig. 7d p. 216,area fraction with phi above about 0.5 from the colors; +/- 0.02; 0.27 to 0.31 from the proxy of Fig. 5e; expected 0.31 from strain / 0.0645
+sx_twin_area_fraction_4p0,0.60,-,digitized,Fig. 5f p. 215,proxy as for 0.5 %; +/- 0.04; expected 0.62 from strain / 0.0645
+sx_twin_thickness_2p0,10.7,um,digitized,Fig. 7d p. 216,normal thickness of the band with phi above about 0.5: horizontal width 15.2 um / sqrt(2); +/- 0.5 um; 11.0 um expected from 0.31 x 35.4 um
+sx_trss_far_ahead_of_tip_0p12,30,MPa,reported_text,Section 4.1 p. 214; Fig. 7b,resolved shear stress on the twin system in the parent far from the tip; propagation stage (0.12 % strain)
+sx_trss_max_ahead_of_tip_0p12,37,MPa,reported_text,Section 4.1 p. 214; Fig. 7b,maximum in front of the twin tip; 36.5 read from the figure
+sx_trss_twin_interior_0p12,15,MPa,reported_text,Section 4.1 p. 214; Fig. 7b,from the tip into the twin interior
+sx_back_stress_0p12,15,MPa,reported_text,Section 4.1 p. 216,difference of the mean resolved shear stress of parent and twin far from the tip; compared with 20 MPa measured by Lynch et al. 2014
+sx_trss_far_field_thickness_direction_0p12,24.5,MPa,reported_text,Section 4.1 p. 216; Fig. 7c,far field beside the twin; the relaxed zone in the parent is nearly two times wider than the twin thickness
+sx_trss_interior_2p0,2.5,MPa,reported_text,Section 4.1 p. 216; Fig. 7e,growth stage (2.0 % strain); twin and parent interiors relatively homogeneous
+sx_trss_max_at_boundary_2p0,13.3,MPa,reported_text,Section 4.1 p. 216; Fig. 7e,near the outer twin boundary on the parent side; negative near the boundary on the twin side
+sx_fig7_distance_axis,not a certain length scale,-,unavailable,Fig. 7 p. 216,the lines are shown only by schematic arrows; Fig. 7e: band thickness 7.8 axis units against 10.7 um in Fig. 7d (true length about axis x sqrt(2)); Fig. 7b: values come in equal pairs and the stress maximum sits 12.5 um from the corner in Fig. 4c against 18 axis units (true length about axis / sqrt(2)); Fig. 7c: unknown
+sx_fig7b_tau_01,0; 30.2,axis um; MPa,digitized,Fig. 7b p. 216,resolved shear stress on the twin system along the propagation direction at 0.12 % strain; +/- 0.3 MPa; distance in axis units (see sx_fig7_distance_axis)
+sx_fig7b_tau_02,5; 30.4,axis um; MPa,digitized,Fig. 7b p. 216,
+sx_fig7b_tau_03,10; 31.5,axis um; MPa,digitized,Fig. 7b p. 216,
+sx_fig7b_tau_04,13; 32.7,axis um; MPa,digitized,Fig. 7b p. 216,
+sx_fig7b_tau_05,15; 34.3,axis um; MPa,digitized,Fig. 7b p. 216,
+sx_fig7b_tau_06,16; 36.1,axis um; MPa,digitized,Fig. 7b p. 216,
+sx_fig7b_tau_07,18; 36.5,axis um; MPa,digitized,Fig. 7b p. 216,maximum (plateau from 16 to 19)
+sx_fig7b_tau_08,20; 25.7,axis um; MPa,digitized,Fig. 7b p. 216,short step at 20 to 21
+sx_fig7b_tau_09,22; 17.4,axis um; MPa,digitized,Fig. 7b p. 216,
+sx_fig7b_tau_10,26; 15.2,axis um; MPa,digitized,Fig. 7b p. 216,minimum
+sx_fig7b_tau_11,32; 16.5,axis um; MPa,digitized,Fig. 7b p. 216,
+sx_fig7b_tau_12,39; 17.8,axis um; MPa,digitized,Fig. 7b p. 216,17.5 at the end of the line (40)
+sx_fig7b_phi_01,17; 0.00,axis um; -,digitized,Fig. 7b p. 216,twin volume fraction (order parameter) along the propagation direction at 0.12 % strain; +/- 0.003; zero from 0 to 17
+sx_fig7b_phi_02,18; 0.021,axis um; -,digitized,Fig. 7b p. 216,
+sx_fig7b_phi_03,20; 0.067,axis um; -,digitized,Fig. 7b p. 216,
+sx_fig7b_phi_04,22; 0.092,axis um; -,digitized,Fig. 7b p. 216,
+sx_fig7b_phi_05,24; 0.104,axis um; -,digitized,Fig. 7b p. 216,
+sx_fig7b_phi_06,28; 0.114,axis um; -,digitized,Fig. 7b p. 216,
+sx_fig7b_phi_07,32; 0.122,axis um; -,digitized,Fig. 7b p. 216,
+sx_fig7b_phi_08,36; 0.130,axis um; -,digitized,Fig. 7b p. 216,
+sx_fig7b_phi_09,40; 0.142,axis um; -,digitized,Fig. 7b p. 216,end of the line; still rising
+sx_fig7c_tau_01,0; 24.4,axis um; MPa,digitized,Fig. 7c p. 216,resolved shear stress on the twin system across the twin (thickness direction) at 0.12 % strain; +/- 0.15 MPa; distance in axis units
+sx_fig7c_tau_02,5; 24.3,axis um; MPa,digitized,Fig. 7c p. 216,
+sx_fig7c_tau_03,8; 23.8,axis um; MPa,digitized,Fig. 7c p. 216,
+sx_fig7c_tau_04,10; 22.9,axis um; MPa,digitized,Fig. 7c p. 216,
+sx_fig7c_tau_05,12; 20.1,axis um; MPa,digitized,Fig. 7c p. 216,
+sx_fig7c_tau_06,13; 17.7,axis um; MPa,digitized,Fig. 7c p. 216,+/- 0.3 MPa on the steep part
+sx_fig7c_tau_07,14; 14.9,axis um; MPa,digitized,Fig. 7c p. 216,minimum; one unit before the maximum of phi
+sx_fig7c_tau_08,15; 16.2,axis um; MPa,digitized,Fig. 7c p. 216,at the maximum of phi
+sx_fig7c_tau_09,16; 19.6,axis um; MPa,digitized,Fig. 7c p. 216,kink; +/- 0.3 MPa
+sx_fig7c_tau_10,18; 21.2,axis um; MPa,digitized,Fig. 7c p. 216,
+sx_fig7c_tau_11,20; 22.9,axis um; MPa,digitized,Fig. 7c p. 216,
+sx_fig7c_tau_12,25; 24.3,axis um; MPa,digitized,Fig. 7c p. 216,24.4 at 30
+sx_fig7c_phi_01,13; 0.000,axis um; -,digitized,Fig. 7c p. 216,order parameter across the twin at 0.12 % strain; +/- 0.004; zero from 0 to 13 and from 17 to 30
+sx_fig7c_phi_02,14; 0.090,axis um; -,digitized,Fig. 7c p. 216,+/- 0.006
+sx_fig7c_phi_03,15; 0.118,axis um; -,digitized,Fig. 7c p. 216,maximum
+sx_fig7c_phi_04,16; 0.040,axis um; -,digitized,Fig. 7c p. 216,+/- 0.006
+sx_fig7c_phi_05,17; 0.000,axis um; -,digitized,Fig. 7c p. 216,plate about 4 axis units wide at its base during propagation
+sx_fig7e_phi_01,7; 0.00,axis um; -,digitized,Fig. 7e p. 216,order parameter across the twin band at 2.0 % strain; +/- 0.02; zero from 0 to 7 and from 18 to 25
+sx_fig7e_phi_02,8; 0.20,axis um; -,digitized,Fig. 7e p. 216,
+sx_fig7e_phi_03,9; 0.70,axis um; -,digitized,Fig. 7e p. 216,
+sx_fig7e_phi_04,10; 1.00,axis um; -,digitized,Fig. 7e p. 216,1.00 from 10 to 15
+sx_fig7e_phi_05,15; 1.00,axis um; -,digitized,Fig. 7e p. 216,
+sx_fig7e_phi_06,16; 0.68,axis um; -,digitized,Fig. 7e p. 216,
+sx_fig7e_phi_07,17; 0.19,axis um; -,digitized,Fig. 7e p. 216,
+sx_fig7e_phi_08,18; 0.00,axis um; -,digitized,Fig. 7e p. 216,interface (0 to 1) spans 3 axis units; phi = 0.5 at about 8.6 and 16.4
+sx_fig7e_tau_01,0; 2.5,axis um; MPa,digitized,Fig. 7e p. 216,resolved shear stress on the twin system across the band at 2.0 % strain; +/- 0.3 MPa
+sx_fig7e_tau_02,6; 2.7,axis um; MPa,digitized,Fig. 7e p. 216,
+sx_fig7e_tau_03,7; 3.6,axis um; MPa,digitized,Fig. 7e p. 216,
+sx_fig7e_tau_04,8; 13.3,axis um; MPa,digitized,Fig. 7e p. 216,maximum on the parent side of the left interface; agrees with the 13.3 of the text
+sx_fig7e_tau_05,9; -6.8,axis um; MPa,digitized,Fig. 7e p. 216,minimum on the twin side of the left interface
+sx_fig7e_tau_06,10; 4.2,axis um; MPa,digitized,Fig. 7e p. 216,
+sx_fig7e_tau_07,11; 2.1,axis um; MPa,digitized,Fig. 7e p. 216,
+sx_fig7e_tau_08,12.5; 1.3,axis um; MPa,digitized,Fig. 7e p. 216,center of the band
+sx_fig7e_tau_09,14; 1.9,axis um; MPa,digitized,Fig. 7e p. 216,
+sx_fig7e_tau_10,15; 4.1,axis um; MPa,digitized,Fig. 7e p. 216,
+sx_fig7e_tau_11,16; -7.0,axis um; MPa,digitized,Fig. 7e p. 216,minimum on the twin side of the right interface
+sx_fig7e_tau_12,17; 13.1,axis um; MPa,digitized,Fig. 7e p. 216,maximum on the parent side of the right interface
+sx_fig7e_tau_13,18; 2.9,axis um; MPa,digitized,Fig. 7e p. 216,
+sx_fig7e_tau_14,25; 1.7,axis um; MPa,digitized,Fig. 7e p. 216,2.0 at 20
+sx_fig7e_rho_01,0; 2.98e11,axis um; 1/m^2,digitized,Fig. 7e p. 216,basal dislocation density across the band at 2.0 % strain; +/- 3e10; constant from 0 to 8 and from 17 to 25
+sx_fig7e_rho_02,9; 1.49e12,axis um; 1/m^2,digitized,Fig. 7e p. 216,+/- 5e10
+sx_fig7e_rho_03,10; 2.16e12,axis um; 1/m^2,digitized,Fig. 7e p. 216,
+sx_fig7e_rho_04,11; 2.25e12,axis um; 1/m^2,digitized,Fig. 7e p. 216,
+sx_fig7e_rho_05,12.5; 2.30e12,axis um; 1/m^2,digitized,Fig. 7e p. 216,maximum
+sx_fig7e_rho_06,14; 2.23e12,axis um; 1/m^2,digitized,Fig. 7e p. 216,
+sx_fig7e_rho_07,15; 2.15e12,axis um; 1/m^2,digitized,Fig. 7e p. 216,
+sx_fig7e_rho_08,16; 1.42e12,axis um; 1/m^2,digitized,Fig. 7e p. 216,+/- 5e10
+sx_fig7e_rho_09,17; 3.0e11,axis um; 1/m^2,digitized,Fig. 7e p. 216,
+basal_density_far_field_fig7e,2.98e11,1/m^2,digitized,Fig. 7e p. 216; Fig. 5 color bar p. 215,untwinned parent at 2.0 % strain where basal slip has a Schmid factor of 0; probably the initial value summed over the basal systems (Fig. 5 is labelled as a sum and its color bar starts at 3.0e11); +/- 3e10; reader's inference
+sx_color_bar_trss,-25.0 to +40.0,MPa,reported_text,Fig. 4 p. 214,range of the color bar of the resolved shear stress maps
+sx_color_bar_von_mises,1.0 to 80.0,MPa,reported_text,Fig. 6 p. 215,range of the color bar of the von Mises stress maps
+sx_color_bar_basal_density,3.0e11 to 3.0e12,1/m^2,reported_text,Fig. 5 p. 215,logarithmic mapping
+bx_domain_size,140 x 280,um,reported_text,Section 4.2 p. 217; Fig. 8,bicrystal; rectangular; in Fig. 8 the short side is horizontal and the long side vertical; two equal grains (top and bottom; 140 x 140 um each); horizontal grain boundary at mid-height
+bx_mesh,40000,elements,reported_text,Section 4.2 p. 217,Lagrange elements; the split in the two directions is not given
+bx_mesh_split,not given,elements,unavailable,Section 4.2 p. 217,200 x 200 (0.7 x 1.4 um) or about 141 x 283 (0.99 um squares) both give 40000; 140 x 280 squares of 1 um would give 39200
+bx_dimension,two-dimensional (thickness and out-of-plane condition not given),-,unavailable,Section 4.2 p. 217,plane strain or one layer of hexahedra is not stated
+bx_boundary_conditions,left boundary: horizontal and vertical displacements fixed; right boundary: vertical displacement prescribed,-,reported_text,Section 4.2 p. 217; Fig. 8,horizontal displacement of the right boundary and the condition on the top and bottom edges are not stated (Fig. 8 shows them without supports)
+bx_loading,simple shear: the right boundary moves along +y,-,reported_text,Section 4.2 p. 217; Fig. 8,
+bx_strain_rate,0.001,1/s,reported_text,Section 4.2 p. 217,
+bx_final_strain,0.6,%,reported_text,Section 4.2 p. 217,definition of the shear strain not stated
+bx_final_displacement,0.84,um,derived,Section 4.2 p. 217,0.006 x 140 um if the strain is the displacement over the width
+bx_time_steps,6000,-,reported_text,Section 4.2 p. 217,
+bx_time_step,0.001,s,derived,Section 4.2 p. 217,6 s / 6000 steps; strain increment 1.0e-6 per step
+bx_seed,circular twin nucleus of 20 elements at the center of the top grain,-,reported_text,Section 4.2 p. 217,one twin only; inserted with the method of Section 4.1 (at the threshold of the resolved shear stress); no nucleation at the grain boundary in this example
+bx_seed_phi_value,not given,-,unavailable,Section 4.2 p. 217,
+bx_stochastic_nucleation,not used,-,reported_text,Section 4.2 p. 217,only one twin is considered; twins in the bottom grain appear by transmission (growth of phi across the boundary)
+bx_Delta_f,1.0e7,J/m^3,reported_text,Section 4.2 p. 217,printed as 10 MPa
+bx_series1_top_orientation,-45 90 30,deg,reported_text,Section 4.2 p. 217; Fig. 8,Bunge-Euler; cases A to D; twinning direction parallel to the applied shear direction; Schmid factor 0.5
+bx_caseA_bottom_orientation,-60 90 30,deg,reported_text,Fig. 8 p. 217,misorientation 15 deg (derived)
+bx_caseB_bottom_orientation,-75 90 30,deg,reported_text,Fig. 8 p. 217,misorientation 30 deg (derived)
+bx_caseC_bottom_orientation,-90 90 30,deg,reported_text,Fig. 8 p. 217; Section 4.2 p. 217,misorientation 45 deg (derived)
+bx_caseD_bottom_orientation,-105 90 30,deg,reported_text,Fig. 8 p. 217,misorientation 60 deg (derived)
+bx_caseA_schmid_factor_bottom_twin,0.43,-,reported_text,Section 4.2 p. 217; 219,nominal; outgoing twin
+bx_caseB_schmid_factor_bottom_twin,0.25,-,reported_text,Section 4.2 p. 217; 219,
+bx_caseC_schmid_factor_bottom_twin,0.0,-,reported_text,Section 4.2 p. 217; 219,
+bx_caseD_schmid_factor_bottom_twin,-0.25,-,reported_text,Section 4.2 p. 217; 219,
+bx_caseA_m_prime_twin_twin,0.93,-,reported_text,Section 4.2 p. 219,Luster-Morris factor m' = cos(psi) cos(theta) between incoming and outgoing twin
+bx_caseB_m_prime_twin_twin,0.75,-,reported_text,Section 4.2 p. 219,
+bx_caseC_m_prime_twin_twin,0.5,-,reported_text,Section 4.2 p. 219,
+bx_caseD_m_prime_twin_twin,0.25,-,reported_text,Section 4.2 p. 219,
+bx_caseC_m_prime_twin_basal,0.87,-,reported_text,Section 4.2 p. 217,incoming twin against basal slip of the bottom grain
+bx_caseD_m_prime_twin_basal,0.8,-,reported_text,Section 4.2 p. 217,
+bx_series2_bottom_orientation,-90 90 30,deg,reported_text,Section 4.2 p. 217; Fig. 8,cases C; E; F; nominal Schmid factor 0.0 for twinning
+bx_caseE_top_orientation,-60 90 30,deg,reported_text,Fig. 8 p. 217,m' = 0.75 (reported_text p. 217; 220)
+bx_caseF_top_orientation,-75 90 30,deg,reported_text,Fig. 8 p. 217,m' = 0.93 (reported_text p. 217; 220)
+bx_caseA_outcome,twin transmitted into the bottom grain; basal slip band in the bottom grain,-,reported_text,Section 4.2 p. 217,fields not shown
+bx_caseB_outcome,twin reaches the boundary at 0.1 % strain; stress concentration in the bottom grain; then transmitted (outgoing twin); basal slip band along the basal plane of the bottom grain,-,reported_text,Section 4.2 p. 217; Fig. 9 p. 218,snapshots at 0.08; 0.10; 0.16; 0.60 %
+bx_caseC_outcome,twin blocked at the boundary; distinct basal slip band in the bottom grain,-,reported_text,Section 4.2 p. 217; Fig. 10 p. 219,snapshots at 0.08; 0.10; 0.16; 0.60 %
+bx_caseD_outcome,twin blocked; slip band (as case C),-,reported_text,Section 4.2 p. 217,fields not shown
+bx_caseE_outcome,twin transmitted although the nominal Schmid factor of the bottom grain is 0.0,-,reported_text,Section 4.2 p. 220; Fig. 11,field at 0.60 % only; several twin bands in the top grain
+bx_caseF_outcome,twin transmitted although the nominal Schmid factor of the bottom grain is 0.0,-,reported_text,Section 4.2 p. 220; Fig. 12,field at 0.60 % only
+bx_sweep,bottom grain rotated about [11-20] from -45 90 30 (0 deg) to -135 90 30 (90 deg) in steps of 5 deg; top grain fixed at -45 90 30,deg,reported_text,Section 4.2 p. 220,misorientation phi from 0 to 90 deg
+bx_transmission_coefficient_definition,Gamma = eps_tp(0 deg) / eps_tp(phi); eps_tp = applied shear strain at which the order parameter of the outgoing twin reaches 1.0,-,reported_text,Section 4.2 p. 220-221; Fig. 13,
+bx_transmission_strain_absolute,not given,%,unavailable,Section 4.2 p. 221; Fig. 13,only the ratio Gamma is plotted; eps_tp(0 deg) is not stated
+bx_transmission_summary,easy transmission for 5 to 30 deg; no transmission above about 50 deg,-,reported_text,Section 4.2 p. 221,in Fig. 13 the coefficient is already 0 at 45 deg
+bx_fig13_gamma_05,5; 1.000,deg; -,digitized,Fig. 13 p. 221,simulation (red); marker centers located in pixels; +/- 0.005; no point at 0 deg is plotted
+bx_fig13_gamma_10,10; 0.923,deg; -,digitized,Fig. 13 p. 221,+/- 0.005; equals 12/13
+bx_fig13_gamma_15,15; 0.923,deg; -,digitized,Fig. 13 p. 221,case A
+bx_fig13_gamma_20,20; 0.923,deg; -,digitized,Fig. 13 p. 221,
+bx_fig13_gamma_25,25; 0.857,deg; -,digitized,Fig. 13 p. 221,equals 12/14
+bx_fig13_gamma_30,30; 0.631,deg; -,digitized,Fig. 13 p. 221,case B; equals 12/19
+bx_fig13_gamma_35,35; 0.631,deg; -,digitized,Fig. 13 p. 221,
+bx_fig13_gamma_40,40; 0.631,deg; -,digitized,Fig. 13 p. 221,
+bx_fig13_gamma_45,45; 0.000,deg; -,digitized,Fig. 13 p. 221,case C; no transmission
+bx_fig13_gamma_50,50; 0.000,deg; -,digitized,Fig. 13 p. 221,
+bx_fig13_gamma_55,55; 0.000,deg; -,digitized,Fig. 13 p. 221,
+bx_fig13_gamma_60,60; 0.000,deg; -,digitized,Fig. 13 p. 221,case D
+bx_fig13_gamma_65,65; 0.000,deg; -,digitized,Fig. 13 p. 221,
+bx_fig13_gamma_70_to_90,70 to 90; 0.000,deg; -,digitized,Fig. 13 p. 221,markers hidden under the black ones on the zero line; taken as 0
+bx_fig13_gamma_ratio_remark,12 : 13 : 14 : 19,-,derived,Fig. 13 p. 221,the values 1; 0.923; 0.857; 0.631 fit eps_tp in whole output steps (for example 0.12; 0.13; 0.14; 0.19 % if the step is 0.01 %); reader's inference; the step is not stated
+bx_fig13_experiment_fraction,5: 0.255; 10: 0.275; 15: 0.210; 20: 0.230; 25: 0.140; 30: 0.160; 35: 0.130; 40: 0.090; 45: 0.055; 50: 0.037; 55: 0.020; 60: 0.010; 65: 0.005; 70 to 90: about 0,deg: -,digitized,Fig. 13 p. 221,black line; fraction of transmitted twins from the EBSD statistics of Arul Kumar et al. 2016a (not a result of this paper); +/- 0.003; right axis
+bx_caseB_twin_length_0p08,64,um,digitized,Fig. 9a p. 218,vertical extent of the visible twin in the top grain (41 to 105 um from the top edge); +/- 4 um; read from the image colors; phi small
+bx_caseB_twin_length_0p10,126,um,digitized,Fig. 9a p. 218,17 to 143 um from the top edge: the lower tip has reached the grain boundary at 140 um; +/- 4 um
+bx_caseB_twin_thickness_0p16,2.3,um,digitized,Fig. 9a p. 218,horizontal width with phi above about 0.6 in the top grain; +/- 1 um; about 6 um wide with any visible phi; faint outgoing twin in the bottom grain down to about 200 um from the top
+bx_caseB_twin_thickness_0p60,9,um,digitized,Fig. 9a p. 218,horizontal width with phi above about 0.6 in the top grain: 7 to 11 um along the band; outgoing twin about 4.5 um wide (horizontal) and inclined about 30 deg to the vertical; reaches the lower left edge
+bx_caseC_twin_length_0p08,105,um,digitized,Fig. 10a p. 219,vertical extent of the visible twin in the top grain (26 to 131 um from the top edge); +/- 5 um; longer than in case B at the same strain
+bx_caseC_twin_length_0p10,140,um,digitized,Fig. 10a p. 219,from the top edge to the grain boundary
+bx_caseC_twin_thickness_0p16,2.5,um,digitized,Fig. 10a p. 219,horizontal width with phi above about 0.6; +/- 1 um
+bx_caseC_twin_thickness_0p60,11.7,um,digitized,Fig. 10a p. 219,horizontal width with phi above about 0.6 in the top grain; +/- 1 um; 14.9 um with any visible phi; nothing with phi above 0.6 below the grain boundary
+bx_color_bar_trss,-50.0 to +55.0,MPa,reported_text,Figs. 9-12 p. 218-220,range of the color bar of the resolved shear stress maps
+bx_color_bar_basal_density,3.0e11 to 2.3e13,1/m^2,reported_text,Figs. 9-12 p. 218-220,logarithmic mapping
+bx_stress_strain_curve,not given,-,unavailable,Section 4.2,no stress-strain curve; no reaction force; no critical stress of transmission is reported for the bicrystal
+bx_twin_fraction_curve,not given,-,unavailable,Section 4.2,no twin fraction against strain
+px_domain_size,200 x 200,um,reported_text,Section 4.3 p. 222,polycrystal; two-dimensional; periodic Voronoi tessellation of 10 grains
+px_mesh,200 x 200,elements,reported_text,Section 4.3 p. 222,hexahedral elements; 1 um
+px_boundary_conditions,periodic,-,reported_text,Section 4.3 p. 222,
+px_loading,in-plane simple shear along the horizontal direction,-,reported_text,Section 4.3 p. 222,
+px_strain_rate,0.001,1/s,reported_text,Section 4.3 p. 222,
+px_final_strain,11,%,reported_text,Section 4.3 p. 222,
+px_time_steps,110000,-,reported_text,Section 4.3 p. 222,
+px_grain_orientations,not given as numbers,deg,unavailable,Fig. 14 p. 221,only sketches of the unit cells; every grain has an in-plane twinning direction; seed points of the tessellation not given
+px_nucleation,stochastic model of Section 2.5 at grain-boundary points; tau_0 = 7.0e7 Pa; zeta = 3.0,-,reported_text,Section 4.3 p. 221-222; Table 1,the only example with nucleation at grain boundaries
+px_schmid_factor_grain7,0.5,-,reported_text,Section 4.3 p. 222,nominal; twin
+px_schmid_factor_grain9,0.47,-,reported_text,Section 4.3 p. 222,nominal; twin
+px_schmid_factor_grain8,0.0,-,reported_text,Section 4.3 p. 222,grains 8 and 10 are hard for twinning
+px_schmid_factor_basal_typical,0.24,-,reported_text,Section 4.3 p. 222,most grains
+px_m_prime_grain3_grain8,0.82,-,reported_text,Section 4.3 p. 222,twin variants; also 0.82 between grains 6 and 3
+px_m_prime_grain6_grain8,0.5,-,reported_text,Section 4.3 p. 222,
+px_m_prime_grain5_grain10_twin_twin,0.1,-,reported_text,Section 4.3 p. 224,0.2 for twin-slip transfer
+px_snapshot_strains,0.11; 0.13; 0.15; 0.65; 2.05; 10.05,%,reported_text,Fig. 15 p. 223,first twins at grain boundaries and triple junctions; nucleation falls off at about 1.0 % shear
+px_von_mises_grain5,57,MPa,reported_text,Section 4.3 p. 224; Fig. 16,parent of grain 5 at 2.05 % shear
+px_von_mises_grain1,40,MPa,reported_text,Section 4.3 p. 224; Fig. 16,parent of grain 1 at 2.05 % shear
+px_stress_strain_curve,not given,-,unavailable,Section 4.3,no stress-strain curve and no twin fraction curve for the polycrystal
